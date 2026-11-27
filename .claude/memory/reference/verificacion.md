@@ -65,3 +65,13 @@ se lee con `powershell.exe -NoProfile -Command "[Environment]::GetEnvironmentVar
 ## Continuo
 
 `npm run build`, `npm run typecheck`, y que `grep -rn service_role src/` salga vacio.
+
+## Escuela de demostracion
+
+`supabase/seed/demo.sql` crea (o recrea desde cero) la escuela `demo` en produccion con
+datos sinteticos: 8 familias, 12 ninos, ritmo de la semana publicado, aportes de todo el
+anio, campanas, encuentros. Es relativa a HOY: volver a correrla la refresca (el ritmo
+publicado es el de la semana en curso). Corre como postgres por la API de administracion.
+La duena (administracion + apoderada de dos ninos) es la administracion mas antigua, o
+`set_config('demo.duenio', '<uuid>', false)` antes. Para borrarla: solo el bloque
+"Limpieza". Nunca cargar datos inventados en una escuela real.
