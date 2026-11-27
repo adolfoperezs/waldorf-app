@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5"
+    PostgrestVersion: "14.17"
   }
   graphql_public: {
     Tables: {
@@ -1443,6 +1443,17 @@ export type Database = {
           campana_id: string
           dinero: number
           horas: number
+        }[]
+      }
+      companeros_de_curso: {
+        Args: { p_escuela: string }
+        Returns: {
+          apellidos: string
+          apoderados: string[]
+          es_mio: boolean
+          grupo_id: string
+          nino_id: string
+          nombre: string
         }[]
       }
       contactos_de_escuela: {

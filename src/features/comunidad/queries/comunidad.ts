@@ -205,3 +205,15 @@ export async function personasDeEscuela(escuelaId: string) {
     .map(([id, nombre]) => ({ id, nombre }))
     .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'))
 }
+
+/**
+ * La lista del curso: los companeros de los hijos de quien consulta y los
+ * nombres de sus apoderados (0011). Solo nombres, solo de los grupos donde
+ * tiene un hijo, y cada consulta queda en la auditoria. Por eso se llama
+ * unicamente desde la pagina que la muestra, nunca desde el marco.
+ */
+export async function companerosDeCurso(escuelaId: string) {
+  const supabase = await crearClienteServidor()
+  const { data } = await supabase.rpc('companeros_de_curso', { p_escuela: escuelaId })
+  return data ?? []
+}

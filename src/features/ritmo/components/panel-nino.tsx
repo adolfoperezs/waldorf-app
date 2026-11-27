@@ -66,6 +66,10 @@ export function PanelNino({
         <p className="text-sm text-texto-suave">
           {grupo.nombre}
           {grupo.ciclo ? ` · ${grupo.ciclo.nombre}` : ''}
+          {' · '}
+          <Link href={`/${escuela.slug}/curso`} className="text-acento underline">
+            Compañeros y familias
+          </Link>
         </p>
         {diaDeHoy ? (
           <p className="font-titulo text-xl text-primario-oscuro">

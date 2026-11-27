@@ -170,11 +170,11 @@ Leído de las políticas de seguridad aplicadas hoy en producción.
 | Comisiones y sus integrantes | ✏️ | ✏️ | 👁️ | 👁️ |
 | Campañas | ✏️ | ✏️ | 👁️ ¹ | 👁️ ¹ |
 | Miembros de la escuela | ✏️ | 👁️ | 🔸 | 🔸 |
-| Nombres de otras personas | 👁️ | 👁️ | — | 🔸 su familia |
+| Nombres de otras personas | 👁️ | 👁️ | — | 🔸 su familia y las del curso de su hijo ⁷ |
 | Correo y teléfono de otras personas | 👁️ ⁴ | — | — | — |
 | Invitaciones | ✏️ | — | — | — |
 | Familias | ✏️ | — | — | 🔸 |
-| Niños | ✏️ | — | 🔸 de su grupo ² | 🔸 sus hijos ³ |
+| Niños | ✏️ | — | 🔸 de su grupo ² | 🔸 sus hijos ³ y los nombres de sus compañeros ⁷ |
 | Tramos de aporte | ✏️ | 👁️ | 👁️ | 👁️ |
 | Acuerdos y aportes | ✏️ | — | — | 🔸 ⁵ |
 | Panel económico (sumas, sin familias) | 👁️ | — ⁶ | — ⁶ | — ⁶ |
@@ -197,6 +197,9 @@ Leído de las políticas de seguridad aplicadas hoy en producción.
 6. Lo ven, además de la administración, los integrantes de la comisión marcada con
    `ve_economia`, sea cual sea su rol: por `resumen_economico`, que devuelve sumas por mes
    y nunca una familia.
+7. La lista del curso (`companeros_de_curso`, 0011): solo nombres de los niños del grupo y
+   de sus apoderados, solo para familias con un hijo en ese grupo. Ver la excepción en
+   `PRIVACY.md`.
 
 Además, **cualquier persona con cuenta puede crear una escuela nueva**, y queda como su
 administración. Es el único punto del sistema que se salta la RLS, a propósito.

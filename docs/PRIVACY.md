@@ -24,6 +24,22 @@ y cuánto tiempo se conserva.
 | **Menor** | Niños: nombre, fecha de nacimiento, grupo | Administración, maestro del grupo, su familia | Lecturas y escrituras |
 | **Sensible** | Observaciones, informes, acuerdos de encuentros | Maestro del grupo, colegio de maestros | Lecturas y escrituras, solo metadatos |
 
+### La lista del curso: una excepción acotada
+
+Las familias de un mismo grupo ven **los nombres** de los compañeros de su hijo y de sus
+apoderados (decisión de la escuela, 2026-11-26; migración `0011`). Una comunidad Waldorf
+se organiza por curso, y no saber quién es quién la frena.
+
+Los límites, que hace cumplir la función `companeros_de_curso` y no la interfaz:
+
+- Solo nombres. Nunca fecha de nacimiento, correo ni teléfono.
+- Solo el grupo donde quien mira tiene un hijo vigente.
+- Solo entre personas con membresía vigente: quien fue dado de baja ni ve ni aparece.
+- Cada consulta queda en la auditoría (quién, cuándo, qué grupo).
+
+Cuando exista el módulo de consentimientos (Fase 3), aparecer en la lista del curso debe
+ser uno de los consentimientos que la familia otorga y puede revocar.
+
 Las tablas de nivel Menor y Sensible auditan también las **lecturas**. Las de nivel
 Sensible auditan solo metadatos: quién, cuándo, qué registro. Nunca el contenido de la
 observación, porque duplicar el dato sensible en la bitácora multiplica la superficie de

@@ -54,7 +54,12 @@ export default async function LayoutEscuela({
     { href: `${base}/calendario`, texto: 'Calendario' },
     { href: `${base}/eventos`, texto: 'Encuentros' },
     { href: `${base}/campanas`, texto: 'Campañas' },
-    ...(familia ? [{ href: `${base}/mi-aporte`, texto: 'Nuestro aporte' }] : []),
+    ...(familia
+      ? [
+          { href: `${base}/curso`, texto: 'El curso' },
+          { href: `${base}/mi-aporte`, texto: 'Nuestro aporte' },
+        ]
+      : []),
     // La administracion llega al panel desde Economia.
     ...(veEconomia && !esAdministracion
       ? [{ href: `${base}/panel-economico`, texto: 'Panel económico' }]
