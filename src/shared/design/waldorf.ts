@@ -64,6 +64,6 @@ export const paletaGraficos = [
 ] as const
 
 /** Color de la barra del navegador en movil. */
-export const colorTema = '#faf7f2'
+export const colorTema = '#3b2a1c'
 
 export type Colores = typeof colores

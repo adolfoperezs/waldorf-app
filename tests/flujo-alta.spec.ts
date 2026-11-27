@@ -57,10 +57,12 @@ test('alta de cuenta, alta de escuela y entrada a la escuela', async ({ page }) 
     page.getByRole('link', { name: 'Crear el año escolar' }),
   ).toBeVisible()
 
-  // Y el equipo tiene a mano su curso y el calendario completo.
-  const secciones = page.getByRole('navigation', { name: 'Secciones' })
-  await expect(secciones.getByRole('link', { name: 'Mi curso' })).toBeVisible()
-  await expect(secciones.getByRole('link', { name: 'Calendario' })).toBeVisible()
+  // Y el equipo tiene a mano su curso y el calendario completo. En el
+  // telefono la navegacion vive en un menu que se abre desde la barra.
+  await page.getByRole('button', { name: 'Abrir el menú' }).click()
+  const menu = page.getByRole('dialog', { name: 'Menú' })
+  await expect(menu.getByRole('link', { name: 'Mi curso' })).toBeVisible()
+  await expect(menu.getByRole('link', { name: 'Calendario' })).toBeVisible()
 })
 
 test('cerrar sesion y volver a entrar', async ({ page }) => {

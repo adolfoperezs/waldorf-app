@@ -174,7 +174,7 @@ export function PanelNino({
               <li key={evento.id}>
                 <Link
                   href={`/${escuela.slug}/eventos/${evento.id}`}
-                  className="block rounded-organico border border-borde bg-superficie p-4 transition hover:-translate-y-0.5 hover:shadow-elevado"
+                  className="block rounded-organico border border-borde bg-superficie p-4 shadow-reposo transition hover:-translate-y-0.5 hover:shadow-elevado"
                 >
                   <p className="font-medium">{evento.titulo}</p>
                   <p className="text-sm text-texto-suave">

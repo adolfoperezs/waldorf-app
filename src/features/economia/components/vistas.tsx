@@ -129,7 +129,7 @@ export function TablaMeses({
   const horas = (n: number) => formatearHoras(n, escuela.idioma)
 
   return (
-    <ol className="divide-y divide-borde rounded-organico border border-borde bg-superficie">
+    <ol className="divide-y divide-borde rounded-organico border border-borde bg-superficie shadow-reposo">
       {meses.map((mes) => {
         const estado = ETIQUETA_ESTADO[estadoDelMes(mes)]
         return (

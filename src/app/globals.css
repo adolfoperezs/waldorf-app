@@ -61,11 +61,20 @@
    * En economia el tono importa: nunca rojo de alarma para un aporte
    * pendiente. Un acuerdo por completar no es una deuda vencida.
    */
-  --color-lienzo: var(--color-crema-50);
+  /*
+   * El lienzo va un tono mas oscuro que el del lineamiento (#faf7f2): sobre
+   * aquel, una tarjeta blanca no se distinguia del fondo y la pagina se
+   * veia plana. El borde y el texto suave se oscurecen a la par para
+   * conservar el contraste (texto suave sobre lienzo: 5:1).
+   */
+  --color-lienzo: #f1eadd;
   --color-superficie: #ffffff;
-  --color-borde: var(--color-crema-300);
+  --color-borde: #ddd1bd;
   --color-texto: var(--color-tierra-900);
-  --color-texto-suave: #7a7067;
+  --color-texto-suave: #6b6259;
+  /* La barra lateral: madera oscura, el mayor contraste de la pantalla. */
+  --color-barra: #3b2a1c;
+  --color-barra-suave: #4d3827;
   --color-primario: var(--color-tierra-500);
   --color-primario-oscuro: var(--color-tierra-600);
   --color-primario-hover: var(--color-tierra-700);
@@ -99,8 +108,8 @@
    * Muy tenues y en marron, no en negro. Una sombra gris sobre crema se ve
    * sucia. Ver "sin sombras duras" en docs/ARCHITECTURE.md.
    */
-  --shadow-reposo: 0 1px 2px rgb(44 38 35 / 0.05);
-  --shadow-elevado: 0 4px 14px rgb(44 38 35 / 0.08);
+  --shadow-reposo: 0 1px 2px rgb(44 38 35 / 0.07), 0 3px 10px rgb(44 38 35 / 0.05);
+  --shadow-elevado: 0 2px 4px rgb(44 38 35 / 0.08), 0 10px 24px rgb(44 38 35 / 0.1);
 
   --animate-latido: latido 2.4s ease-in-out infinite;
 
@@ -183,8 +192,37 @@ dialog.panel-lateral::backdrop {
   animation: velo-entra 220ms ease-out;
 }
 
-/* Con un panel abierto, la pagina de atras no se desplaza. */
-html:has(dialog.panel-lateral[open]) {
+/*
+ * --- Menu en el telefono ---
+ * La misma barra lateral del escritorio, que entra desde la izquierda.
+ */
+dialog.menu-lateral {
+  position: fixed;
+  inset: 0 auto 0 0;
+  margin: 0;
+  width: min(86vw, 18rem);
+  max-width: 100vw;
+  height: 100dvh;
+  max-height: 100dvh;
+  padding: 0;
+  border: 0;
+  background: var(--color-barra);
+  color: var(--color-crema-100);
+  box-shadow: 8px 0 32px rgb(44 38 35 / 0.25);
+}
+
+dialog.menu-lateral[open] {
+  animation: menu-entra 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+dialog.menu-lateral::backdrop {
+  background: rgb(44 38 35 / 0.45);
+  animation: velo-entra 220ms ease-out;
+}
+
+/* Con un panel o el menu abierto, la pagina de atras no se desplaza. */
+html:has(dialog.panel-lateral[open]),
+html:has(dialog.menu-lateral[open]) {
   overflow: hidden;
 }
 
@@ -192,6 +230,11 @@ html:has(dialog.panel-lateral[open]) {
 
 @keyframes panel-entra {
   from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+
+@keyframes menu-entra {
+  from { transform: translateX(-100%); }
   to { transform: translateX(0); }
 }
 

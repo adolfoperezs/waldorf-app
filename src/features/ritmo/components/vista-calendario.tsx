@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { Bloque } from '@/shared/ui/bloque'
 import { clasesBoton } from '@/shared/ui/boton'
 import { Tarjeta } from '@/shared/ui/tarjeta'
 import {
@@ -45,7 +46,7 @@ export async function VistaCalendario({
   const diaDeHoy = diaSemanaEnEscuela(escuela.zona_horaria)
 
   const atajo = accesoMiCurso && (
-    <Tarjeta className="flex flex-wrap items-center justify-between gap-4">
+    <Tarjeta className="flex flex-wrap items-center justify-between gap-4 border-l-4 border-l-ocre-500">
       <div>
         <p className="font-titulo text-lg text-primario-oscuro">Mi curso</p>
         <p className="text-sm text-texto-suave">
@@ -85,109 +86,112 @@ export async function VistaCalendario({
   const proximasFestividades = festividades.filter((f) => f.fecha >= hoy).slice(0, 5)
 
   return (
-    <div className="space-y-10">
-      <header className="space-y-1">
-        <h1 className="font-titulo text-3xl">{escuela.nombre}</h1>
-        <p className="text-texto-suave">Año {anio.nombre}</p>
+    <div className="space-y-6">
+      {/* La cabecera es el bloque de mayor contraste: dice donde esta la escuela hoy. */}
+      <header className="space-y-4 rounded-organico bg-primario-oscuro p-6 text-white shadow-elevado sm:p-8">
+        <div className="space-y-1">
+          <p className="text-sm font-semibold tracking-wide text-tierra-200 uppercase">
+            Año {anio.nombre}
+          </p>
+          <h1 className="font-titulo text-3xl text-white">{escuela.nombre}</h1>
+        </div>
+
+        {epocaEnCurso ? (
+          <div className="rounded-suave bg-white/10 p-4">
+            <p className="text-xs font-semibold tracking-wide text-ocre-300 uppercase">
+              Época en curso
+            </p>
+            <p className="font-titulo text-2xl text-white">{epocaEnCurso.nombre}</p>
+            <p className="text-sm text-tierra-200">
+              Hasta el{' '}
+              {formatearDia(
+                epocaEnCurso.fin,
+                escuela.idioma,
+                { day: 'numeric', month: 'long' },
+                conAnio,
+              )}
+              {epocaEnCurso.tema ? ` · ${epocaEnCurso.tema}` : ''}
+            </p>
+          </div>
+        ) : (
+          <p className="text-sm text-tierra-200">Hoy no hay una época en curso.</p>
+        )}
       </header>
 
       {atajo}
 
-      {epocaEnCurso && (
-        <section className="space-y-4">
-          <h2 className="font-titulo text-xl">Ahora</h2>
-          <Tarjeta className="space-y-4">
-            <div>
-              <p className="font-titulo text-2xl text-primario-oscuro">
-                {epocaEnCurso.nombre}
-              </p>
-              <p className="text-sm text-texto-suave">
-                Hasta el{' '}
-                {formatearDia(
-                  epocaEnCurso.fin,
-                  escuela.idioma,
-                  { day: 'numeric', month: 'long' },
-                  conAnio,
-                )}
-              </p>
-              {epocaEnCurso.tema && <p className="mt-2">{epocaEnCurso.tema}</p>}
-            </div>
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Bloque
+          titulo="Próximos encuentros"
+          sinRelleno
+          accion={
+            <Link href={`/${slug}/eventos`} className="text-sm text-acento underline">
+              Ver todos
+            </Link>
+          }
+        >
+          {eventos.length === 0 ? (
+            <p className="p-5 text-texto-suave">No hay encuentros agendados.</p>
+          ) : (
+            <ul className="divide-y divide-borde">
+              {eventos.map((evento) => (
+                <li key={evento.id}>
+                  <Link
+                    href={`/${slug}/eventos/${evento.id}`}
+                    className="block px-5 py-3.5 transition-colors hover:bg-crema-50"
+                  >
+                    <p className="font-medium">{evento.titulo}</p>
+                    <p className="text-sm text-texto-suave">
+                      {formatearInstante(evento.inicio, escuela.zona_horaria, escuela.idioma)}
+                      {evento.lugar ? ` · ${evento.lugar}` : ''}
+                    </p>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Bloque>
 
-            <div className="border-t border-borde pt-4">
-              <h3 className="mb-2 text-sm text-texto-suave">Minuta de la época</h3>
-              <MinutaSemanal minuta={minuta} diaDeHoy={diaDeHoy} />
-            </div>
-          </Tarjeta>
-        </section>
-      )}
-
-      <section className="space-y-4">
-        <div className="flex items-baseline justify-between gap-4">
-          <h2 className="font-titulo text-xl">Próximos encuentros</h2>
-          <Link href={`/${slug}/eventos`} className="text-sm text-acento underline">
-            Ver todos
-          </Link>
-        </div>
-
-        {eventos.length === 0 ? (
-          <p className="text-texto-suave">No hay encuentros agendados.</p>
-        ) : (
-          <ul className="space-y-3">
-            {eventos.map((evento) => (
-              <li key={evento.id}>
-                <Link
-                  href={`/${slug}/eventos/${evento.id}`}
-                  className="block rounded-organico border border-borde bg-superficie p-4 transition duration-200 hover:-translate-y-0.5 hover:shadow-elevado"
+        <Bloque titulo="Festividades" sinRelleno>
+          {proximasFestividades.length === 0 ? (
+            <p className="p-5 text-texto-suave">No quedan festividades este año.</p>
+          ) : (
+            <ul className="divide-y divide-borde">
+              {proximasFestividades.map((festividad) => (
+                <li
+                  key={festividad.id}
+                  className="flex flex-wrap items-baseline justify-between gap-2 px-5 py-3.5"
                 >
-                  <p className="font-medium">{evento.titulo}</p>
-                  <p className="text-sm text-texto-suave">
-                    {formatearInstante(
-                      evento.inicio,
-                      escuela.zona_horaria,
+                  <span className="font-medium">{festividad.nombre}</span>
+                  <span className="text-sm text-texto-suave">
+                    {formatearDia(
+                      festividad.fecha,
                       escuela.idioma,
+                      { day: 'numeric', month: 'long' },
+                      conAnio,
                     )}
-                    {evento.lugar ? ` · ${evento.lugar}` : ''}
-                  </p>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Bloque>
+      </div>
 
-      {proximasFestividades.length > 0 && (
-        <section className="space-y-4">
-          <h2 className="font-titulo text-xl">Festividades</h2>
-          <ul className="divide-y divide-borde">
-            {proximasFestividades.map((festividad) => (
-              <li
-                key={festividad.id}
-                className="flex flex-wrap items-baseline justify-between gap-2 py-3"
-              >
-                <span>{festividad.nombre}</span>
-                <span className="text-sm text-texto-suave">
-                  {formatearDia(
-                    festividad.fecha,
-                    escuela.idioma,
-                    { day: 'numeric', month: 'long' },
-                    conAnio,
-                  )}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
+      {epocaEnCurso && (
+        <Bloque titulo="Minuta de la época">
+          <MinutaSemanal minuta={minuta} diaDeHoy={diaDeHoy} />
+        </Bloque>
       )}
 
-      <section className="space-y-4">
-        <h2 className="font-titulo text-xl">El año</h2>
+      <Bloque titulo="El año">
         <LineaDeEpocas
           epocas={epocas}
           hoy={hoy}
           idioma={escuela.idioma}
           conAnio={conAnio}
         />
-      </section>
+      </Bloque>
     </div>
   )
 }

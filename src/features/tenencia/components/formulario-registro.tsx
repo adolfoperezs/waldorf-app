@@ -21,7 +21,7 @@ export function FormularioRegistro({ volver }: { volver?: string }) {
 
   if (estado.porConfirmar) {
     return (
-      <div role="status" className="space-y-2 rounded-organico border border-borde bg-superficie p-5">
+      <div role="status" className="space-y-2 rounded-organico border border-borde bg-superficie shadow-reposo p-5">
         <p className="font-titulo text-lg text-primario-oscuro">Revisa tu correo</p>
         <p className="text-sm text-texto-suave">
           Te enviamos un enlace para confirmar tu cuenta. Al abrirlo entras

@@ -72,7 +72,7 @@ export default async function PaginaEventos({
               <li key={evento.id}>
                 <Link
                   href={`/${slug}/eventos/${evento.id}`}
-                  className="block rounded-organico border border-borde bg-superficie p-4 transition duration-200 hover:-translate-y-0.5 hover:shadow-elevado"
+                  className="block rounded-organico border border-borde bg-superficie p-4 shadow-reposo transition duration-200 hover:-translate-y-0.5 hover:shadow-elevado"
                 >
                   <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                     <p className="font-medium">{evento.titulo}</p>

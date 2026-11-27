@@ -19,6 +19,7 @@ import {
   ritmosDeSemana,
 } from '@/features/ritmo/queries/ritmo-semanal'
 import { cargarEscuela } from '@/features/tenencia/queries/contexto'
+import { Bloque } from '@/shared/ui/bloque'
 
 /**
  * La portada. Para una familia, el ritmo de cada hijo segun su ciclo, con el
@@ -101,23 +102,24 @@ export default async function PaginaInicio({
 
       <SelectorDeHijos hijos={enSelector} clave={escuela.id} />
 
-      <section className="space-y-4 border-t border-borde pt-8">
-        <div className="flex items-baseline justify-between gap-4">
-          <h2 className="font-titulo text-xl">En la escuela</h2>
+      <Bloque
+        titulo="En la escuela"
+        sinRelleno
+        accion={
           <Link href={`/${slug}/calendario`} className="text-sm text-acento underline">
             Ver el calendario
           </Link>
-        </div>
-
+        }
+      >
         {proximos.length === 0 ? (
-          <p className="text-texto-suave">No hay encuentros agendados.</p>
+          <p className="p-5 text-texto-suave">No hay encuentros agendados.</p>
         ) : (
-          <ul className="space-y-3">
+          <ul className="divide-y divide-borde">
             {proximos.map((evento) => (
               <li key={evento.id}>
                 <Link
                   href={`/${slug}/eventos/${evento.id}`}
-                  className="block rounded-organico border border-borde bg-superficie p-4 transition duration-200 hover:-translate-y-0.5 hover:shadow-elevado"
+                  className="block px-5 py-3.5 transition-colors hover:bg-crema-50"
                 >
                   <p className="font-medium">{evento.titulo}</p>
                   <p className="text-sm text-texto-suave">
@@ -129,7 +131,7 @@ export default async function PaginaInicio({
             ))}
           </ul>
         )}
-      </section>
+      </Bloque>
     </div>
   )
 }

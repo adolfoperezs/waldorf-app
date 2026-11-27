@@ -343,7 +343,7 @@ export default async function PaginaEconomia({
                   titulo="Editar tramo"
                   descripcion={tramo.nombre}
                   variante="tarjeta"
-                  claseDisparador="block w-full rounded-organico border border-borde bg-superficie p-4 transition duration-200 hover:-translate-y-0.5 hover:shadow-elevado"
+                  claseDisparador="block w-full rounded-organico border border-borde bg-superficie p-4 shadow-reposo transition duration-200 hover:-translate-y-0.5 hover:shadow-elevado"
                   etiquetaDisparador={`Editar ${tramo.nombre}`}
                   disparador={
                     <>

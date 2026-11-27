@@ -13,7 +13,7 @@ export function FormularioRecuperar() {
     // La misma respuesta exista o no la cuenta: no revela quien es parte de
     // la comunidad escolar.
     return (
-      <div role="status" className="space-y-2 rounded-organico border border-borde bg-superficie p-5">
+      <div role="status" className="space-y-2 rounded-organico border border-borde bg-superficie shadow-reposo p-5">
         <p className="font-titulo text-lg text-primario-oscuro">Revisa tu correo</p>
         <p className="text-sm text-texto-suave">
           Si hay una cuenta con ese correo, te llegó un enlace para elegir una

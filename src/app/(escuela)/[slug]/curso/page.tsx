@@ -54,7 +54,7 @@ export default async function PaginaCurso({
                 </span>
               </div>
 
-              <ul className="divide-y divide-borde rounded-organico border border-borde bg-superficie">
+              <ul className="divide-y divide-borde rounded-organico border border-borde bg-superficie shadow-reposo">
                 {ninos.map((nino) => (
                   <li
                     key={nino.nino_id}

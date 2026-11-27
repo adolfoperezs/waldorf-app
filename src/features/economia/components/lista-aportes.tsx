@@ -30,7 +30,7 @@ export function ListaAportes({
   }
 
   return (
-    <ul className="divide-y divide-borde rounded-organico border border-borde bg-superficie">
+    <ul className="divide-y divide-borde rounded-organico border border-borde bg-superficie shadow-reposo">
       {aportes.map((aporte) => {
         const estado = ESTADO[aporte.estado]
         return (

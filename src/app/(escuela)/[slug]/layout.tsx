@@ -1,11 +1,9 @@
-import { CircleUserRound, Sprout } from 'lucide-react'
-import Link from 'next/link'
 import { miFamilia, misComisiones } from '@/features/economia/queries/economia'
 import { cerrarSesion } from '@/features/tenencia/actions/auth'
 import { cargarEscuela } from '@/features/tenencia/queries/contexto'
 import { misEscuelas } from '@/features/tenencia/queries/escuela'
 import { crearClienteServidor } from '@/shared/supabase/cliente-servidor'
-import { EnlaceNavegacion } from '@/shared/ui/enlace-navegacion'
+import { BarraLateral, type EnlaceDeBarra, type GrupoDeBarra } from '@/shared/ui/barra-lateral'
 
 /**
  * Marco de todo lo autenticado. La escuela va en la ruta para que el contexto
@@ -15,8 +13,9 @@ import { EnlaceNavegacion } from '@/shared/ui/enlace-navegacion'
  * la sesion del usuario y la politica escuelas_select devuelve cero filas si
  * no pertenece.
  *
- * Cada rol ve sus secciones. Esconder un enlace es cortesia: quien autoriza
- * cada lectura y escritura es la RLS.
+ * La navegacion va en una barra lateral, agrupada por lo que cada persona
+ * viene a hacer. Cada rol ve sus grupos; esconder un enlace es cortesia:
+ * quien autoriza cada lectura y escritura es la RLS.
  */
 export default async function LayoutEscuela({
   children,
@@ -38,106 +37,86 @@ export default async function LayoutEscuela({
   const primerNombre =
     typeof nombreCompleto === 'string' ? nombreCompleto.trim().split(/\s+/)[0] : null
 
-  // Dos consultas livianas para saber que secciones de economia mostrar.
+  // Dos consultas livianas para saber que secciones de familia y economia mostrar.
   const [familia, comisiones] = user
     ? await Promise.all([miFamilia(escuela.id, user.id), misComisiones(escuela.id, user.id)])
     : [null, []]
-  const veEconomia = comisiones.some((c) => c.veEconomia)
+  const veEconomia = esAdministracion || comisiones.some((c) => c.veEconomia)
 
   const tieneCurso =
     esGestor || roles.some((rol) => rol === 'maestro_guia' || rol === 'maestro_especialidad')
 
   const base = `/${escuela.slug}`
-  const enlaces = [
-    { href: base, texto: 'Inicio', exacto: true },
-    ...(tieneCurso ? [{ href: `${base}/ritmo`, texto: 'Mi curso' }] : []),
-    { href: `${base}/calendario`, texto: 'Calendario' },
-    { href: `${base}/eventos`, texto: 'Encuentros' },
-    { href: `${base}/campanas`, texto: 'Campañas' },
-    ...(familia
-      ? [
-          { href: `${base}/curso`, texto: 'El curso' },
-          { href: `${base}/mi-aporte`, texto: 'Nuestro aporte' },
-        ]
-      : []),
-    // La administracion llega al panel desde Economia.
-    ...(veEconomia && !esAdministracion
-      ? [{ href: `${base}/panel-economico`, texto: 'Panel económico' }]
-      : []),
-    ...(esAdministracion
-      ? [
-          { href: `${base}/economia`, texto: 'Economía' },
-          { href: `${base}/familias`, texto: 'Familias' },
-        ]
-      : []),
-    ...(esGestor
-      ? [
-          { href: `${base}/grupos`, texto: 'Grupos' },
-          { href: `${base}/comisiones`, texto: 'Comisiones' },
-          { href: `${base}/epocas`, texto: 'Épocas' },
-          { href: `${base}/anios`, texto: 'Años' },
-        ]
-      : []),
-    ...(esAdministracion ? [{ href: `${base}/miembros`, texto: 'Miembros' }] : []),
+  const si = (condicion: unknown, enlace: EnlaceDeBarra) => (condicion ? [enlace] : [])
+
+  const todos: GrupoDeBarra[] = [
+    {
+      titulo: null,
+      enlaces: [{ href: base, texto: 'Inicio', icono: 'inicio', exacto: true }],
+    },
+    {
+      titulo: 'Mi familia',
+      enlaces: [
+        ...si(familia, { href: `${base}/curso`, texto: 'El curso', icono: 'companeros' }),
+        ...si(familia, { href: `${base}/mi-aporte`, texto: 'Nuestro aporte', icono: 'aporte' }),
+      ],
+    },
+    {
+      titulo: 'Día a día',
+      enlaces: [
+        ...si(tieneCurso, { href: `${base}/ritmo`, texto: 'Mi curso', icono: 'curso' }),
+        { href: `${base}/calendario`, texto: 'Calendario', icono: 'calendario' },
+        { href: `${base}/eventos`, texto: 'Encuentros', icono: 'encuentros' },
+        { href: `${base}/campanas`, texto: 'Campañas', icono: 'campanas' },
+      ],
+    },
+    {
+      titulo: 'Comunidad',
+      enlaces: [
+        ...si(esAdministracion, { href: `${base}/familias`, texto: 'Familias', icono: 'familias' }),
+        ...si(esGestor, { href: `${base}/grupos`, texto: 'Grupos', icono: 'grupos' }),
+        ...si(esGestor, { href: `${base}/comisiones`, texto: 'Comisiones', icono: 'comisiones' }),
+        ...si(esAdministracion, { href: `${base}/miembros`, texto: 'Miembros', icono: 'miembros' }),
+      ],
+    },
+    {
+      titulo: 'Economía',
+      enlaces: [
+        ...si(esAdministracion, {
+          href: `${base}/economia`,
+          texto: 'Acuerdos y aportes',
+          icono: 'economia',
+        }),
+        ...si(veEconomia, {
+          href: `${base}/panel-economico`,
+          texto: 'Panel económico',
+          icono: 'panel',
+        }),
+      ],
+    },
+    {
+      titulo: 'Año escolar',
+      enlaces: [
+        ...si(esGestor, { href: `${base}/epocas`, texto: 'Épocas', icono: 'epocas' }),
+        ...si(esGestor, { href: `${base}/anios`, texto: 'Años', icono: 'anios' }),
+      ],
+    },
   ]
+  const grupos = todos.filter((grupo) => grupo.enlaces.length > 0)
 
   return (
-    <div className="flex min-h-screen flex-col">
-      <header className="sticky top-0 z-10 border-b border-borde bg-lienzo/95 backdrop-blur-sm">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-4 gap-y-2 px-6 pt-4">
-          <Link href={base} className="flex items-center gap-2 font-titulo text-lg text-primario-oscuro">
-            <Sprout aria-hidden className="size-5 text-salvia-500" />
-            {escuela.nombre}
-          </Link>
+    <div className="min-h-screen lg:pl-64">
+      <BarraLateral
+        escuela={{ nombre: escuela.nombre, href: base }}
+        otrasEscuelas={escuelas
+          .filter((otra) => otra.slug !== escuela.slug)
+          .map((otra) => ({ nombre: otra.nombre, href: `/${otra.slug}` }))}
+        grupos={grupos}
+        usuario={primerNombre}
+        salir={cerrarSesion}
+      />
 
-          {escuelas.length > 1 && (
-            <nav aria-label="Cambiar de escuela" className="flex gap-2">
-              {escuelas
-                .filter((otra) => otra.slug !== escuela.slug)
-                .map((otra) => (
-                  <Link
-                    key={otra.id}
-                    href={`/${otra.slug}`}
-                    className="text-sm text-texto-suave underline"
-                  >
-                    {otra.nombre}
-                  </Link>
-                ))}
-            </nav>
-          )}
-
-          <div className="ml-auto flex items-center gap-4">
-            {primerNombre && (
-              <span className="inline-flex items-center gap-1.5 text-sm text-texto-suave">
-                <CircleUserRound aria-hidden className="size-4" />
-                {primerNombre}
-              </span>
-            )}
-            <form action={cerrarSesion}>
-              <button
-                type="submit"
-                className="min-h-11 text-sm text-texto-suave underline hover:text-texto"
-              >
-                Salir
-              </button>
-            </form>
-          </div>
-        </div>
-
-        <nav aria-label="Secciones" className="mx-auto max-w-5xl overflow-x-auto px-6">
-          <ul className="flex gap-5 whitespace-nowrap">
-            {enlaces.map((enlace) => (
-              <li key={enlace.href}>
-                <EnlaceNavegacion href={enlace.href} exacto={enlace.exacto}>
-                  {enlace.texto}
-                </EnlaceNavegacion>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      </header>
-
-      <main className="mx-auto w-full max-w-5xl flex-1 px-6 py-8">{children}</main>
+      <main className="mx-auto w-full max-w-5xl px-6 py-8 lg:px-10 lg:py-10">{children}</main>
     </div>
   )
 }

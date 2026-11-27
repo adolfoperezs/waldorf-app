@@ -24,7 +24,7 @@ export function LineaDeEpocas({
   }
 
   return (
-    <ol className="space-y-3">
+    <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       {epocas.map((epoca) => {
         const enCurso = dentroDe(hoy, epoca.inicio, epoca.fin)
         const pasada = epoca.fin < hoy
@@ -36,15 +36,15 @@ export function LineaDeEpocas({
             className={[
               'rounded-organico border p-4',
               enCurso
-                ? 'border-tierra-400 bg-crema-100'
-                : 'border-borde bg-superficie',
+                ? 'border-ocre-500 bg-dia-activo shadow-reposo'
+                : 'border-borde bg-crema-50',
               pasada ? 'opacity-60' : '',
             ].join(' ')}
           >
             <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
               <h3 className="font-titulo text-lg text-primario-oscuro">{epoca.nombre}</h3>
               {enCurso && (
-                <span className="rounded-suave bg-tierra-500 px-2 py-0.5 text-xs text-crema-50">
+                <span className="rounded-full bg-ocre-100 px-2 py-0.5 text-xs font-semibold text-ocre-700">
                   En curso
                 </span>
               )}

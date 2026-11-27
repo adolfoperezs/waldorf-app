@@ -30,6 +30,18 @@ pide y next/font la sirve del propio dominio con `swap`). Los acentos de ciclo t
 Las clases por acento estan escritas enteras en `src/shared/design/acentos.ts`:
 Tailwind no genera clases armadas con plantillas de texto.
 
+**Contraste y navegacion (2026-11-26, pedido del usuario: "sumamente plana, sin
+contrastes"):** el lienzo quedo un tono MAS OSCURO que el del lineamiento (#f1eadd, no
+#faf7f2), porque sobre aquel una tarjeta blanca no se distinguia. Borde #ddd1bd y texto
+suave #6b6259 se oscurecieron a la par (5:1 sobre el lienzo). No volver al lienzo claro.
+Las secciones van en `Bloque` (`src/shared/ui/bloque.tsx`: cabecera + contenido) o en
+`Tarjeta`, las dos con `shadow-reposo`; nada de listas sueltas sobre el fondo.
+La navegacion es una BARRA LATERAL IZQUIERDA en madera oscura (`--color-barra`),
+agrupada: Mi familia, Dia a dia, Comunidad, Economia, Ano escolar
+(`src/shared/ui/barra-lateral.tsx`; los grupos se arman en el layout de `[slug]`). En
+el telefono es una barra arriba + un `<dialog>` que entra desde la izquierda. Una
+seccion nueva se agrega a su grupo, no como pestana suelta.
+
 **Formularios en panel lateral** (`src/shared/ui/panel-lateral.tsx`, un `<dialog>`
 nativo), no fijos en la pagina. `useCerrarAlCompletar(estado)` lo cierra al guardar.
 Los que muestran un enlace de una sola vez (invitaciones) NO se cierran.

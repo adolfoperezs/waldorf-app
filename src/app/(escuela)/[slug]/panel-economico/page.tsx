@@ -116,7 +116,7 @@ export default async function PaginaPanelEconomico({
 
       <section className="space-y-4">
         <h2 className="font-titulo text-xl">Mes a mes</h2>
-        <ol className="divide-y divide-borde rounded-organico border border-borde bg-superficie">
+        <ol className="divide-y divide-borde rounded-organico border border-borde bg-superficie shadow-reposo">
           {filas.map((fila, i) => {
             const mes = meses[i]
             const alDia = fila.familias_con_acuerdo
