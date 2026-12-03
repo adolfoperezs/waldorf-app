@@ -76,7 +76,8 @@ Criterio de salida: la Comisión de Economía deja de usar planillas.
 
 - [ ] Consentimientos: modelo, captura, revocación
 - [ ] Panel de derechos del titular: acceso, rectificación, portabilidad, supresión
-- [ ] Exportación completa de la escuela
+- [x] Exportación completa de la escuela — `exportar_escuela` (0012), descargable por su
+      administración desde Miembros y por la plataforma
 - [ ] Reglas de retención configurables por país
 - [ ] Visor de auditoría para administración
 - [ ] Revisión jurídica externa antes de comercializar

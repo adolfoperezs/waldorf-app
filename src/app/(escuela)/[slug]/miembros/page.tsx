@@ -15,6 +15,7 @@ import {
 } from '@/features/tenencia/queries/miembros'
 import { formatearInstante } from '@/features/ritmo/lib/fechas'
 import { crearClienteServidor } from '@/shared/supabase/cliente-servidor'
+import { clasesBoton } from '@/shared/ui/boton'
 import { BotonAccion } from '@/shared/ui/boton-accion'
 import { PanelLateral } from '@/shared/ui/panel-lateral'
 import { Tarjeta } from '@/shared/ui/tarjeta'
@@ -86,6 +87,19 @@ export default async function PaginaMiembros({
           <FormularioInvitacion accion={crearInvitacion.bind(null, ctx)} />
         </PanelLateral>
       </header>
+
+      <Tarjeta className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <p className="font-titulo text-lg text-primario-oscuro">Respaldo de la escuela</p>
+          <p className="text-sm text-texto-suave">
+            Un archivo con todos los datos de la escuela. Son suyos y puede llevárselos
+            cuando quiera. Cada descarga queda en la auditoría.
+          </p>
+        </div>
+        <a href={`/${escuela.slug}/respaldo`} download className={clasesBoton('suave')}>
+          Descargar respaldo
+        </a>
+      </Tarjeta>
 
       {pendientes.length > 0 && (
         <section className="space-y-4">

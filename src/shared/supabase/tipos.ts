@@ -53,6 +53,7 @@ export type Database = {
           tramo_id: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           acordado_en?: string
           anio_id: string
@@ -121,6 +122,7 @@ export type Database = {
           nombre: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           activo?: boolean
           created_at?: string
@@ -170,6 +172,7 @@ export type Database = {
           registrado_por: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           anio_id: string
           campana_id?: string | null
@@ -263,6 +266,7 @@ export type Database = {
           registro_id: string | null
           tabla: string
         }
+        ComputedFields: never
         Insert: {
           actor?: string | null
           datos_antes?: Json | null
@@ -304,6 +308,7 @@ export type Database = {
           nombre: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           activa?: boolean
           anio_id?: string | null
@@ -378,6 +383,7 @@ export type Database = {
           orden: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           acento?: string
           created_at?: string
@@ -417,6 +423,7 @@ export type Database = {
           id: string
           perfil_id: string
         }
+        ComputedFields: never
         Insert: {
           comision_id: string
           coordina?: boolean
@@ -468,6 +475,7 @@ export type Database = {
           updated_at: string
           ve_economia: boolean
         }
+        ComputedFields: never
         Insert: {
           activa?: boolean
           created_at?: string
@@ -512,6 +520,7 @@ export type Database = {
           tema: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           anio_id: string
           created_at?: string
@@ -576,6 +585,7 @@ export type Database = {
           updated_at: string
           zona_horaria: string
         }
+        ComputedFields: never
         Insert: {
           activa?: boolean
           created_at?: string
@@ -613,6 +623,7 @@ export type Database = {
           id: string
           perfil_id: string
         }
+        ComputedFields: never
         Insert: {
           asistio?: boolean | null
           created_at?: string
@@ -672,6 +683,7 @@ export type Database = {
           titulo: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           anio_id?: string | null
           created_at?: string
@@ -749,6 +761,7 @@ export type Database = {
           principal: boolean
           relacion: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           escuela_id: string
@@ -801,6 +814,7 @@ export type Database = {
           nombre: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           activa?: boolean
           created_at?: string
@@ -841,6 +855,7 @@ export type Database = {
           nombre: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           anio_id: string
           created_at?: string
@@ -900,6 +915,7 @@ export type Database = {
           tipo: Database["public"]["Enums"]["tipo_maestro"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           desde?: string
@@ -959,6 +975,7 @@ export type Database = {
           nombre: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           activo?: boolean
           anio_cohorte: number
@@ -1012,6 +1029,7 @@ export type Database = {
           token_hash: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           aceptada_en?: string | null
           aceptada_por?: string | null
@@ -1085,6 +1103,7 @@ export type Database = {
           rol: Database["public"]["Enums"]["rol_escuela"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           activa?: boolean
           created_at?: string
@@ -1135,6 +1154,7 @@ export type Database = {
           plato: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           dia_semana: number
@@ -1187,6 +1207,7 @@ export type Database = {
           nombre_preferido: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           apellidos: string
           created_at?: string
@@ -1248,6 +1269,7 @@ export type Database = {
           telefono: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email?: string | null
@@ -1279,6 +1301,7 @@ export type Database = {
           ritmo_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           actividad?: string | null
           alimento?: string | null
@@ -1333,6 +1356,7 @@ export type Database = {
           tema: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           escuela_id: string
@@ -1392,6 +1416,7 @@ export type Database = {
           nombre: string
           orden: number
         }
+        ComputedFields: never
         Insert: {
           anio_id: string
           created_at?: string
@@ -1476,6 +1501,7 @@ export type Database = {
         }
         Returns: string
       }
+      exportar_escuela: { Args: { p_escuela: string }; Returns: Json }
       materializar_plantilla: {
         Args: { p_anio: string; p_plantilla: Json }
         Returns: undefined
@@ -1500,6 +1526,75 @@ export type Database = {
           nombre: string
         }[]
       }
+      plataforma_admin_agregar: {
+        Args: { p_perfil: string }
+        Returns: undefined
+      }
+      plataforma_admin_quitar: {
+        Args: { p_perfil: string }
+        Returns: undefined
+      }
+      plataforma_asignar_rol: {
+        Args: {
+          p_escuela: string
+          p_perfil: string
+          p_rol: Database["public"]["Enums"]["rol_escuela"]
+        }
+        Returns: undefined
+      }
+      plataforma_bitacora: {
+        Args: { p_limite?: number }
+        Returns: {
+          actor: string
+          escuela: string
+          ocurrido_en: string
+          operacion: string
+          tabla: string
+        }[]
+      }
+      plataforma_escuelas: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          activa: boolean
+          creada: string
+          familias: number
+          grupos: number
+          id: string
+          miembros: number
+          ninos: number
+          nombre: string
+          pais: string
+          slug: string
+          soy_miembro: boolean
+        }[]
+      }
+      plataforma_estado_escuela: {
+        Args: { p_activa: boolean; p_escuela: string }
+        Returns: undefined
+      }
+      plataforma_personas: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          creada: string
+          email: string
+          es_admin: boolean
+          membresias: Json
+          motivo: string
+          nombre: string
+          perfil_id: string
+          suspendida: boolean
+          ultimo_ingreso: string
+        }[]
+      }
+      plataforma_quitar_rol: {
+        Args: { p_membresia: string }
+        Returns: undefined
+      }
+      plataforma_reactivar: { Args: { p_perfil: string }; Returns: undefined }
+      plataforma_suspender: {
+        Args: { p_motivo?: string; p_perfil: string }
+        Returns: undefined
+      }
       resumen_economico: {
         Args: { p_anio: string }
         Returns: {
@@ -1512,6 +1607,10 @@ export type Database = {
           horas_por_confirmar: number
           periodo: string
         }[]
+      }
+      soy_admin_plataforma: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
       }
       sumar_familia: {
         Args: {

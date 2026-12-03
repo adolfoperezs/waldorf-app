@@ -26,6 +26,8 @@
   Kimun, panel lateral, React 19 vacia formularios, movil primero.
 - [economia](project/economia.md) - Dos monedas, acuerdo no deuda, reglas de calculo
   duplicadas en TS y SQL que deben coincidir, comision ve solo sumas.
+- [administracion-de-plataforma](project/administracion-de-plataforma.md) - El unico rol
+  que cruza escuelas: estado en `app`, funciones plataforma_*, sin puerta trasera.
 - [lista-del-curso](project/lista-del-curso.md) - Las familias ven nombres de companeros
   y apoderados de su curso: excepcion acotada a 0008. Y como reactivar Supabase pausado.
 - [ritmo-por-nino](project/ritmo-por-nino.md) - Ciclos jardin/escolar, ritmo semanal por

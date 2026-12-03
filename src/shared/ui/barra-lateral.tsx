@@ -11,13 +11,19 @@ import {
   Handshake,
   HeartHandshake,
   House,
+  KeyRound,
+  LayoutDashboard,
   LogOut,
   Menu,
   Network,
   NotebookPen,
+  School,
+  ScrollText,
   Shapes,
+  ShieldCheck,
   Sprout,
   UserCog,
+  Users,
   UsersRound,
   Wallet,
   X,
@@ -54,6 +60,13 @@ const ICONOS = {
   panel: ChartColumn,
   epocas: BookOpen,
   anios: CalendarRange,
+  // Administracion de la plataforma
+  plataforma: ShieldCheck,
+  resumen: LayoutDashboard,
+  escuelas: School,
+  personas: Users,
+  roles: KeyRound,
+  bitacora: ScrollText,
 } as const
 
 export type EnlaceDeBarra = {

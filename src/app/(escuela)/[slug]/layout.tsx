@@ -1,4 +1,5 @@
 import { miFamilia, misComisiones } from '@/features/economia/queries/economia'
+import { soyAdminPlataforma } from '@/features/plataforma/queries/plataforma'
 import { cerrarSesion } from '@/features/tenencia/actions/auth'
 import { cargarEscuela } from '@/features/tenencia/queries/contexto'
 import { misEscuelas } from '@/features/tenencia/queries/escuela'
@@ -38,9 +39,13 @@ export default async function LayoutEscuela({
     typeof nombreCompleto === 'string' ? nombreCompleto.trim().split(/\s+/)[0] : null
 
   // Dos consultas livianas para saber que secciones de familia y economia mostrar.
-  const [familia, comisiones] = user
-    ? await Promise.all([miFamilia(escuela.id, user.id), misComisiones(escuela.id, user.id)])
-    : [null, []]
+  const [familia, comisiones, adminPlataforma] = user
+    ? await Promise.all([
+        miFamilia(escuela.id, user.id),
+        misComisiones(escuela.id, user.id),
+        soyAdminPlataforma(),
+      ])
+    : [null, [], false]
   const veEconomia = esAdministracion || comisiones.some((c) => c.veEconomia)
 
   const tieneCurso =
@@ -99,6 +104,12 @@ export default async function LayoutEscuela({
       enlaces: [
         ...si(esGestor, { href: `${base}/epocas`, texto: 'Épocas', icono: 'epocas' }),
         ...si(esGestor, { href: `${base}/anios`, texto: 'Años', icono: 'anios' }),
+      ],
+    },
+    {
+      titulo: 'Plataforma',
+      enlaces: [
+        ...si(adminPlataforma, { href: '/plataforma', texto: 'Administración', icono: 'plataforma' }),
       ],
     },
   ]

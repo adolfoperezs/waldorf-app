@@ -20,6 +20,7 @@ const SLUGS_RESERVADOS = [
   'invitacion',
   'auth',
   'api',
+  'plataforma',
 ]
 
 /** Mismo patron que el CHECK de `escuelas.slug`. */

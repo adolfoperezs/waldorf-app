@@ -390,6 +390,36 @@ flowchart LR
   llega a mitad de año empieza a contar desde su mes.
 - Anular no borra: el registro económico se conserva y la auditoría guarda quién anuló.
 
+### La administración de la plataforma
+
+Un nivel por encima de las escuelas: quien opera el sistema. Vive en `/plataforma`.
+
+```mermaid
+flowchart LR
+    AP["Administración<br/>de plataforma"]
+    F["Funciones plataforma_*<br/>comprueban el rol<br/>y registran la acción"]
+    ST[("Esquema app<br/>administradores · cuentas suspendidas<br/>sin API")]
+    ESC["Escuelas<br/>conteos · baja · respaldo"]
+    PER["Personas<br/>roles · suspensión"]
+    AUD[("auditoria<br/>la de la escuela afectada")]
+
+    AP --> F
+    F --> ST
+    F --> ESC
+    F --> PER
+    F --> AUD
+```
+
+- **No hay puerta trasera.** La administración de plataforma ve cuentas, roles y conteos,
+  no el contenido de una escuela. Para entrar a una se asigna un rol en ella, y eso queda
+  en la auditoría de esa escuela, a la vista de su administración.
+- **Suspender una cuenta** la deja sin ninguna escuela (y sin poder crear una), aunque
+  pueda iniciar sesión. **Dar de baja una escuela** la vuelve invisible para sus miembros.
+  Ninguna de las dos borra nada.
+- **Respaldo**: un archivo JSON con todas las tablas de una escuela. Lo descarga la
+  plataforma y también la administración de la propia escuela (desde Miembros).
+- Los permisos de cada rol **se muestran, no se editan**: son políticas de la base.
+
 ## 7. Discrepancias detectadas al hacer este mapa
 
 Cosas que el sistema hacía y que no calzaban con `PRIVACY.md`. **Corregidas en
@@ -421,3 +451,4 @@ aunque siga en `familia_miembros`. Verificación: `supabase/verificacion/privaci
 | Economía: tramos, acuerdos, aportes, paneles, campañas | ✅ | ✅ |
 | Desarrollo: observaciones, informes | — | — |
 | Privacidad: consentimientos, derechos del titular | auditoría de escrituras | — |
+| Plataforma: escuelas, personas, roles, respaldo, bitácora | ✅ | ✅ |
