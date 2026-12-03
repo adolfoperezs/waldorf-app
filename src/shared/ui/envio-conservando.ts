@@ -20,7 +20,10 @@ export function useEnvioConservando(enviar: (formData: FormData) => void) {
 
   function alEnviar(evento: React.FormEvent<HTMLFormElement>) {
     evento.preventDefault()
-    const formData = new FormData(evento.currentTarget)
+    // Con el boton que envio: asi viaja su `name`/`value` cuando el
+    // formulario tiene mas de uno ("guardar" y "guardar y emitir").
+    const boton = (evento.nativeEvent as SubmitEvent).submitter
+    const formData = new FormData(evento.currentTarget, boton)
     iniciar(() => enviar(formData))
   }
 

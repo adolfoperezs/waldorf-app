@@ -70,6 +70,10 @@ export function PanelNino({
           <Link href={`/${escuela.slug}/curso`} className="text-acento underline">
             Compañeros y familias
           </Link>
+          {' · '}
+          <Link href={`/${escuela.slug}/desarrollo`} className="text-acento underline">
+            Su desarrollo
+          </Link>
         </p>
         {diaDeHoy ? (
           <p className="font-titulo text-xl text-primario-oscuro">

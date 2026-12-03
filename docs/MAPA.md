@@ -175,6 +175,7 @@ Leído de las políticas de seguridad aplicadas hoy en producción.
 | Invitaciones | ✏️ | — | — | — |
 | Familias | ✏️ | — | — | 🔸 |
 | Niños | ✏️ | — | 🔸 de su grupo ² | 🔸 sus hijos ³ y los nombres de sus compañeros ⁷ |
+| Informes de desarrollo | — | 👁️ | ✏️ de su grupo ⁸ | 🔸 los compartidos de sus hijos |
 | Tramos de aporte | ✏️ | 👁️ | 👁️ | 👁️ |
 | Acuerdos y aportes | ✏️ | — | — | 🔸 ⁵ |
 | Panel económico (sumas, sin familias) | 👁️ | — ⁶ | — ⁶ | — ⁶ |
@@ -197,6 +198,10 @@ Leído de las políticas de seguridad aplicadas hoy en producción.
 6. Lo ven, además de la administración, los integrantes de la comisión marcada con
    `ve_economia`, sea cual sea su rol: por `resumen_economico`, que devuelve sumas por mes
    y nunca una familia.
+8. Nivel Sensible (0013). La maestra escribe y edita SU borrador; al emitirlo queda
+   inmutable y una corrección es una versión nueva. La administración no los ve. Toda
+   lectura pasa por funciones que la dejan en la auditoría, sin copiar el texto. Para eso
+   la maestra ve los nombres de los niños de su grupo (`ninos_de_mi_grupo`).
 7. La lista del curso (`companeros_de_curso`, 0011): solo nombres de los niños del grupo y
    de sus apoderados, solo para familias con un hijo en ese grupo. Ver la excepción en
    `PRIVACY.md`.
@@ -390,6 +395,25 @@ flowchart LR
   llega a mitad de año empieza a contar desde su mes.
 - Anular no borra: el registro económico se conserva y la auditoría guarda quién anuló.
 
+### Los informes de desarrollo
+
+```mermaid
+flowchart LR
+    B["Borrador<br/>lo escribe la maestra del grupo"] -->|"Guardar y emitir"| E["Emitido<br/>inmutable"]
+    E -->|"Compartir"| C["Compartido<br/>lo ve la familia"]
+    E -.->|"Corregir"| V["Versión nueva<br/>(borrador que lo reemplaza)"]
+    C -.->|"Corregir"| V
+    V --> E
+    C --> L["Línea de tiempo del niño<br/>año tras año, con enlace a cada informe"]
+```
+
+- Cada informe guarda su fecha, quién lo escribió y **en qué curso estaba el niño**, aunque
+  el grupo después cambie de nombre.
+- La línea de tiempo de la familia muestra solo lo compartido. Una versión corregida
+  reemplaza a la anterior, que queda marcada pero no desaparece.
+- Es el dato más delicado del sistema: no lo ve la administración, y cada lectura queda
+  registrada.
+
 ### La administración de la plataforma
 
 Un nivel por encima de las escuelas: quien opera el sistema. Vive en `/plataforma`.
@@ -449,6 +473,7 @@ aunque siga en `familia_miembros`. Verificación: `supabase/verificacion/privaci
 | Comunidad: ciclos, grupos, familias, niños | ✅ | ✅ |
 | Comunidad: comisiones | ✅ | ✅ |
 | Economía: tramos, acuerdos, aportes, paneles, campañas | ✅ | ✅ |
-| Desarrollo: observaciones, informes | — | — |
+| Desarrollo: informes y línea de tiempo | ✅ | ✅ |
+| Desarrollo: observaciones, redacción asistida | — | — |
 | Privacidad: consentimientos, derechos del titular | auditoría de escrituras | — |
 | Plataforma: escuelas, personas, roles, respaldo, bitácora | ✅ | ✅ |

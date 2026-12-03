@@ -89,9 +89,11 @@ segunda escuela.
 
 - [ ] Observaciones con etiquetas configurables
 - [ ] Composición asistida del informe narrativo
-- [ ] Estados del informe y versionado (un informe emitido es inmutable)
+- [x] Informes de desarrollo escritos por la maestra, con estados y versionado: un
+      informe emitido es inmutable y se corrige con una versión nueva (0013)
 - [ ] Encuentros uno a uno con acuerdos
-- [ ] Vista longitudinal: la biografía escolar del niño a través de los años
+- [x] Vista longitudinal: la línea de tiempo de la familia con los informes
+      compartidos de cada hijo, año tras año
 
 Es la funcionalidad que hace el producto irremplazable. Llega cuarta a propósito.
 

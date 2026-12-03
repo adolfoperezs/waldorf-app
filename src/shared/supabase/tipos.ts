@@ -1013,6 +1013,110 @@ export type Database = {
           },
         ]
       }
+      informes_desarrollo: {
+        Row: {
+          anio_id: string | null
+          autor_id: string | null
+          compartido_en: string | null
+          contenido: string
+          created_at: string
+          emitido_en: string | null
+          escuela_id: string
+          estado: Database["public"]["Enums"]["estado_informe"]
+          fecha: string
+          grupo_id: string | null
+          grupo_nombre: string | null
+          id: string
+          nino_id: string
+          reemplaza_a: string | null
+          titulo: string
+          updated_at: string
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          anio_id?: string | null
+          autor_id?: string | null
+          compartido_en?: string | null
+          contenido?: string
+          created_at?: string
+          emitido_en?: string | null
+          escuela_id: string
+          estado?: Database["public"]["Enums"]["estado_informe"]
+          fecha: string
+          grupo_id?: string | null
+          grupo_nombre?: string | null
+          id?: string
+          nino_id: string
+          reemplaza_a?: string | null
+          titulo: string
+          updated_at?: string
+          version?: number
+        }
+        Update: {
+          anio_id?: string | null
+          autor_id?: string | null
+          compartido_en?: string | null
+          contenido?: string
+          created_at?: string
+          emitido_en?: string | null
+          escuela_id?: string
+          estado?: Database["public"]["Enums"]["estado_informe"]
+          fecha?: string
+          grupo_id?: string | null
+          grupo_nombre?: string | null
+          id?: string
+          nino_id?: string
+          reemplaza_a?: string | null
+          titulo?: string
+          updated_at?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "informes_desarrollo_anio_id_escuela_id_fkey"
+            columns: ["anio_id", "escuela_id"]
+            isOneToOne: false
+            referencedRelation: "anios_escolares"
+            referencedColumns: ["id", "escuela_id"]
+          },
+          {
+            foreignKeyName: "informes_desarrollo_autor_id_fkey"
+            columns: ["autor_id"]
+            isOneToOne: false
+            referencedRelation: "perfiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "informes_desarrollo_escuela_id_fkey"
+            columns: ["escuela_id"]
+            isOneToOne: false
+            referencedRelation: "escuelas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "informes_desarrollo_grupo_id_escuela_id_fkey"
+            columns: ["grupo_id", "escuela_id"]
+            isOneToOne: false
+            referencedRelation: "grupos"
+            referencedColumns: ["id", "escuela_id"]
+          },
+          {
+            foreignKeyName: "informes_desarrollo_nino_id_escuela_id_fkey"
+            columns: ["nino_id", "escuela_id"]
+            isOneToOne: false
+            referencedRelation: "ninos"
+            referencedColumns: ["id", "escuela_id"]
+          },
+          {
+            foreignKeyName: "informes_desarrollo_reemplaza_a_escuela_id_fkey"
+            columns: ["reemplaza_a", "escuela_id"]
+            isOneToOne: false
+            referencedRelation: "informes_desarrollo"
+            referencedColumns: ["id", "escuela_id"]
+          },
+        ]
+      }
       invitaciones: {
         Row: {
           aceptada_en: string | null
@@ -1481,6 +1585,7 @@ export type Database = {
           nombre: string
         }[]
       }
+      compartir_informe: { Args: { p_informe: string }; Returns: undefined }
       contactos_de_escuela: {
         Args: { p_escuela: string }
         Returns: {
@@ -1501,7 +1606,73 @@ export type Database = {
         }
         Returns: string
       }
+      eliminar_borrador_de_informe: {
+        Args: { p_informe: string }
+        Returns: undefined
+      }
+      emitir_informe: { Args: { p_informe: string }; Returns: undefined }
       exportar_escuela: { Args: { p_escuela: string }; Returns: Json }
+      guardar_informe: {
+        Args: {
+          p_contenido: string
+          p_fecha: string
+          p_informe: string
+          p_nino: string
+          p_titulo: string
+        }
+        Returns: string
+      }
+      informes_de_grupo: {
+        Args: { p_grupo: string }
+        Returns: {
+          autor: string
+          es_mio: boolean
+          estado: Database["public"]["Enums"]["estado_informe"]
+          fecha: string
+          id: string
+          nino: string
+          nino_id: string
+          reemplazado: boolean
+          titulo: string
+          version: number
+        }[]
+      }
+      informes_de_mis_hijos: {
+        Args: { p_escuela: string }
+        Returns: {
+          autor: string
+          fecha: string
+          grupo: string
+          id: string
+          nino: string
+          nino_id: string
+          titulo: string
+          version: number
+          vigente: boolean
+        }[]
+      }
+      leer_informe: {
+        Args: { p_informe: string }
+        Returns: {
+          autor: string
+          compartido_en: string
+          contenido: string
+          emitido_en: string
+          escuela_id: string
+          estado: Database["public"]["Enums"]["estado_informe"]
+          fecha: string
+          grupo: string
+          id: string
+          nino: string
+          nino_id: string
+          puedo_editar: boolean
+          puedo_gestionar: boolean
+          reemplaza_a: string
+          reemplazado_por: string
+          titulo: string
+          version: number
+        }[]
+      }
       materializar_plantilla: {
         Args: { p_anio: string; p_plantilla: Json }
         Returns: undefined
@@ -1526,6 +1697,15 @@ export type Database = {
           nombre: string
         }[]
       }
+      ninos_de_mi_grupo: {
+        Args: { p_grupo: string }
+        Returns: {
+          apellidos: string
+          id: string
+          nombre: string
+        }[]
+      }
+      nueva_version_de_informe: { Args: { p_informe: string }; Returns: string }
       plataforma_admin_agregar: {
         Args: { p_perfil: string }
         Returns: undefined
@@ -1637,6 +1817,7 @@ export type Database = {
     }
     Enums: {
       estado_aporte: "registrado" | "confirmado" | "anulado"
+      estado_informe: "borrador" | "en_revision" | "emitido" | "compartido"
       modalidad_ciclo: "jardin" | "escolar"
       moneda_aporte: "dinero" | "horas"
       rol_escuela:
@@ -1786,6 +1967,7 @@ export const Constants = {
   public: {
     Enums: {
       estado_aporte: ["registrado", "confirmado", "anulado"],
+      estado_informe: ["borrador", "en_revision", "emitido", "compartido"],
       modalidad_ciclo: ["jardin", "escolar"],
       moneda_aporte: ["dinero", "horas"],
       rol_escuela: [

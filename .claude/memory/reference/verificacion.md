@@ -48,7 +48,7 @@ Sin test de aislamiento que cubra las tablas nuevas, la feature **no esta termin
 
 Sin Docker a mano (el usuario prefiere no probar local), se ensaya asi: la migracion +
 TODOS los archivos de `supabase/verificacion/` con formato begin/rollback
-(`ritmo-por-nino.sql`, `privacidad.sql`, `economia.sql`, `companeros.sql`, `plataforma.sql`: se
+(`ritmo-por-nino.sql`, `privacidad.sql`, `economia.sql`, `companeros.sql`, `plataforma.sql`, `informes.sql`: se
 concatenan sus cuerpos, sin sus begin/rollback) en UNA consulta a la API de administracion
 (`POST /v1/projects/{ref}/database/query`), envuelta en `begin ... rollback`. El archivo
 de verificacion no usa metacomandos de psql: cada prueba es un `do $$` que lanza

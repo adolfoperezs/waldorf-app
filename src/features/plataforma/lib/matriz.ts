@@ -52,13 +52,14 @@ export const MATRIZ: { grupo: string; filas: Fila[] }[] = [
     filas: [
       fila('Ciclos, grupos y maestra guía', ['gestiona', 'gestiona', 've', 've', 've', 've']),
       fila('Ritmo semanal', ['gestiona', 'gestiona', 'propio', 'propio', 've', 've'], 'Las maestras editan el de su grupo. El resto ve solo lo publicado.'),
+      fila('Informes de desarrollo', ['no', 've', 'propio', 'propio', 'no', 'propio'], 'Los escriben las maestras del grupo. La familia ve solo los que se le comparten. La administración no los ve.'),
       fila('Lista del curso (nombres)', ['no', 'no', 'no', 'no', 'no', 'propio'], 'Solo las familias con un hijo en ese curso. La administración ve a todos en Familias.'),
     ],
   },
   {
     grupo: 'Personas',
     filas: [
-      fila('Familias y niños', ['gestiona', 'no', 'propio', 'propio', 'no', 'propio'], 'La maestra ve que su grupo tiene niños, no sus datos. La familia ve a sus hijos.'),
+      fila('Familias y niños', ['gestiona', 'no', 'propio', 'propio', 'no', 'propio'], 'La maestra ve los nombres de los niños de su grupo, nada más. La familia ve a sus hijos.'),
       fila('Miembros de la escuela', ['gestiona', 've', 'propio', 'propio', 'propio', 'propio']),
       fila('Correo y teléfono de otras personas', ['ve', 'no', 'no', 'no', 'no', 'no']),
       fila('Invitaciones', ['gestiona', 'no', 'no', 'no', 'no', 'no']),

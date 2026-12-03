@@ -28,6 +28,8 @@
   duplicadas en TS y SQL que deben coincidir, comision ve solo sumas.
 - [administracion-de-plataforma](project/administracion-de-plataforma.md) - El unico rol
   que cruza escuelas: estado en `app`, funciones plataforma_*, sin puerta trasera.
+- [informes-de-desarrollo](project/informes-de-desarrollo.md) - Nivel Sensible: inmutables al
+  emitir, versiones, la administracion no los ve, linea de tiempo de la familia.
 - [lista-del-curso](project/lista-del-curso.md) - Las familias ven nombres de companeros
   y apoderados de su curso: excepcion acotada a 0008. Y como reactivar Supabase pausado.
 - [ritmo-por-nino](project/ritmo-por-nino.md) - Ciclos jardin/escolar, ritmo semanal por

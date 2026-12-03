@@ -4,7 +4,8 @@
 -- Crea (o vuelve a crear desde cero) una escuela aparte, con slug `demo`,
 -- llena de datos SINTETICOS para mostrar el sistema funcionando: ciclos,
 -- grupos, maestras, familias, ninos, el ritmo de la semana publicado,
--- encuentros, acuerdos, aportes de todo el anio, campanas y comisiones.
+-- encuentros, acuerdos, aportes de todo el anio, campanas, comisiones e
+-- informes de desarrollo de varios anios.
 --
 -- Por que una escuela aparte: los datos inventados no se mezclan con los de
 -- una escuela real (docs/PRIVACY.md), y se borra entera con el bloque de
@@ -16,8 +17,9 @@
 -- Las personas son filas de auth.users SIN contrasena y con correos
 -- @ejemplo.cl: existen para que haya nombres, nadie puede entrar con ellas.
 --
--- La duena de la demo queda como administracion y ademas como apoderada de
--- dos ninos, para mostrar todas las vistas con una sola cuenta. Es la
+-- La duena de la demo queda como administracion, como apoderada de dos ninos
+-- y como maestra de especialidad de 3° basico, para mostrar todas las vistas
+-- (tambien escribir un informe) con una sola cuenta. Es la
 -- persona indicada en `demo.duenio` o, si no se indica, la administracion
 -- mas antigua del sistema.
 --
@@ -36,8 +38,6 @@ declare
   v_demo uuid := (select id from public.escuelas where slug = 'demo');
 begin
   if v_demo is not null then
-    -- ninos antes que familias: su FK es `on delete restrict`.
-    delete from public.ninos where escuela_id = v_demo;
     delete from public.auditoria where escuela_id = v_demo;
     delete from public.escuelas where id = v_demo;
   end if;
@@ -95,6 +95,7 @@ declare
     'Contreras Lagos', 'Herrera Pino', 'Castillo Mora', 'Reyes Tapia'];
   v_fam_tramo int[] := array[3, 2, 1, 4, 2, 5, 1, 3];
   v_fam_persona uuid[];
+  v_mateo uuid; v_isidora uuid; v_vicente uuid; v_antonia uuid; v_inf uuid;
   v_u text := 'de000000-0000-4000-8000-0000000000';
 begin
   if v_duenio is null then
@@ -128,6 +129,7 @@ begin
   insert into public.membresias (escuela_id, perfil_id, rol) values
     (v_esc, v_duenio, 'administracion'),
     (v_esc, v_duenio, 'familia'),
+    (v_esc, v_duenio, 'maestro_especialidad'),
     (v_esc, (v_u || '01')::uuid, 'maestro_guia'),
     (v_esc, (v_u || '02')::uuid, 'maestro_guia'),
     (v_esc, (v_u || '03')::uuid, 'maestro_guia'),
@@ -184,6 +186,8 @@ begin
     (v_esc, v_g_semilla, (v_u || '01')::uuid, 'guia', v_inicio),
     (v_esc, v_g_tercero, (v_u || '02')::uuid, 'guia', v_inicio),
     (v_esc, v_g_quinto,  (v_u || '03')::uuid, 'guia', v_inicio);
+  insert into public.grupo_maestros (escuela_id, grupo_id, perfil_id, tipo, materia, desde)
+  values (v_esc, v_g_tercero, v_duenio, 'especialidad', 'Música', v_inicio);
 
   -- Una epoca propia de 3° basico, la que esta en curso.
   insert into public.epocas (escuela_id, anio_id, grupo_id, nombre, tema, orden, inicio, fin)
@@ -417,6 +421,81 @@ begin
       (v_esc, v_ritmo, 5, 'Construcción y oficios: dibujo de la casa', array['Música', 'Juegos'], 'Entrega del cuaderno de época.');
   end loop;
 
+  -- --- Informes de desarrollo: la historia de varios anios ---
+  select n.id into v_mateo   from public.ninos n where n.escuela_id = v_esc and n.nombre = 'Mateo';
+  select n.id into v_isidora from public.ninos n where n.escuela_id = v_esc and n.nombre = 'Isidora';
+  select n.id into v_vicente from public.ninos n where n.escuela_id = v_esc and n.nombre = 'Vicente';
+  select n.id into v_antonia from public.ninos n where n.escuela_id = v_esc and n.nombre = 'Antonia';
+
+  -- Mateo: de 1° a 3° basico. Los anios anteriores no tienen anio escolar
+  -- cargado en la demo, pero el informe guarda el curso en que estaba.
+  insert into public.informes_desarrollo (escuela_id, nino_id, grupo_id, grupo_nombre, anio_id,
+      autor_id, titulo, fecha, contenido, estado, emitido_en, compartido_en) values
+    (v_esc, v_mateo, v_g_tercero, '1° básico', null, (v_u || '02')::uuid,
+     'Informe de fin de año', make_date(v_anio_n - 2, 12, 10),
+     E'Mateo llegó a primero con una curiosidad tranquila. Los primeros meses observaba mucho antes de sumarse; hacia el invierno ya era de los primeros en ofrecerse para repartir los cuadernos.\n\nEn la época de las letras encontró su ritmo dibujando: la M de la montaña fue suya durante semanas. Cuenta con soltura hasta cien y disfruta los juegos de palmas con números.\n\nEn el patio busca a uno o dos compañeros y construye. Le cuesta todavía pedir ayuda cuando algo no resulta. Es un buen punto para acompañar en segundo.',
+     'compartido', make_date(v_anio_n - 2, 12, 10), make_date(v_anio_n - 2, 12, 12)),
+    (v_esc, v_mateo, v_g_tercero, '2° básico', null, (v_u || '02')::uuid,
+     'Informe de mitad de año', make_date(v_anio_n - 1, 7, 5),
+     E'Este semestre Mateo ha ganado en palabra. Levanta la mano, cuenta lo que vio el fin de semana y escucha a los demás con atención.\n\nLas fábulas le han gustado especialmente: recuerda los relatos con detalle y los vuelve a contar con sus propias palabras. En las tablas de multiplicar avanza seguro con la del dos y la del cinco.\n\nSeguimos trabajando la paciencia con su propio trabajo: quiere que el dibujo quede perfecto a la primera.',
+     'compartido', make_date(v_anio_n - 1, 7, 5), make_date(v_anio_n - 1, 7, 8)),
+    (v_esc, v_mateo, v_g_tercero, '2° básico', null, (v_u || '02')::uuid,
+     'Informe de fin de año', make_date(v_anio_n - 1, 12, 12),
+     E'Mateo cierra segundo con mucha más soltura que como lo empezó. Pide ayuda cuando la necesita, y también la ofrece.\n\nLee en voz alta frases completas y escribe con letra clara. En euritmia encontró un gusto nuevo por el movimiento en grupo.\n\nPara tercero, la época de oficios y construcción le va a venir muy bien: le gusta hacer con las manos y ver el resultado.',
+     'compartido', make_date(v_anio_n - 1, 12, 12), make_date(v_anio_n - 1, 12, 15));
+
+  -- Este anio: un informe corregido (dos versiones), para mostrar el reemplazo.
+  insert into public.informes_desarrollo (escuela_id, nino_id, grupo_id, grupo_nombre, anio_id,
+      autor_id, titulo, fecha, contenido, estado, emitido_en, compartido_en)
+  values (v_esc, v_mateo, v_g_tercero, '3° básico', v_anio, (v_u || '02')::uuid,
+     'Informe de mitad de año', make_date(v_anio_n, 7, 3),
+     E'Tercero ha sido un año de manos a la obra, y Mateo lo ha tomado con entusiasmo.\n\nEn la época de medidas descubrió que su propio cuerpo sirve para medir: pasó días midiendo la sala en pies y en codos.',
+     'compartido', make_date(v_anio_n, 7, 3), make_date(v_anio_n, 7, 4))
+  returning id into v_inf;
+
+  insert into public.informes_desarrollo (escuela_id, nino_id, grupo_id, grupo_nombre, anio_id,
+      autor_id, titulo, fecha, contenido, estado, version, reemplaza_a, emitido_en, compartido_en)
+  values (v_esc, v_mateo, v_g_tercero, '3° básico', v_anio, (v_u || '02')::uuid,
+     'Informe de mitad de año', make_date(v_anio_n, 7, 3),
+     E'Tercero ha sido un año de manos a la obra, y Mateo lo ha tomado con entusiasmo.\n\nEn la época de medidas descubrió que su propio cuerpo sirve para medir: pasó días midiendo la sala en pies y en codos. En el huerto se ha hecho cargo del compost con una constancia que sorprende.\n\nEn lo social ha dado un paso grande: este semestre medió en un par de discusiones del patio sin que nadie se lo pidiera.',
+     'compartido', 2, v_inf, make_date(v_anio_n, 7, 10), make_date(v_anio_n, 7, 10));
+
+  -- Emitido y sin compartir: para mostrar el paso de compartir con la familia.
+  insert into public.informes_desarrollo (escuela_id, nino_id, grupo_id, grupo_nombre, anio_id,
+      autor_id, titulo, fecha, contenido, estado, emitido_en)
+  values
+    (v_esc, v_mateo, v_g_tercero, '3° básico', v_anio, (v_u || '02')::uuid,
+     'Época de construcción y oficios', v_hoy - 3,
+     E'Durante la época de oficios Mateo ha estado en su elemento. Levantó junto a dos compañeros una pared de adobe en miniatura y fue quien propuso mojar la paja antes de mezclarla.\n\nEn la visita al aserradero hizo las preguntas más precisas del grupo. Su cuaderno de época está completo y cuidado.',
+     'emitido', now() - interval '3 days'),
+    (v_esc, v_antonia, v_g_tercero, '3° básico', v_anio, (v_u || '02')::uuid,
+     'Época de construcción y oficios', v_hoy - 3,
+     E'Antonia ha vivido esta época con mucha delicadeza en los detalles. Su maqueta de la casa tiene hasta las cortinas.\n\nLe ha costado el trabajo en grupo cuando las ideas de los demás no calzan con la suya; lo hemos conversado y va encontrando la forma.',
+     'emitido', now() - interval '3 days');
+
+  -- Un borrador de la duena de la demo, como maestra de musica.
+  insert into public.informes_desarrollo (escuela_id, nino_id, grupo_id, grupo_nombre, anio_id,
+      autor_id, titulo, fecha, contenido)
+  values (v_esc, v_vicente, v_g_tercero, '3° básico', v_anio, v_duenio,
+     'Música: informe de fin de año', v_hoy,
+     E'Vicente ha encontrado en la flauta un lugar propio. ');
+
+  -- Isidora, en el jardin.
+  insert into public.informes_desarrollo (escuela_id, nino_id, grupo_id, grupo_nombre, anio_id,
+      autor_id, titulo, fecha, contenido, estado, emitido_en, compartido_en) values
+    (v_esc, v_isidora, v_g_semilla, 'Grupo Semilla', null, (v_u || '01')::uuid,
+     'Informe de fin de año', make_date(v_anio_n - 1, 12, 11),
+     E'Isidora llegó al jardín de la mano y se fue despidiendo sola desde la puerta. Ese es el camino de su primer año.\n\nEn el juego libre prefiere la casita y la cocina de barro. Canta las rondas completas y le gusta ser quien reparte el pan los martes.',
+     'compartido', make_date(v_anio_n - 1, 12, 11), make_date(v_anio_n - 1, 12, 14)),
+    (v_esc, v_isidora, v_g_semilla, 'Grupo Semilla', v_anio, (v_u || '01')::uuid,
+     'Informe de mitad de año', make_date(v_anio_n, 7, 2),
+     E'Este año Isidora juega más con otros que al lado de otros. Ha armado con Amanda y León una pandilla que construye refugios en el bosque.\n\nEscucha el cuento sin moverse y después lo juega durante días. En la pintura con acuarela se queda mirando cómo se encuentran los colores.',
+     'compartido', make_date(v_anio_n, 7, 2), make_date(v_anio_n, 7, 4)),
+    (v_esc, v_vicente, v_g_tercero, '3° básico', v_anio, (v_u || '02')::uuid,
+     'Informe de mitad de año', make_date(v_anio_n, 7, 3),
+     E'Vicente es el motor del grupo en el trabajo físico. En el huerto y en la construcción lidera con el ejemplo.\n\nEn la escritura necesita todavía más calma: las ideas le llegan más rápido que la mano.',
+     'compartido', make_date(v_anio_n, 7, 3), make_date(v_anio_n, 7, 4));
+
   raise notice 'Demo creada: escuela %, duena %', v_esc, v_duenio;
 end $$;
 
@@ -425,5 +504,6 @@ select e.slug, e.nombre,
        (select count(*) from public.ninos n where n.escuela_id = e.id) as ninos,
        (select count(*) from public.aportes a where a.escuela_id = e.id) as aportes,
        (select count(*) from public.ritmos_semanales r where r.escuela_id = e.id) as ritmos,
-       (select count(*) from public.eventos v where v.escuela_id = e.id) as encuentros
+       (select count(*) from public.eventos v where v.escuela_id = e.id) as encuentros,
+       (select count(*) from public.informes_desarrollo i where i.escuela_id = e.id) as informes
 from public.escuelas e where e.slug = 'demo';

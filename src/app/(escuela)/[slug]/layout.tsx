@@ -51,6 +51,10 @@ export default async function LayoutEscuela({
   const tieneCurso =
     esGestor || roles.some((rol) => rol === 'maestro_guia' || rol === 'maestro_especialidad')
 
+  const escribeInformes = roles.some(
+    (rol) => rol === 'maestro_guia' || rol === 'maestro_especialidad' || rol === 'colegio_maestros',
+  )
+
   const base = `/${escuela.slug}`
   const si = (condicion: unknown, enlace: EnlaceDeBarra) => (condicion ? [enlace] : [])
 
@@ -62,6 +66,7 @@ export default async function LayoutEscuela({
     {
       titulo: 'Mi familia',
       enlaces: [
+        ...si(familia, { href: `${base}/desarrollo`, texto: 'Su desarrollo', icono: 'desarrollo' }),
         ...si(familia, { href: `${base}/curso`, texto: 'El curso', icono: 'companeros' }),
         ...si(familia, { href: `${base}/mi-aporte`, texto: 'Nuestro aporte', icono: 'aporte' }),
       ],
@@ -70,6 +75,9 @@ export default async function LayoutEscuela({
       titulo: 'Día a día',
       enlaces: [
         ...si(tieneCurso, { href: `${base}/ritmo`, texto: 'Mi curso', icono: 'curso' }),
+        // Los informes son de quien ensena y del colegio de maestros: la
+        // administracion no los ve (nivel Sensible, docs/PRIVACY.md).
+        ...si(escribeInformes, { href: `${base}/informes`, texto: 'Informes', icono: 'informes' }),
         { href: `${base}/calendario`, texto: 'Calendario', icono: 'calendario' },
         { href: `${base}/eventos`, texto: 'Encuentros', icono: 'encuentros' },
         { href: `${base}/campanas`, texto: 'Campañas', icono: 'campanas' },
