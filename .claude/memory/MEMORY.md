@@ -30,6 +30,8 @@
   que cruza escuelas: estado en `app`, funciones plataforma_*, sin puerta trasera.
 - [informes-de-desarrollo](project/informes-de-desarrollo.md) - Nivel Sensible: inmutables al
   emitir, versiones, la administracion no los ve, linea de tiempo de la familia.
+- [demo-publica](project/demo-publica.md) - La demo se recorre sin cuenta: vistas como dato,
+  clave nueva en cada entrada, cuentas sinteticas encerradas en su escuela.
 - [lista-del-curso](project/lista-del-curso.md) - Las familias ven nombres de companeros
   y apoderados de su curso: excepcion acotada a 0008. Y como reactivar Supabase pausado.
 - [ritmo-por-nino](project/ritmo-por-nino.md) - Ciclos jardin/escolar, ritmo semanal por

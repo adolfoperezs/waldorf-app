@@ -1,3 +1,4 @@
+import { AvisoDeDemo } from '@/features/demostracion/components/aviso-de-demo'
 import { miFamilia, misComisiones } from '@/features/economia/queries/economia'
 import { soyAdminPlataforma } from '@/features/plataforma/queries/plataforma'
 import { cerrarSesion } from '@/features/tenencia/actions/auth'
@@ -37,6 +38,9 @@ export default async function LayoutEscuela({
   const nombreCompleto = user?.user_metadata?.nombre_completo
   const primerNombre =
     typeof nombreCompleto === 'string' ? nombreCompleto.trim().split(/\s+/)[0] : null
+  // La marca la pone entrar_a_demo (0014) en app_metadata, que el usuario no
+  // puede escribir. Solo decide si se muestra el aviso: no concede nada.
+  const esCuentaDeDemo = user?.app_metadata?.demo === true
 
   // Dos consultas livianas para saber que secciones de familia y economia mostrar.
   const [familia, comisiones, adminPlataforma] = user
@@ -135,7 +139,10 @@ export default async function LayoutEscuela({
         salir={cerrarSesion}
       />
 
-      <main className="mx-auto w-full max-w-5xl px-6 py-8 lg:px-10 lg:py-10">{children}</main>
+      <main className="mx-auto w-full max-w-5xl px-6 py-8 lg:px-10 lg:py-10">
+        {esCuentaDeDemo && <AvisoDeDemo />}
+        {children}
+      </main>
     </div>
   )
 }

@@ -1611,6 +1611,13 @@ export type Database = {
         Returns: undefined
       }
       emitir_informe: { Args: { p_informe: string }; Returns: undefined }
+      entrar_a_demo: {
+        Args: { p_papel: string; p_slug: string }
+        Returns: {
+          clave: string
+          email: string
+        }[]
+      }
       exportar_escuela: { Args: { p_escuela: string }; Returns: Json }
       guardar_informe: {
         Args: {
@@ -1812,6 +1819,16 @@ export type Database = {
           familia_nombre: string
           requiere_correo: boolean
           rol: Database["public"]["Enums"]["rol_escuela"]
+        }[]
+      }
+      vistas_de_demo: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          descripcion: string
+          escuela_nombre: string
+          escuela_slug: string
+          etiqueta: string
+          papel: string
         }[]
       }
     }

@@ -15,13 +15,14 @@
 -- aportes llegan hasta este mes. Volver a correrlo refresca la demo.
 --
 -- Las personas son filas de auth.users SIN contrasena y con correos
--- @ejemplo.cl: existen para que haya nombres, nadie puede entrar con ellas.
+-- @ejemplo.cl: existen para que haya nombres. NINGUNA cuenta real pertenece
+-- a la demo: quien la administra ve los correos de sus miembros, y la demo
+-- es publica.
 --
--- La duena de la demo queda como administracion, como apoderada de dos ninos
--- y como maestra de especialidad de 3° basico, para mostrar todas las vistas
--- (tambien escribir un informe) con una sola cuenta. Es la
--- persona indicada en `demo.duenio` o, si no se indica, la administracion
--- mas antigua del sistema.
+-- Cuatro de esas personas quedan anotadas en app.cuentas_demo (0014): son
+-- las vistas con las que cualquiera entra desde /demostracion, sin usuario
+-- ni contrasena. Volver a correr este archivo deshace lo que los visitantes
+-- hayan cambiado.
 --
 -- Corre como postgres (sin RLS). Uso:
 --   psql ... -f supabase/seed/demo.sql
@@ -41,7 +42,10 @@ begin
     delete from public.auditoria where escuela_id = v_demo;
     delete from public.escuelas where id = v_demo;
   end if;
-  delete from auth.users where email like '%.demo@ejemplo.cl';
+  -- Por id y no solo por correo: un visitante pudo cambiar el correo.
+  delete from auth.users
+  where email like '%.demo@ejemplo.cl'
+     or id::text like 'de000000-0000-4000-8000-0000000000__';
 end $$;
 
 
@@ -50,7 +54,7 @@ end $$;
 -- ---------------------------------------------------------------------
 do $$
 declare
-  v_duenio  uuid := nullif(current_setting('demo.duenio', true), '')::uuid;
+  v_admin   uuid;
   v_hoy     date := (now() at time zone 'America/Santiago')::date;
   v_anio_n  int  := extract(year from v_hoy)::int;
   v_mes     date := date_trunc('month', v_hoy)::date;
@@ -62,7 +66,9 @@ declare
 
   -- Personas sinteticas: id fijo, nombre.
   v_personas text[][] := array[
+    ['00', 'Elena Sanhueza'],
     ['01', 'Paula Rojas'],      ['02', 'Andrés Molina'],   ['03', 'Carolina Díaz'],
+    ['04', 'Javiera Campos'],   ['10', 'Francisca Vidal'],
     ['11', 'Camila Soto'],      ['12', 'Rodrigo Rojas'],   ['13', 'Daniela Fuentes'],
     ['14', 'Ignacio Muñoz'],    ['15', 'Paz Vera'],        ['16', 'Marcela Contreras'],
     ['17', 'Felipe Herrera'],   ['18', 'Josefa Pino'],     ['19', 'Valentina Castillo'],
@@ -91,22 +97,14 @@ declare
 
   -- Familias: nombre, tramo (1-5), y quien registra sus horas.
   v_fam_nombre text[] := array[
-    'Tu familia (demo)', 'Soto Rojas', 'Fuentes Araya', 'Muñoz Vera',
+    'Vidal Ortiz', 'Soto Rojas', 'Fuentes Araya', 'Muñoz Vera',
     'Contreras Lagos', 'Herrera Pino', 'Castillo Mora', 'Reyes Tapia'];
   v_fam_tramo int[] := array[3, 2, 1, 4, 2, 5, 1, 3];
   v_fam_persona uuid[];
   v_mateo uuid; v_isidora uuid; v_vicente uuid; v_antonia uuid; v_inf uuid;
   v_u text := 'de000000-0000-4000-8000-0000000000';
 begin
-  if v_duenio is null then
-    select m.perfil_id into v_duenio
-    from public.membresias m
-    where m.rol = 'administracion' and m.activa
-    order by m.created_at limit 1;
-  end if;
-  if v_duenio is null then
-    raise exception 'No hay una persona a quien dejar como duena de la demo';
-  end if;
+  v_admin := (v_u || '00')::uuid;
 
   -- La semana que ve una familia: desde el sabado, la siguiente.
   if extract(isodow from v_hoy) >= 6 then v_lunes := v_lunes + 7; end if;
@@ -127,16 +125,15 @@ begin
   returning id into v_esc;
 
   insert into public.membresias (escuela_id, perfil_id, rol) values
-    (v_esc, v_duenio, 'administracion'),
-    (v_esc, v_duenio, 'familia'),
-    (v_esc, v_duenio, 'maestro_especialidad'),
+    (v_esc, v_admin, 'administracion'),
+    (v_esc, (v_u || '04')::uuid, 'maestro_especialidad'),
     (v_esc, (v_u || '01')::uuid, 'maestro_guia'),
     (v_esc, (v_u || '02')::uuid, 'maestro_guia'),
     (v_esc, (v_u || '03')::uuid, 'maestro_guia'),
     (v_esc, (v_u || '03')::uuid, 'colegio_maestros');
   insert into public.membresias (escuela_id, perfil_id, rol)
   select v_esc, (v_u || n)::uuid, 'familia'
-  from unnest(array['11','12','13','14','15','16','17','18','19','20']) n;
+  from unnest(array['10','11','12','13','14','15','16','17','18','19','20']) n;
 
   -- --- Anio, epocas, minuta, festividades ---
   v_inicio := make_date(v_anio_n, 3, 2);
@@ -187,7 +184,7 @@ begin
     (v_esc, v_g_tercero, (v_u || '02')::uuid, 'guia', v_inicio),
     (v_esc, v_g_quinto,  (v_u || '03')::uuid, 'guia', v_inicio);
   insert into public.grupo_maestros (escuela_id, grupo_id, perfil_id, tipo, materia, desde)
-  values (v_esc, v_g_tercero, v_duenio, 'especialidad', 'Música', v_inicio);
+  values (v_esc, v_g_tercero, (v_u || '04')::uuid, 'especialidad', 'Música', v_inicio);
 
   -- Una epoca propia de 3° basico, la que esta en curso.
   insert into public.epocas (escuela_id, anio_id, grupo_id, nombre, tema, orden, inicio, fin)
@@ -204,7 +201,7 @@ begin
   end loop;
 
   insert into public.familia_miembros (escuela_id, familia_id, perfil_id, principal) values
-    (v_esc, v_familias[1], v_duenio, true),
+    (v_esc, v_familias[1], (v_u || '10')::uuid, true),
     (v_esc, v_familias[2], (v_u || '11')::uuid, true),
     (v_esc, v_familias[2], (v_u || '12')::uuid, false),
     (v_esc, v_familias[3], (v_u || '13')::uuid, true),
@@ -217,13 +214,13 @@ begin
     (v_esc, v_familias[8], (v_u || '20')::uuid, true);
 
   v_fam_persona := array[
-    v_duenio, (v_u || '11')::uuid, (v_u || '13')::uuid, (v_u || '14')::uuid,
+    (v_u || '10')::uuid, (v_u || '11')::uuid, (v_u || '13')::uuid, (v_u || '14')::uuid,
     (v_u || '16')::uuid, (v_u || '17')::uuid, (v_u || '19')::uuid, (v_u || '20')::uuid];
 
   insert into public.ninos (escuela_id, familia_id, grupo_id, nombre, apellidos,
                             fecha_nacimiento, ingreso) values
-    (v_esc, v_familias[1], v_g_semilla, 'Isidora', 'Demo',            make_date(v_anio_n - 5, 5, 14), v_inicio),
-    (v_esc, v_familias[1], v_g_tercero, 'Mateo',   'Demo',            make_date(v_anio_n - 9, 8, 2),  v_inicio),
+    (v_esc, v_familias[1], v_g_semilla, 'Isidora', 'Vidal Ortiz',     make_date(v_anio_n - 5, 5, 14), v_inicio),
+    (v_esc, v_familias[1], v_g_tercero, 'Mateo',   'Vidal Ortiz',     make_date(v_anio_n - 9, 8, 2),  v_inicio),
     (v_esc, v_familias[2], v_g_semilla, 'Amanda',  'Rojas Soto',      make_date(v_anio_n - 4, 2, 20), v_inicio),
     (v_esc, v_familias[2], v_g_tercero, 'Vicente', 'Rojas Soto',      make_date(v_anio_n - 9, 11, 3), v_inicio),
     (v_esc, v_familias[3], v_g_semilla, 'León',    'Fuentes Araya',   make_date(v_anio_n - 5, 9, 9),  v_inicio),
@@ -239,7 +236,7 @@ begin
   insert into public.invitaciones (escuela_id, rol, token_hash, creada_por, familia_id)
   values (v_esc, 'familia',
           encode(sha256(convert_to(gen_random_uuid()::text, 'UTF8')), 'hex'),
-          v_duenio, v_familias[8]);
+          v_admin, v_familias[8]);
 
   -- --- Comisiones ---
   insert into public.comisiones (escuela_id, nombre, descripcion, ve_economia)
@@ -313,7 +310,7 @@ begin
                                     periodo, descripcion, estado, registrado_por)
         values (v_esc, v_familias[f], v_anio, 'dinero',
                 case when f = 7 and v_periodo = v_mes then round(v_monto * 0.5) else v_monto end,
-                least(v_periodo + 4, v_hoy), v_periodo, 'Transferencia', 'confirmado', v_duenio);
+                least(v_periodo + 4, v_hoy), v_periodo, 'Transferencia', 'confirmado', v_admin);
       end if;
 
       -- Horas: confirmadas en los meses pasados, casi siempre.
@@ -325,7 +322,7 @@ begin
                 v_periodo + 12, v_periodo,
                 (array[v_c_huerto, v_c_construccion, v_c_festividades])[1 + (f % 3)],
                 (array['Jornada de huerto', 'Arreglo de la cerca', 'Cocina de la fiesta'])[1 + (f % 3)],
-                'confirmado', v_duenio);
+                'confirmado', v_admin);
       end if;
 
       v_periodo := (v_periodo + interval '1 month')::date;
@@ -338,19 +335,19 @@ begin
     (v_esc, v_familias[1], v_anio, 'horas', 3,   least(v_mes + 8, v_hoy),  v_mes, v_c_huerto, v_camp_minga, 'Bancales del invernadero', 'registrado', v_fam_persona[1]),
     (v_esc, v_familias[2], v_anio, 'horas', 4,   least(v_mes + 8, v_hoy),  v_mes, v_c_huerto, v_camp_minga, 'Minga de primavera', 'registrado', v_fam_persona[2]),
     (v_esc, v_familias[4], v_anio, 'horas', 2.5, least(v_mes + 15, v_hoy), v_mes, v_c_festividades, null, 'Faroles para Martinmas', 'registrado', v_fam_persona[4]),
-    (v_esc, v_familias[3], v_anio, 'horas', 4,   least(v_mes + 8, v_hoy),  v_mes, v_c_huerto, v_camp_minga, 'Minga de primavera', 'confirmado', v_duenio),
-    (v_esc, v_familias[6], v_anio, 'horas', 6,   least(v_mes + 8, v_hoy),  v_mes, v_c_huerto, v_camp_minga, 'Minga de primavera', 'confirmado', v_duenio),
-    (v_esc, v_familias[7], v_anio, 'horas', 4,   least(v_mes + 9, v_hoy),  v_mes, v_c_construccion, null, 'Pintura de la sala', 'confirmado', v_duenio),
-    (v_esc, v_familias[8], v_anio, 'horas', 5,   least(v_mes + 8, v_hoy),  v_mes, v_c_huerto, v_camp_minga, 'Minga de primavera', 'confirmado', v_duenio),
-    (v_esc, v_familias[5], v_anio, 'horas', 8,   least(v_mes + 3, v_hoy),  v_mes, v_c_huerto, v_camp_minga, 'Compost y almácigos', 'confirmado', v_duenio);
+    (v_esc, v_familias[3], v_anio, 'horas', 4,   least(v_mes + 8, v_hoy),  v_mes, v_c_huerto, v_camp_minga, 'Minga de primavera', 'confirmado', v_admin),
+    (v_esc, v_familias[6], v_anio, 'horas', 6,   least(v_mes + 8, v_hoy),  v_mes, v_c_huerto, v_camp_minga, 'Minga de primavera', 'confirmado', v_admin),
+    (v_esc, v_familias[7], v_anio, 'horas', 4,   least(v_mes + 9, v_hoy),  v_mes, v_c_construccion, null, 'Pintura de la sala', 'confirmado', v_admin),
+    (v_esc, v_familias[8], v_anio, 'horas', 5,   least(v_mes + 8, v_hoy),  v_mes, v_c_huerto, v_camp_minga, 'Minga de primavera', 'confirmado', v_admin),
+    (v_esc, v_familias[5], v_anio, 'horas', 8,   least(v_mes + 3, v_hoy),  v_mes, v_c_huerto, v_camp_minga, 'Compost y almácigos', 'confirmado', v_admin);
 
   -- Donaciones a la campana del techo: no completan el acuerdo (0010).
   insert into public.aportes (escuela_id, familia_id, anio_id, moneda, monto, fecha, periodo,
                               campana_id, descripcion, estado, registrado_por) values
-    (v_esc, v_familias[6], v_anio, 'dinero', 250000, v_hoy - 30, date_trunc('month', v_hoy - 30)::date, v_camp_techo, 'Donación', 'confirmado', v_duenio),
-    (v_esc, v_familias[4], v_anio, 'dinero', 180000, v_hoy - 21, date_trunc('month', v_hoy - 21)::date, v_camp_techo, 'Donación', 'confirmado', v_duenio),
-    (v_esc, v_familias[2], v_anio, 'dinero', 120000, v_hoy - 12, date_trunc('month', v_hoy - 12)::date, v_camp_techo, 'Rifa del curso', 'confirmado', v_duenio),
-    (v_esc, v_familias[1], v_anio, 'dinero', 90000,  v_hoy - 5,  date_trunc('month', v_hoy - 5)::date,  v_camp_techo, 'Donación', 'confirmado', v_duenio);
+    (v_esc, v_familias[6], v_anio, 'dinero', 250000, v_hoy - 30, date_trunc('month', v_hoy - 30)::date, v_camp_techo, 'Donación', 'confirmado', v_admin),
+    (v_esc, v_familias[4], v_anio, 'dinero', 180000, v_hoy - 21, date_trunc('month', v_hoy - 21)::date, v_camp_techo, 'Donación', 'confirmado', v_admin),
+    (v_esc, v_familias[2], v_anio, 'dinero', 120000, v_hoy - 12, date_trunc('month', v_hoy - 12)::date, v_camp_techo, 'Rifa del curso', 'confirmado', v_admin),
+    (v_esc, v_familias[1], v_anio, 'dinero', 90000,  v_hoy - 5,  date_trunc('month', v_hoy - 5)::date,  v_camp_techo, 'Donación', 'confirmado', v_admin);
 
   -- --- Encuentros ---
   insert into public.eventos (escuela_id, anio_id, tipo, titulo, descripcion, lugar, inicio,
@@ -376,7 +373,7 @@ begin
      ((v_hoy + 3) + time '18:30') at time zone 'America/Santiago', false, false);
 
   insert into public.evento_inscripciones (escuela_id, evento_id, perfil_id) values
-    (v_esc, v_ev_jornada, v_duenio),
+    (v_esc, v_ev_jornada, (v_u || '10')::uuid),
     (v_esc, v_ev_jornada, (v_u || '11')::uuid),
     (v_esc, v_ev_jornada, (v_u || '13')::uuid),
     (v_esc, v_ev_jornada, (v_u || '14')::uuid),
@@ -473,12 +470,12 @@ begin
      E'Antonia ha vivido esta época con mucha delicadeza en los detalles. Su maqueta de la casa tiene hasta las cortinas.\n\nLe ha costado el trabajo en grupo cuando las ideas de los demás no calzan con la suya; lo hemos conversado y va encontrando la forma.',
      'emitido', now() - interval '3 days');
 
-  -- Un borrador de la duena de la demo, como maestra de musica.
+  -- Un borrador del maestro guia, para mostrar como se escribe y se emite.
   insert into public.informes_desarrollo (escuela_id, nino_id, grupo_id, grupo_nombre, anio_id,
       autor_id, titulo, fecha, contenido)
-  values (v_esc, v_vicente, v_g_tercero, '3° básico', v_anio, v_duenio,
-     'Música: informe de fin de año', v_hoy,
-     E'Vicente ha encontrado en la flauta un lugar propio. ');
+  values (v_esc, v_vicente, v_g_tercero, '3° básico', v_anio, (v_u || '02')::uuid,
+     'Informe de fin de año', v_hoy,
+     E'Vicente cierra tercero como lo empezó: con las manos en la obra. ');
 
   -- Isidora, en el jardin.
   insert into public.informes_desarrollo (escuela_id, nino_id, grupo_id, grupo_nombre, anio_id,
@@ -496,7 +493,20 @@ begin
      E'Vicente es el motor del grupo en el trabajo físico. En el huerto y en la construcción lidera con el ejemplo.\n\nEn la escritura necesita todavía más calma: las ideas le llegan más rápido que la mano.',
      'compartido', make_date(v_anio_n, 7, 3), make_date(v_anio_n, 7, 4));
 
-  raise notice 'Demo creada: escuela %, duena %', v_esc, v_duenio;
+  -- --- Las vistas publicas de la demostracion (0014) ---
+  -- Lo que lee quien llega a /demostracion. Cada una es una cuenta sintetica
+  -- que solo pertenece a esta escuela.
+  insert into app.cuentas_demo (perfil_id, escuela_id, papel, etiqueta, descripcion, orden) values
+    (v_admin, v_esc, 'administracion', 'Administración',
+     'Familias, cursos, acuerdos y aportes, comisiones y el año escolar. No ve los informes de desarrollo.', 1),
+    ((v_u || '02')::uuid, v_esc, 'maestro', 'Maestro de 3° básico',
+     'Publica el ritmo de la semana de su curso y escribe, emite y comparte los informes de sus niños.', 2),
+    ((v_u || '10')::uuid, v_esc, 'familia', 'Familia',
+     'La semana de sus dos hijos, la lista del curso, los informes que les compartieron y su aporte.', 3),
+    ((v_u || '11')::uuid, v_esc, 'comision-economia', 'Comisión de Economía',
+     'Una apoderada que integra la comisión: además de lo de su familia, ve el panel económico, sin nombres de familias.', 4);
+
+  raise notice 'Demo creada: escuela %', v_esc;
 end $$;
 
 select e.slug, e.nombre,

@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
+import { vistasDeDemo } from '@/features/demostracion/queries/vistas'
 import { misEscuelas } from '@/features/tenencia/queries/escuela'
 import { crearClienteServidor } from '@/shared/supabase/cliente-servidor'
 import { Boton } from '@/shared/ui/boton'
@@ -11,6 +12,7 @@ export default async function Inicio() {
   } = await supabase.auth.getUser()
 
   if (!user) {
+    const hayDemo = (await vistasDeDemo()).length > 0
     return (
       <div className="space-y-6">
         <h1 className="font-titulo text-3xl text-primario-oscuro">
@@ -28,6 +30,14 @@ export default async function Inicio() {
             <Boton variante="suave">Crear cuenta</Boton>
           </Link>
         </div>
+        {hayDemo && (
+          <p className="text-sm text-texto-suave">
+            ¿Quieres verlo funcionando?{' '}
+            <Link href="/demostracion" className="text-acento underline">
+              Recorrer la demostración, sin cuenta
+            </Link>
+          </p>
+        )}
       </div>
     )
   }

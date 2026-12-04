@@ -48,7 +48,7 @@ Sin test de aislamiento que cubra las tablas nuevas, la feature **no esta termin
 
 Sin Docker a mano (el usuario prefiere no probar local), se ensaya asi: la migracion +
 TODOS los archivos de `supabase/verificacion/` con formato begin/rollback
-(`ritmo-por-nino.sql`, `privacidad.sql`, `economia.sql`, `companeros.sql`, `plataforma.sql`, `informes.sql`: se
+(`ritmo-por-nino.sql`, `privacidad.sql`, `economia.sql`, `companeros.sql`, `plataforma.sql`, `informes.sql`, `demo.sql`: se
 concatenan sus cuerpos, sin sus begin/rollback) en UNA consulta a la API de administracion
 (`POST /v1/projects/{ref}/database/query`), envuelta en `begin ... rollback`. El archivo
 de verificacion no usa metacomandos de psql: cada prueba es un `do $$` que lanza
@@ -72,6 +72,8 @@ se lee con `powershell.exe -NoProfile -Command "[Environment]::GetEnvironmentVar
 datos sinteticos: 8 familias, 12 ninos, ritmo de la semana publicado, aportes de todo el
 anio, campanas, encuentros. Es relativa a HOY: volver a correrla la refresca (el ritmo
 publicado es el de la semana en curso). Corre como postgres por la API de administracion.
-La duena (administracion + apoderada de dos ninos) es la administracion mas antigua, o
-`set_config('demo.duenio', '<uuid>', false)` antes. Para borrarla: solo el bloque
-"Limpieza". Nunca cargar datos inventados en una escuela real.
+Todas sus personas son sinteticas: ninguna cuenta real pertenece a la demo. Cuatro quedan
+en `app.cuentas_demo` y son las vistas de `/demostracion`, por donde entra cualquiera sin
+cuenta (0014, ver project/demo-publica.md). Volver a correr el seed deshace lo que los
+visitantes hayan cambiado. Para borrarla: solo el bloque "Limpieza". Nunca cargar datos
+inventados en una escuela real.

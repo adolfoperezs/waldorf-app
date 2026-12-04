@@ -18,6 +18,7 @@ const SLUGS_RESERVADOS = [
   'nueva-contrasena',
   'nueva-escuela',
   'invitacion',
+  'demostracion',
   'auth',
   'api',
   'plataforma',
