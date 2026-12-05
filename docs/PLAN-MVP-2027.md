@@ -192,8 +192,13 @@ Lo que hace falta para que haya datos reales, sea cual sea el módulo.
   cuestionario de la escuela y la decisión del taller sobre quién la lee.
 - **Perfil del niño** (RF-B06): una página con secciones; cada sección se pide por
   separado a la base, que decide si quien mira puede verla. Con el enlace a Drive (RF-B09).
-- **Panel de avance y recordatorios** (RF-B05): aquí nace el correo propio del sistema,
-  con una cola de envíos y una tarea diaria. Sirve después para los avisos.
+- [x] **Panel de avance** (RF-B05, primera mitad): qué le falta a cada familia, curso por
+  curso, y rondas de revisión ("Fichas 2027") que dicen desde qué día cuentan las
+  confirmaciones. La portada de cada familia le avisa lo que le falta y el plazo; para el
+  grupo del curso hay un texto de WhatsApp sin nombres. Hecho en 0025, PRP-011.
+- **Recordatorio por correo** (RF-B05, segunda mitad): aquí nace el correo propio del
+  sistema, con una cola de envíos y una tarea diaria. Sirve después para los avisos.
+  Necesita la cuenta remitente de la escuela (Etapa 0) para poder enviar.
 
 ### Etapa 3 — Bitácora
 

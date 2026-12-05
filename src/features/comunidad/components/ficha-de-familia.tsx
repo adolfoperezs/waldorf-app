@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { Plus } from 'lucide-react'
-import { formatearInstante } from '@/features/ritmo/lib/fechas'
+import { formatearDia, formatearInstante } from '@/features/ritmo/lib/fechas'
 import { cn } from '@/shared/lib/utils'
 import { Bloque } from '@/shared/ui/bloque'
 import { BotonAccion } from '@/shared/ui/boton-accion'
@@ -12,10 +12,14 @@ import {
   guardarContacto,
   quitarContacto,
 } from '../actions/ficha'
+import { cuentaEnRonda, type RondaVigente } from '../lib/avance'
 import type { Ficha } from '../queries/ficha'
 import { FormularioContacto, FormularioParentesco } from './formularios-de-ficha'
 
 const CHIP = 'rounded-full px-2.5 py-0.5 text-xs font-medium'
+
+const MEDIO = { papel: 'Recibida en papel y registrada', en_linea: 'Confirmada' }
+const MEDIO_EN_FRASE = { papel: 'recibida en papel y registrada', en_linea: 'confirmada' }
 
 /**
  * La ficha de una familia (0023, PRP-009): sus apoderados, quien mas puede
@@ -32,6 +36,7 @@ export function FichaDeFamilia({
   esLaFamilia,
   zona,
   idioma,
+  ronda,
 }: {
   ficha: Ficha
   ctx: { escuelaId: string; slug: string }
@@ -40,8 +45,12 @@ export function FichaDeFamilia({
   esLaFamilia: boolean
   zona: string
   idioma: string
+  /** La ronda de fichas vigente: lo confirmado antes hay que revisarlo. */
+  ronda: RondaVigente | null
 }) {
   const { familia, apoderados, contactos, confirmacion } = ficha
+  const alDia = cuentaEnRonda(confirmacion?.confirmada_en, ronda)
+  const plazo = ronda?.plazo ? formatearDia(ronda.plazo, idioma) : null
   const faltaParentesco = apoderados.some((a) => !a.relacion)
   const hayTelefono =
     apoderados.some((a) => a.tiene_telefono) || contactos.some((c) => c.es_emergencia)
@@ -51,14 +60,23 @@ export function FichaDeFamilia({
       <Tarjeta
         className={cn(
           'space-y-1 border-l-4',
-          confirmacion ? 'border-l-salvia-500' : 'border-l-ocre-500',
+          alDia ? 'border-l-salvia-500' : 'border-l-ocre-500',
         )}
       >
         {confirmacion ? (
           <>
-            <p className="font-medium">Ficha confirmada</p>
+            <p className="font-medium">{alDia ? 'Ficha confirmada' : 'Ficha por revisar'}</p>
+            {!alDia && ronda && (
+              <p className="text-sm">
+                {esLaFamilia
+                  ? `La escuela pide revisarla para ${ronda.nombre}: mira que todo siga igual y confírmala de nuevo.`
+                  : `No la ha confirmado para ${ronda.nombre}.`}
+                {plazo ? ` Plazo: ${plazo}.` : ''}
+              </p>
+            )}
             <p className="text-sm text-texto-suave">
-              {confirmacion.medio === 'papel' ? 'Recibida en papel y registrada' : 'Confirmada'}
+              {!alDia && 'La última vez fue '}
+              {(alDia ? MEDIO : MEDIO_EN_FRASE)[confirmacion.medio === 'papel' ? 'papel' : 'en_linea']}
               {confirmacion.quien ? ` por ${confirmacion.quien}` : ''}, el{' '}
               {formatearInstante(confirmacion.confirmada_en, zona, idioma, {
                 day: 'numeric',
@@ -220,7 +238,7 @@ export function FichaDeFamilia({
           <div className="space-y-1">
             <p className="font-medium">
               {esLaFamilia
-                ? confirmacion
+                ? alDia
                   ? '¿Cambió algo? Corrígelo arriba y vuelve a confirmar.'
                   : '¿Está todo al día?'
                 : 'La familia entregó su ficha en papel'}
@@ -244,10 +262,10 @@ export function FichaDeFamilia({
           </div>
           <BotonAccion
             accion={confirmarFicha.bind(null, ctx, familia.id)}
-            variante={confirmacion ? 'suave' : 'primario'}
+            variante={alDia ? 'suave' : 'primario'}
           >
             {esLaFamilia
-              ? confirmacion
+              ? alDia
                 ? 'Volver a confirmar'
                 : 'Confirmar que la ficha está al día'
               : 'Registrar la ficha recibida en papel'}

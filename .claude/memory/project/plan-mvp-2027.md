@@ -25,6 +25,8 @@ requerimiento. Si son los informes de desarrollo, contradice la decision 1.
 PRP-006 y PRP-007). Queda de la Etapa 1 solo lo bloqueado: produccion nueva, respaldo
 diario cifrado, correo remitente, y las tres pruebas de navegador (necesitan ambiente de
 prueba). Etapa 2 (fichas en linea): consentimientos (0021-0022, PRP-008) y ficha de familia (0023,
-PRP-009) y cuidado con vista de emergencia (0024, PRP-010) hechos. Sigue el panel de avance
-de fichas (RF-B05) y el perfil del nino (RF-B06). La anamnesis (RF-B03) espera el
+PRP-009), cuidado con vista de emergencia (0024, PRP-010) y panel de avance con rondas de
+fichas (0025, PRP-011) hechos. Sigue el recordatorio por correo (segunda mitad de RF-B05:
+cola de envios y tarea diaria; no puede enviar hasta que la escuela entregue la cuenta
+remitente) y el perfil del nino (RF-B06). La anamnesis (RF-B03) espera el
 cuestionario de la escuela y la decision del taller sobre quien la lee.

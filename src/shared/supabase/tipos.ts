@@ -1808,6 +1808,45 @@ export type Database = {
           },
         ]
       }
+      rondas_de_fichas: {
+        Row: {
+          created_at: string
+          desde: string
+          escuela_id: string
+          id: string
+          nombre: string
+          plazo: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          desde: string
+          escuela_id: string
+          id?: string
+          nombre: string
+          plazo?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          desde?: string
+          escuela_id?: string
+          id?: string
+          nombre?: string
+          plazo?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rondas_de_fichas_escuela_id_fkey"
+            columns: ["escuela_id"]
+            isOneToOne: false
+            referencedRelation: "escuelas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       textos_consentimiento: {
         Row: {
           created_at: string
@@ -2017,6 +2056,17 @@ export type Database = {
           campana_id: string
           dinero: number
           horas: number
+        }[]
+      }
+      avance_de_fichas: {
+        Args: { p_escuela: string }
+        Returns: {
+          consentimientos_por_responder: number
+          cuidado_aplica: boolean
+          familia_id: string
+          ficha_al_dia: boolean
+          ficha_confirmada_en: string
+          ninos: Json
         }[]
       }
       companeros_de_curso: {
@@ -2320,6 +2370,16 @@ export type Database = {
           familias_con_acuerdo: number
           horas_por_confirmar: number
           periodo: string
+        }[]
+      }
+      ronda_de_fichas_vigente: {
+        Args: { p_escuela: string }
+        Returns: {
+          cuenta_desde: string
+          desde: string
+          id: string
+          nombre: string
+          plazo: string
         }[]
       }
       soy_admin_plataforma: {

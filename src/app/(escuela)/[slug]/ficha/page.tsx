@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { miFamilia } from '@/features/economia/queries/economia'
 import { FichaDeFamilia } from '@/features/comunidad/components/ficha-de-familia'
+import { rondaVigente } from '@/features/comunidad/queries/avance'
 import { gruposPorIds, ninosDeMiFamilia } from '@/features/comunidad/queries/comunidad'
 import { fichaDeFamilia } from '@/features/comunidad/queries/ficha'
 import { cargarEscuela } from '@/features/tenencia/queries/contexto'
@@ -48,7 +49,10 @@ export default async function PaginaFicha({
   }
 
   // Lectura auditada: pasa por ninos_de_mi_familia (docs/PRIVACY.md, nivel Menor).
-  const hijos = await ninosDeMiFamilia(escuela.id)
+  const [hijos, ronda] = await Promise.all([
+    ninosDeMiFamilia(escuela.id),
+    rondaVigente(escuela.id),
+  ])
   const grupos = await gruposPorIds([
     ...new Set(hijos.map((h) => h.grupo_id).filter((id): id is string => Boolean(id))),
   ])
@@ -93,6 +97,7 @@ export default async function PaginaFicha({
         esLaFamilia
         zona={escuela.zona_horaria}
         idioma={escuela.idioma}
+        ronda={ronda}
       />
     </div>
   )

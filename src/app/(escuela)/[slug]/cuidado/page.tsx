@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { rondaVigente } from '@/features/comunidad/queries/avance'
 import { CuidadoDeFamilia } from '@/features/cuidado/components/cuidado-de-familia'
 import { cuidadoDeFamilia } from '@/features/cuidado/queries/cuidado'
 import { miFamilia } from '@/features/economia/queries/economia'
@@ -43,9 +44,10 @@ export default async function PaginaCuidado({
   }
 
   // Lectura auditada: pasa por cuidado_de_familia (nivel Sensible).
-  const [cuidado, tipos] = await Promise.all([
+  const [cuidado, tipos, ronda] = await Promise.all([
     cuidadoDeFamilia(mia.id),
     tiposDeConsentimiento(escuela.id, { soloActivos: true }),
+    rondaVigente(escuela.id),
   ])
   const pedido = tipos.find((tipo) => tipo.efecto === EFECTO_CUIDADO && tipo.texto)
   const ninos = cuidado?.ninos ?? []
@@ -99,6 +101,7 @@ export default async function PaginaCuidado({
           hoy={hoyEnEscuela(escuela.zona_horaria)}
           zona={escuela.zona_horaria}
           idioma={escuela.idioma}
+          ronda={ronda}
         />
       )}
 

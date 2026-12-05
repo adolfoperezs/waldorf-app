@@ -395,6 +395,13 @@ begin
   join public.ninos n on n.escuela_id = v_esc and n.familia_id = v_familias[g]
   where g in (2, 3, 4, 6) or n.nombre = 'Mateo';
 
+  -- --- Avance de fichas (0025) ---
+  -- Una ronda abierta hace 27 dias: la familia 2 habia confirmado su ficha
+  -- el dia anterior y le toca revisarla; las demas confirmaron dentro.
+  insert into public.rondas_de_fichas (escuela_id, nombre, desde, plazo)
+  values (v_esc, 'Fichas ' || (extract(year from current_date)::int + 1),
+          current_date - 27, current_date + 30);
+
   -- --- Comisiones ---
   insert into public.comisiones (escuela_id, nombre, descripcion, ve_economia)
   values (v_esc, 'Economía', 'Aportes, presupuesto y proyección.', true)

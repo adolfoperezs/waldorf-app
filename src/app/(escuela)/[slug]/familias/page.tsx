@@ -29,7 +29,7 @@ import {
   ninosDeEscuela,
   ninosEgresados,
 } from '@/features/comunidad/queries/comunidad'
-import { confirmacionesDeEscuela } from '@/features/comunidad/queries/ficha'
+import { avanceDeFichas } from '@/features/comunidad/queries/avance'
 import { formatearDia, formatearInstante, hoyEnEscuela } from '@/features/ritmo/lib/fechas'
 import { revocarInvitacion } from '@/features/tenencia/actions/invitaciones'
 import { cargarEscuela } from '@/features/tenencia/queries/contexto'
@@ -62,7 +62,7 @@ export default async function PaginaFamilias({
 
   const [familias, fichas, ninos, grupos, invitaciones, egresados, deBaja] = await Promise.all([
     familiasDeEscuela(escuela.id),
-    confirmacionesDeEscuela(escuela.id),
+    avanceDeFichas(escuela.id),
     ninosDeEscuela(escuela.id),
     gruposConCiclo(escuela.id),
     esAdministracion ? invitacionesDeFamilias(escuela.id) : [],
@@ -71,6 +71,8 @@ export default async function PaginaFamilias({
   ])
 
   const grupoPorId = new Map(grupos.map((g) => [g.id, g]))
+  // Segun la ronda vigente (0025): lo confirmado antes queda "por revisar".
+  const fichaPorFamilia = new Map(fichas.map((f) => [f.familia_id, f]))
   const opcionesDeGrupo = grupos.map((g) => ({ id: g.id, nombre: g.nombre }))
   const hoy = hoyEnEscuela(escuela.zona_horaria)
 
@@ -134,12 +136,16 @@ export default async function PaginaFamilias({
                         href={`/${slug}/familias/${familia.id}`}
                         className={cn(
                           'rounded-full px-2.5 py-0.5 text-xs font-medium underline-offset-2 hover:underline',
-                          fichas.has(familia.id)
+                          fichaPorFamilia.get(familia.id)?.ficha_al_dia
                             ? 'bg-salvia-100 text-salvia-700'
                             : 'bg-ocre-100 text-ocre-700',
                         )}
                       >
-                        {fichas.has(familia.id) ? 'Ficha confirmada' : 'Ficha por confirmar'}
+                        {fichaPorFamilia.get(familia.id)?.ficha_al_dia
+                          ? 'Ficha confirmada'
+                          : fichaPorFamilia.get(familia.id)?.ficha_confirmada_en
+                            ? 'Ficha por revisar'
+                            : 'Ficha por confirmar'}
                       </Link>
                     </div>
                     {esAdministracion && (

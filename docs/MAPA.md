@@ -504,6 +504,8 @@ aunque siga en `familia_miembros`. Verificación: `supabase/verificacion/privaci
 | Desarrollo: informes y línea de tiempo | ✅ | ✅ |
 | Desarrollo: observaciones, redacción asistida | — | — |
 | Comunidad: ficha de familia (quién retira, emergencia) | ✅ | ✅ |
+| Comunidad: avance de fichas por curso y rondas de revisión | ✅ | ✅ |
+| Comunidad: recordatorio de fichas por correo | — | — |
 | Cuidado: alergias, tratamientos, vista de emergencia del curso | ✅ | ✅ |
 | Cuidado: anamnesis | — | — |
 | Privacidad: consentimientos y compromisos | ✅ | ✅ |

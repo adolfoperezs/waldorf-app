@@ -109,6 +109,7 @@ export default async function LayoutEscuela({
       titulo: 'Comunidad',
       enlaces: [
         ...si(veFamilias, { href: `${base}/familias`, texto: 'Familias', icono: 'familias' }),
+        ...si(veFamilias, { href: `${base}/fichas`, texto: 'Avance de fichas', icono: 'fichas' }),
         ...si(esGestor, { href: `${base}/grupos`, texto: 'Grupos', icono: 'grupos' }),
         ...si(esGestor, { href: `${base}/comisiones`, texto: 'Comisiones', icono: 'comisiones' }),
         ...si(veFamilias, {

@@ -120,6 +120,12 @@ es cada apoderado para los niños, quién más puede retirarlos y a quién se ll
 emergencia (`familia_contactos`); la familia la completa y la confirma
 (`confirmaciones_de_ficha`). Sin datos de salud: esos van en el módulo de cuidado.
 
+**`rondas_de_fichas`** — una vuelta de revisión ("Fichas 2027"): desde qué día cuentan
+las confirmaciones de ficha y de cuidado, y con qué plazo. No borra nada: decide qué
+confirmaciones cuentan. Una familia está **al día** cuando confirmó su ficha en la ronda
+vigente, respondió sus consentimientos y, si autorizó los datos de cuidado, confirmó el
+de cada hijo. Sin ronda, cuenta cualquier confirmación.
+
 **`consentimientos`** — lo que la escuela le pide aceptar a cada familia
 (`tipos_consentimiento`), con el texto versionado (`textos_consentimiento`) y las
 respuestas, que solo se agregan. Aparecer en la lista del curso depende de uno.

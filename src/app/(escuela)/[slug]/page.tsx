@@ -1,11 +1,11 @@
 import Link from 'next/link'
+import { miAvance, rondaVigente } from '@/features/comunidad/queries/avance'
 import { gruposPorIds, ninosDeMiFamilia } from '@/features/comunidad/queries/comunidad'
-import { miFichaConfirmada } from '@/features/comunidad/queries/ficha'
-import { misConsentimientos } from '@/features/privacidad/queries/consentimientos'
 import { PanelNino } from '@/features/ritmo/components/panel-nino'
 import { SelectorDeHijos } from '@/features/ritmo/components/selector-de-hijos'
 import { VistaCalendario } from '@/features/ritmo/components/vista-calendario'
 import {
+  formatearDia,
   formatearInstante,
   formatearSemana,
   hoyEnEscuela,
@@ -60,9 +60,9 @@ export default async function PaginaInicio({
     ...new Set(hijos.map((h) => h.grupo_id).filter((id): id is string => Boolean(id))),
   ]
 
-  const [mios, fichaConfirmada, grupos, ritmos, contexto, eventos, proximos] = await Promise.all([
-    misConsentimientos(escuela.id),
-    miFichaConfirmada(escuela.id),
+  const [mio, ronda, grupos, ritmos, contexto, eventos, proximos] = await Promise.all([
+    miAvance(escuela.id),
+    rondaVigente(escuela.id),
     gruposPorIds(grupoIds),
     ritmosDeSemana(grupoIds, semana, { soloPublicado: true }),
     contextoDeSemana(escuela.id, grupoIds, semana),
@@ -98,39 +98,80 @@ export default async function PaginaInicio({
     }
   })
 
+  // Lo que la escuela espera de esta familia (0025): un solo bloque, para no
+  // empujar el ritmo fuera de la pantalla.
+  const pendientes = [
+    ...(mio && !mio.fichaAlDia
+      ? [
+          {
+            href: `/${slug}/ficha`,
+            titulo: mio.fichaConfirmadaAntes
+              ? 'Revisa y confirma la ficha de tu familia'
+              : 'Completa la ficha de tu familia',
+            detalle: mio.fichaConfirmadaAntes
+              ? 'Mira que todo siga igual y confírmala de nuevo.'
+              : 'Quién retira a los niños y a quién llamar en una emergencia. Se guarda de a poco y sirve para todos tus hijos.',
+          },
+        ]
+      : []),
+    ...(mio && mio.porResponder > 0
+      ? [
+          {
+            href: `/${slug}/consentimientos`,
+            titulo:
+              mio.porResponder === 1
+                ? 'La escuela te pide una respuesta'
+                : `La escuela te pide ${mio.porResponder} respuestas`,
+            detalle: 'Consentimientos y compromisos de tu familia. Toma un par de minutos.',
+          },
+        ]
+      : []),
+    ...(mio && mio.cuidadoPendiente > 0
+      ? [
+          {
+            href: `/${slug}/cuidado`,
+            titulo:
+              hijos.length === 1
+                ? `Confirma el cuidado de ${hijos[0].nombre}`
+                : 'Confirma el cuidado de tus hijos',
+            detalle:
+              'Alergias, tratamientos y lo que la maestra necesita saber. Confírmalo también si no hay nada que anotar.',
+          },
+        ]
+      : []),
+  ]
+
   return (
     <div className="space-y-10">
       <h1 className="font-titulo text-3xl">
         {hijos.length === 1 ? `El ritmo de ${hijos[0].nombre}` : 'El ritmo de tus hijos'}
       </h1>
 
-      {fichaConfirmada === false && (
-        <Link
-          href={`/${slug}/ficha`}
-          className="block rounded-organico border border-ocre-300 bg-ocre-100/60 px-5 py-4 transition-colors hover:bg-ocre-100"
+      {pendientes.length > 0 && (
+        <section
+          aria-label="Lo que la escuela espera de tu familia"
+          className="overflow-hidden rounded-organico border border-ocre-300 bg-ocre-100/60"
         >
-          <p className="font-medium">Completa la ficha de tu familia</p>
-          <p className="text-sm text-texto-suave">
-            Quién retira a los niños y a quién llamar en una emergencia. Se guarda de a
-            poco y sirve para todos tus hijos.
-          </p>
-        </Link>
-      )}
-
-      {mios && mios.porResponder > 0 && (
-        <Link
-          href={`/${slug}/consentimientos`}
-          className="block rounded-organico border border-ocre-300 bg-ocre-100/60 px-5 py-4 transition-colors hover:bg-ocre-100"
-        >
-          <p className="font-medium">
-            {mios.porResponder === 1
-              ? 'La escuela te pide una respuesta'
-              : `La escuela te pide ${mios.porResponder} respuestas`}
-          </p>
-          <p className="text-sm text-texto-suave">
-            Consentimientos y compromisos de tu familia. Toma un par de minutos.
-          </p>
-        </Link>
+          {ronda && (
+            <p className="px-5 pt-4 text-sm text-texto-suave">
+              {ronda.nombre}
+              {ronda.plazo ? ` · hasta el ${formatearDia(ronda.plazo, escuela.idioma)}` : ''}
+            </p>
+          )}
+          <ul className="divide-y divide-ocre-300/60">
+            {pendientes.map((pendiente) => (
+              <li key={pendiente.href}>
+                <Link
+                  href={pendiente.href}
+                  className="block px-5 py-4 transition-colors hover:bg-ocre-100"
+                >
+                  <span className="block font-medium">{pendiente.titulo}</span>
+                  <span className="block text-sm text-texto-suave">{pendiente.detalle}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
 
       <SelectorDeHijos hijos={enSelector} clave={escuela.id} />

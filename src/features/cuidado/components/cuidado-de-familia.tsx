@@ -5,6 +5,7 @@ import { Bloque } from '@/shared/ui/bloque'
 import { BotonAccion } from '@/shared/ui/boton-accion'
 import { PanelLateral } from '@/shared/ui/panel-lateral'
 import { confirmarCuidado, guardarAntecedente, quitarAntecedente } from '../actions/cuidado'
+import { cuentaEnRonda, type RondaVigente } from '@/features/comunidad/lib/avance'
 import { NOMBRE_CLASE, type ClaseDeCuidado } from '../lib/cuidado'
 import type { CuidadoDeNino } from '../queries/cuidado'
 import { FormularioAntecedente } from './formulario-antecedente'
@@ -31,6 +32,7 @@ export function CuidadoDeFamilia({
   hoy,
   zona,
   idioma,
+  ronda,
 }: {
   ninos: CuidadoDeNino[]
   ctx: { escuelaId: string; slug: string }
@@ -42,6 +44,8 @@ export function CuidadoDeFamilia({
   hoy: string
   zona: string
   idioma: string
+  /** La ronda de fichas vigente: lo confirmado antes hay que revisarlo. */
+  ronda: RondaVigente | null
 }) {
   return (
     <div className="space-y-6">
@@ -158,6 +162,13 @@ export function CuidadoDeFamilia({
 
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-borde bg-crema-50 px-5 py-3.5">
             <p className="text-sm text-texto-suave">
+              {nino.confirmada_en && !cuentaEnRonda(nino.confirmada_en, ronda) && ronda && (
+                <span className="block text-texto">
+                  {esLaFamilia
+                    ? `La escuela pide revisarlo para ${ronda.nombre}: confírmalo de nuevo.`
+                    : `Sin confirmar para ${ronda.nombre}.`}
+                </span>
+              )}
               {nino.confirmada_en
                 ? `${nino.medio === 'papel' ? 'Registrado desde el papel' : 'Confirmado'}${
                     nino.confirmada_por ? ` por ${nino.confirmada_por}` : ''
@@ -173,9 +184,9 @@ export function CuidadoDeFamilia({
             {puedeAnotar && (
               <BotonAccion
                 accion={confirmarCuidado.bind(null, ctx, nino.nino_id)}
-                variante={nino.confirmada_en ? 'fantasma' : 'primario'}
+                variante={cuentaEnRonda(nino.confirmada_en, ronda) ? 'fantasma' : 'primario'}
               >
-                {nino.confirmada_en
+                {cuentaEnRonda(nino.confirmada_en, ronda)
                   ? 'Volver a confirmar'
                   : nino.antecedentes.length === 0
                     ? 'Confirmar: nada que anotar'

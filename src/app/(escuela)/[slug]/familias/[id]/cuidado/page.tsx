@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
+import { rondaVigente } from '@/features/comunidad/queries/avance'
 import { CuidadoDeFamilia } from '@/features/cuidado/components/cuidado-de-familia'
 import { cuidadoDeFamilia } from '@/features/cuidado/queries/cuidado'
 import { EFECTO_CUIDADO } from '@/features/privacidad/lib/consentimientos'
@@ -38,9 +39,10 @@ export default async function PaginaCuidadoDeFamilia({
   if (!familia) notFound()
 
   // Lectura auditada: pasa por cuidado_de_familia (nivel Sensible).
-  const [cuidado, tipos] = await Promise.all([
+  const [cuidado, tipos, ronda] = await Promise.all([
     cuidadoDeFamilia(familia.id),
     tiposDeConsentimiento(escuela.id, { soloActivos: true }),
+    rondaVigente(escuela.id),
   ])
   if (!cuidado) notFound()
   const pedido = tipos.find((tipo) => tipo.efecto === EFECTO_CUIDADO && tipo.texto)
@@ -94,6 +96,7 @@ export default async function PaginaCuidadoDeFamilia({
           hoy={hoyEnEscuela(escuela.zona_horaria)}
           zona={escuela.zona_horaria}
           idioma={escuela.idioma}
+          ronda={ronda}
         />
       )}
     </div>

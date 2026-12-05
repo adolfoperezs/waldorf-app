@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { FichaDeFamilia } from '@/features/comunidad/components/ficha-de-familia'
+import { rondaVigente } from '@/features/comunidad/queries/avance'
 import { fichaDeFamilia } from '@/features/comunidad/queries/ficha'
 import { cargarEscuela } from '@/features/tenencia/queries/contexto'
 
@@ -21,15 +22,23 @@ export default async function PaginaFichaDeFamilia({
   if (!veFamilias) notFound()
 
   const esUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)
-  const ficha = esUuid ? await fichaDeFamilia(escuela.id, id) : null
+  const [ficha, ronda] = await Promise.all([
+    esUuid ? fichaDeFamilia(escuela.id, id) : null,
+    rondaVigente(escuela.id),
+  ])
   if (!ficha) notFound()
 
   return (
     <div className="space-y-8">
       <header className="space-y-2">
-        <Link href={`/${slug}/familias`} className="text-sm text-acento underline">
-          ← Familias
-        </Link>
+        <p className="flex flex-wrap gap-x-4 text-sm">
+          <Link href={`/${slug}/familias`} className="text-acento underline">
+            ← Familias
+          </Link>
+          <Link href={`/${slug}/fichas`} className="text-acento underline">
+            Avance de fichas
+          </Link>
+        </p>
         <h1 className="font-titulo text-3xl">Ficha de la familia {ficha.familia.nombre}</h1>
         <p className="text-texto-suave">
           {ficha.familia.activa
@@ -54,6 +63,7 @@ export default async function PaginaFichaDeFamilia({
         esLaFamilia={false}
         zona={escuela.zona_horaria}
         idioma={escuela.idioma}
+        ronda={ronda}
       />
     </div>
   )
