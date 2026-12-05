@@ -506,6 +506,56 @@ export type Database = {
           },
         ]
       }
+      confirmaciones_de_ficha: {
+        Row: {
+          confirmada_en: string
+          confirmada_por: string | null
+          escuela_id: string
+          familia_id: string
+          id: string
+          medio: string
+        }
+        ComputedFields: never
+        Insert: {
+          confirmada_en?: string
+          confirmada_por?: string | null
+          escuela_id: string
+          familia_id: string
+          id?: string
+          medio?: string
+        }
+        Update: {
+          confirmada_en?: string
+          confirmada_por?: string | null
+          escuela_id?: string
+          familia_id?: string
+          id?: string
+          medio?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "confirmaciones_de_ficha_confirmada_por_fkey"
+            columns: ["confirmada_por"]
+            isOneToOne: false
+            referencedRelation: "perfiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "confirmaciones_de_ficha_escuela_id_fkey"
+            columns: ["escuela_id"]
+            isOneToOne: false
+            referencedRelation: "escuelas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "confirmaciones_de_ficha_familia_fk"
+            columns: ["familia_id", "escuela_id"]
+            isOneToOne: false
+            referencedRelation: "familias"
+            referencedColumns: ["id", "escuela_id"]
+          },
+        ]
+      }
       consentimientos: {
         Row: {
           created_at: string
@@ -826,6 +876,61 @@ export type Database = {
             columns: ["grupo_id", "escuela_id"]
             isOneToOne: false
             referencedRelation: "grupos"
+            referencedColumns: ["id", "escuela_id"]
+          },
+        ]
+      }
+      familia_contactos: {
+        Row: {
+          created_at: string
+          es_emergencia: boolean
+          escuela_id: string
+          familia_id: string
+          id: string
+          nombre: string
+          puede_retirar: boolean
+          relacion: string
+          telefono: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          es_emergencia?: boolean
+          escuela_id: string
+          familia_id: string
+          id?: string
+          nombre: string
+          puede_retirar?: boolean
+          relacion: string
+          telefono?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          es_emergencia?: boolean
+          escuela_id?: string
+          familia_id?: string
+          id?: string
+          nombre?: string
+          puede_retirar?: boolean
+          relacion?: string
+          telefono?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "familia_contactos_escuela_id_fkey"
+            columns: ["escuela_id"]
+            isOneToOne: false
+            referencedRelation: "escuelas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "familia_contactos_familia_fk"
+            columns: ["familia_id", "escuela_id"]
+            isOneToOne: false
+            referencedRelation: "familias"
             referencedColumns: ["id", "escuela_id"]
           },
         ]
@@ -1766,6 +1871,23 @@ export type Database = {
         }
         Returns: undefined
       }
+      anotar_parentesco: {
+        Args: { p_miembro: string; p_relacion: string }
+        Returns: undefined
+      }
+      apoderados_de_familia: {
+        Args: { p_familia: string }
+        Returns: {
+          miembro_id: string
+          nombre_completo: string
+          perfil_id: string
+          principal: boolean
+          relacion: string
+          soy_yo: boolean
+          telefono: string
+          tiene_telefono: boolean
+        }[]
+      }
       avance_de_campanas: {
         Args: { p_escuela: string }
         Returns: {
@@ -1787,6 +1909,10 @@ export type Database = {
         }[]
       }
       compartir_informe: { Args: { p_informe: string }; Returns: undefined }
+      confirmar_ficha_de_familia: {
+        Args: { p_familia: string }
+        Returns: string
+      }
       contactos_de_escuela: {
         Args: { p_escuela: string }
         Returns: {

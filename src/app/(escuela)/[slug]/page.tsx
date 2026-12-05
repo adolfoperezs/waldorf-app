@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { gruposPorIds, ninosDeMiFamilia } from '@/features/comunidad/queries/comunidad'
+import { miFichaConfirmada } from '@/features/comunidad/queries/ficha'
 import { misConsentimientos } from '@/features/privacidad/queries/consentimientos'
 import { PanelNino } from '@/features/ritmo/components/panel-nino'
 import { SelectorDeHijos } from '@/features/ritmo/components/selector-de-hijos'
@@ -59,8 +60,9 @@ export default async function PaginaInicio({
     ...new Set(hijos.map((h) => h.grupo_id).filter((id): id is string => Boolean(id))),
   ]
 
-  const [mios, grupos, ritmos, contexto, eventos, proximos] = await Promise.all([
+  const [mios, fichaConfirmada, grupos, ritmos, contexto, eventos, proximos] = await Promise.all([
     misConsentimientos(escuela.id),
+    miFichaConfirmada(escuela.id),
     gruposPorIds(grupoIds),
     ritmosDeSemana(grupoIds, semana, { soloPublicado: true }),
     contextoDeSemana(escuela.id, grupoIds, semana),
@@ -101,6 +103,19 @@ export default async function PaginaInicio({
       <h1 className="font-titulo text-3xl">
         {hijos.length === 1 ? `El ritmo de ${hijos[0].nombre}` : 'El ritmo de tus hijos'}
       </h1>
+
+      {fichaConfirmada === false && (
+        <Link
+          href={`/${slug}/ficha`}
+          className="block rounded-organico border border-ocre-300 bg-ocre-100/60 px-5 py-4 transition-colors hover:bg-ocre-100"
+        >
+          <p className="font-medium">Completa la ficha de tu familia</p>
+          <p className="text-sm text-texto-suave">
+            Quién retira a los niños y a quién llamar en una emergencia. Se guarda de a
+            poco y sirve para todos tus hijos.
+          </p>
+        </Link>
+      )}
 
       {mios && mios.porResponder > 0 && (
         <Link

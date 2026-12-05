@@ -180,8 +180,10 @@ Lo que hace falta para que haya datos reales, sea cual sea el módulo.
   respuesta de cada familia (RF-D08). Hecho en 0021, PRP-008. En vez de pedirlos dentro
   de la invitación, la portada de la familia avisa lo que falta responder: así también le
   llegan los que la escuela agregue después. Faltan los textos reales (Etapa 0).
-- **Ficha de familia** (RF-B01, B02): parentesco, quién retira, contactos de emergencia.
-  La familia edita lo suyo desde el teléfono; se guarda a medias.
+- [x] **Ficha de familia** (RF-B01, B02): parentesco, quién retira, contactos de emergencia.
+  La familia edita lo suyo desde el teléfono, se guarda por partes y confirma al final;
+  la administración carga la que llega en papel. Hecho en 0023, PRP-009. Sin dirección ni
+  documento de identidad hasta que la escuela diga para qué los necesita.
 - **Módulo de cuidado** (RF-B02, B03, B08), aparte del registro pedagógico: alergias y
   tratamientos por un lado, anamnesis por otro, cada uno con su permiso y su auditoría de
   lecturas. La **vista de emergencia** del curso sale de aquí.

@@ -1,4 +1,5 @@
 import { Plus } from 'lucide-react'
+import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import {
   actualizarNino,
@@ -28,9 +29,11 @@ import {
   ninosDeEscuela,
   ninosEgresados,
 } from '@/features/comunidad/queries/comunidad'
+import { confirmacionesDeEscuela } from '@/features/comunidad/queries/ficha'
 import { formatearDia, formatearInstante, hoyEnEscuela } from '@/features/ritmo/lib/fechas'
 import { revocarInvitacion } from '@/features/tenencia/actions/invitaciones'
 import { cargarEscuela } from '@/features/tenencia/queries/contexto'
+import { cn } from '@/shared/lib/utils'
 import { BotonAccion } from '@/shared/ui/boton-accion'
 import { PanelLateral } from '@/shared/ui/panel-lateral'
 import { Tarjeta } from '@/shared/ui/tarjeta'
@@ -57,8 +60,9 @@ export default async function PaginaFamilias({
 
   const ctx = { escuelaId: escuela.id, slug: escuela.slug, escuelaNombre: escuela.nombre }
 
-  const [familias, ninos, grupos, invitaciones, egresados, deBaja] = await Promise.all([
+  const [familias, fichas, ninos, grupos, invitaciones, egresados, deBaja] = await Promise.all([
     familiasDeEscuela(escuela.id),
+    confirmacionesDeEscuela(escuela.id),
     ninosDeEscuela(escuela.id),
     gruposConCiclo(escuela.id),
     esAdministracion ? invitacionesDeFamilias(escuela.id) : [],
@@ -124,7 +128,20 @@ export default async function PaginaFamilias({
               <li key={familia.id}>
                 <Tarjeta className="space-y-4">
                   <div className="flex flex-wrap items-start justify-between gap-3">
-                    <h2 className="font-titulo text-xl">{familia.nombre}</h2>
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                      <h2 className="font-titulo text-xl">{familia.nombre}</h2>
+                      <Link
+                        href={`/${slug}/familias/${familia.id}`}
+                        className={cn(
+                          'rounded-full px-2.5 py-0.5 text-xs font-medium underline-offset-2 hover:underline',
+                          fichas.has(familia.id)
+                            ? 'bg-salvia-100 text-salvia-700'
+                            : 'bg-ocre-100 text-ocre-700',
+                        )}
+                      >
+                        {fichas.has(familia.id) ? 'Ficha confirmada' : 'Ficha por confirmar'}
+                      </Link>
+                    </div>
                     {esAdministracion && (
                       <div className="flex flex-wrap items-center gap-1">
                         <PanelLateral

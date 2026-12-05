@@ -74,6 +74,7 @@ export default async function LayoutEscuela({
         ...si(familia, { href: `${base}/desarrollo`, texto: 'Su desarrollo', icono: 'desarrollo' }),
         ...si(familia, { href: `${base}/curso`, texto: 'El curso', icono: 'companeros' }),
         ...si(familia, { href: `${base}/mi-aporte`, texto: 'Nuestro aporte', icono: 'aporte' }),
+        ...si(familia, { href: `${base}/ficha`, texto: 'Nuestra ficha', icono: 'ficha' }),
         ...si(familia, {
           href: `${base}/consentimientos`,
           texto: 'Consentimientos',

@@ -40,6 +40,8 @@
   y apoderados de su curso: excepcion acotada a 0008. Y como reactivar Supabase pausado.
 - [consentimientos](project/consentimientos.md) - Respuestas que solo se agregan, texto
   versionado e inmutable al responderse, y la lista del curso apagada sin su consentimiento.
+- [ficha-de-familia](project/ficha-de-familia.md) - Contactos sin cuenta, confirmacion que
+  solo se agrega, un apoderado no ve el telefono del otro, y nada de salud en la ficha.
 - [ritmo-por-nino](project/ritmo-por-nino.md) - Ciclos jardin/escolar, ritmo semanal por
   grupo, y como se reconcilia un lineamiento de UI con el dominio.
 

@@ -319,6 +319,39 @@ begin
          now() - make_interval(days => 35 - g)
   from generate_series(1, 5) as g;
 
+  -- --- Fichas de familia (0023) ---
+  -- Las familias 2 a 6 la completaron; la 1 (la de la vista "Familia") la
+  -- tiene a medias, para que quien recorre la demo la termine; 7 y 8, nada.
+  -- Los telefonos son inventados, como todo lo demas.
+  update public.familia_miembros fm
+  set relacion = x.relacion
+  from (values ('11', 'madre'), ('12', 'padre'), ('13', 'madre'), ('14', 'padre'),
+               ('15', 'madre'), ('16', 'madre'), ('17', 'padre'), ('18', 'madre')) as x(n, relacion)
+  where fm.escuela_id = v_esc and fm.perfil_id = (v_u || x.n)::uuid;
+
+  update public.perfiles pf
+  set telefono = '+56 9 5550 01' || x.n
+  from unnest(array['11', '12', '13', '14', '16', '17', '18']) as x(n)
+  where pf.id = (v_u || x.n)::uuid;
+
+  insert into public.familia_contactos
+    (escuela_id, familia_id, nombre, relacion, telefono, puede_retirar, es_emergencia)
+  values
+    (v_esc, v_familias[1], 'Rosa Ortiz',      'abuela',  '+56 9 5550 0201', true,  true),
+    (v_esc, v_familias[2], 'Elena Soto',      'abuela',  '+56 9 5550 0202', true,  true),
+    (v_esc, v_familias[2], 'Matías Rojas',    'tío',     null,              true,  false),
+    (v_esc, v_familias[3], 'Carmen Araya',    'abuela',  '+56 9 5550 0203', true,  true),
+    (v_esc, v_familias[4], 'Andrea Vera',     'tía',     '+56 9 5550 0204', false, true),
+    (v_esc, v_familias[5], 'Hugo Lagos',      'abuelo',  '+56 9 5550 0205', true,  true),
+    (v_esc, v_familias[5], 'Verónica Pérez',  'vecina',  null,              true,  false),
+    (v_esc, v_familias[6], 'Sofía Pino',      'tía',     '+56 9 5550 0206', true,  true);
+
+  insert into public.confirmaciones_de_ficha (escuela_id, familia_id, medio, confirmada_por, confirmada_en)
+  select v_esc, v_familias[g], 'en_linea', v_fam_persona[g], now() - make_interval(days => 30 - g)
+  from generate_series(2, 5) as g;
+  insert into public.confirmaciones_de_ficha (escuela_id, familia_id, medio, confirmada_por, confirmada_en)
+  values (v_esc, v_familias[6], 'papel', v_admin, now() - interval '18 days');
+
   -- --- Comisiones ---
   insert into public.comisiones (escuela_id, nombre, descripcion, ve_economia)
   values (v_esc, 'Economía', 'Aportes, presupuesto y proyección.', true)

@@ -115,7 +115,14 @@ que caracteriza a Waldorf. Cuatro tipos: `guia` (la maestra principal, una sola)
 (otra maestra del curso, con el mismo acceso), `especialidad` (con su materia) y
 `reemplazo` (con fecha de término; ve al curso y su ritmo, no los informes).
 
-**`familias`** — la unidad de participación. Una familia tiene miembros (perfiles) y niños.
+**`familias`** — la unidad de participación. Una familia tiene miembros (perfiles) y niños. Su **ficha** dice quién
+es cada apoderado para los niños, quién más puede retirarlos y a quién se llama en una
+emergencia (`familia_contactos`); la familia la completa y la confirma
+(`confirmaciones_de_ficha`). Sin datos de salud: esos van en el módulo de cuidado.
+
+**`consentimientos`** — lo que la escuela le pide aceptar a cada familia
+(`tipos_consentimiento`), con el texto versionado (`textos_consentimiento`) y las
+respuestas, que solo se agregan. Aparecer en la lista del curso depende de uno.
 
 **`ninos`** — pertenece a una familia y a un grupo. Datos mínimos. Ver `docs/PRIVACY.md`.
 

@@ -69,6 +69,7 @@ export const MATRIZ: { grupo: string; filas: Fila[] }[] = [
     grupo: 'Personas',
     filas: [
       fila('Familias y niños', 'G G V V - P P - P', 'La maestra ve los nombres de los niños de su grupo, nada más. La familia ve a sus hijos.'),
+      fila('Ficha de familia: quién retira y contactos de emergencia', 'G G V V - - - - P', 'La familia completa y confirma la suya. La administración carga la que llega en papel. El equipo del grupo la verá en la vista de emergencia del curso.'),
       fila('Miembros de la escuela', 'G V V V V P P P P', 'Solo el administrador máster da y quita roles del equipo.'),
       fila('Correo y teléfono de otras personas', 'V V V V - - - - -'),
       fila('Invitaciones', 'G P - - - - - - -', 'La administración invita solo a familias. Al equipo lo invita el administrador máster.'),

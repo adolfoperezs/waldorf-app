@@ -13,6 +13,7 @@ import {
   Handshake,
   HeartHandshake,
   House,
+  IdCard,
   KeyRound,
   LayoutDashboard,
   LogOut,
@@ -65,6 +66,7 @@ const ICONOS = {
   anios: CalendarRange,
   informes: FileText,
   consentimientos: ClipboardCheck,
+  ficha: IdCard,
   desarrollo: Milestone,
   // Administracion de la plataforma
   plataforma: ShieldCheck,
