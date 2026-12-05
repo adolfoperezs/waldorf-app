@@ -13,6 +13,31 @@ export type Ronda = {
   plazo: string | null
 }
 
+/** Una ronda con lo que solo ve quien la administra. */
+export type RondaConRecordatorio = Ronda & {
+  /** Cada cuantos dias recuerda por correo a quien le falta algo. Null: no recuerda sola. */
+  recordar_cada_dias: number | null
+}
+
+/** Lo que devuelve "recordar ahora". */
+export type EstadoRecordatorio = {
+  ok: boolean
+  error?: string
+  /** A cuantas personas se les esta escribiendo. */
+  encolados?: number
+}
+
+/** Los recordatorios por correo de una ronda (0027). */
+export type RecordatoriosDeRonda = {
+  enviados: number
+  /** Personas distintas a las que les llego al menos uno. */
+  personas: number
+  /** Cuando salio el ultimo. */
+  ultimo: string | null
+  enCola: number
+  fallidos: number
+}
+
 /** La ronda que rige hoy, con el instante desde el que cuentan las confirmaciones. */
 export type RondaVigente = Ronda & { cuenta_desde: string }
 

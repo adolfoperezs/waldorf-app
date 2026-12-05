@@ -75,6 +75,7 @@ export const MATRIZ: { grupo: string; filas: Fila[] }[] = [
       fila('Perfil del niño: nombre y grupo', 'V V V V V P P - P', 'La página que reúne lo de un niño. Cada sección sigue su propia regla: los datos y la familia, como Familias y la ficha; el desarrollo, como los informes; la salud no se copia en el perfil.'),
       fila('Perfil del niño: carpetas administrativas enlazadas', 'G G V V - - - - -', 'Enlaces a Drive u otra carpeta. La familia no los ve.'),
       fila('Perfil del niño: carpetas pedagógicas enlazadas', '- - - - V G G - -', 'Las enlaza quien enseña en el grupo del niño; un reemplazo no las ve.'),
+      fila('Recordatorio de fichas por correo', 'G G G - - - - - P', 'Administración y gestión lo activan en la ronda o lo piden al momento, y ven cuántos salieron. Le llega a cada persona con cuenta de una familia con pendientes: qué pasos faltan, sin nombres de niños ni nada de salud.'),
       fila('Avance de fichas y rondas de revisión', 'G G G V - - - - P', 'Qué le falta a cada familia, curso por curso, sin nada de salud. Administración y gestión abren la ronda; la familia ve su plazo y lo que le falta.'),
       fila('Miembros de la escuela', 'G V V V V P P P P', 'Solo el administrador máster da y quita roles del equipo.'),
       fila('Correo y teléfono de otras personas', 'V V V V - - - - -'),

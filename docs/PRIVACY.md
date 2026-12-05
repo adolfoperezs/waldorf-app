@@ -164,6 +164,7 @@ atreve a entrar.
 | Informes emitidos | Registro pedagógico permanente de la escuela |
 | Datos económicos | Según obligación tributaria del país |
 | Auditoría | Cinco años |
+| Cola de correos del sistema | 180 días. No guarda la dirección ni el texto: a quién, por qué y si salió |
 | Antecedentes de cuidado (salud) | Mientras apliquen: la familia los borra, y un tratamiento con término deja de mostrarse solo. Borrado al egreso: pendiente |
 | Datos de familias que se retiraron | Anonimización tras el plazo legal, no borrado ciego |
 

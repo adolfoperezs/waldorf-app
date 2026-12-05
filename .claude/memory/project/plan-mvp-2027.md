@@ -27,7 +27,8 @@ diario cifrado, correo remitente, y las tres pruebas de navegador (necesitan amb
 prueba). Etapa 2 (fichas en linea): consentimientos (0021-0022, PRP-008) y ficha de familia (0023,
 PRP-009), cuidado con vista de emergencia (0024, PRP-010) y panel de avance con rondas de
 fichas (0025, PRP-011) y perfil del nino con carpetas enlazadas (0026, PRP-012) hechos.
-Sigue el recordatorio por correo (segunda mitad de RF-B05: cola de envios y tarea diaria;
-no puede enviar hasta que la escuela entregue la cuenta remitente). Terapias
+El recordatorio por correo (0027, PRP-013) esta construido y APAGADO: se enciende con la
+cuenta remitente de la escuela (docs/SETUP.md, punto 7); el envio real no se ha probado.
+Con eso la Etapa 2 queda hecha salvo lo que espera a la escuela. Terapias
 complementarias espera la misma decision que la anamnesis. La anamnesis (RF-B03) espera el
 cuestionario de la escuela y la decision del taller sobre quien la lee.

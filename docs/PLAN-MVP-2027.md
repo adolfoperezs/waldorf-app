@@ -198,9 +198,13 @@ Lo que hace falta para que haya datos reales, sea cual sea el módulo.
   curso, y rondas de revisión ("Fichas 2027") que dicen desde qué día cuentan las
   confirmaciones. La portada de cada familia le avisa lo que le falta y el plazo; para el
   grupo del curso hay un texto de WhatsApp sin nombres. Hecho en 0025, PRP-011.
-- **Recordatorio por correo** (RF-B05, segunda mitad): aquí nace el correo propio del
-  sistema, con una cola de envíos y una tarea diaria. Sirve después para los avisos.
-  Necesita la cuenta remitente de la escuela (Etapa 0) para poder enviar.
+- [x] **Recordatorio por correo** (RF-B05, segunda mitad): aquí nace el correo propio del
+  sistema, con una cola de envíos (`correos`) y una tarea diaria que no usa la llave de
+  servicio, sino una clave propia que solo abre esa cola. La ronda puede recordar sola
+  cada tantos días, y gestión puede "recordar ahora". Sirve después para los avisos.
+  Hecho en 0027, PRP-013. **Está apagado**: se enciende cuando la escuela entregue la
+  cuenta remitente (Etapa 0; pasos en `docs/SETUP.md`, punto 7). El envío real no se ha
+  podido probar.
 
 ### Etapa 3 — Bitácora
 

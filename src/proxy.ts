@@ -28,6 +28,8 @@ const PUBLICAS = [
   '/demostracion',
   // La consulta un monitor, sin sesion. Solo dice si el sitio y la base responden.
   '/salud',
+  // Las tareas programadas no tienen sesion: cada una exige su propia clave.
+  '/tareas',
 ]
 
 function esPublica(ruta: string) {

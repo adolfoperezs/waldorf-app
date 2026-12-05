@@ -747,6 +747,80 @@ export type Database = {
           },
         ]
       }
+      correos: {
+        Row: {
+          created_at: string
+          datos: NonNullable<Json>
+          encolado_por: string | null
+          enviado_en: string | null
+          error: string | null
+          escuela_id: string
+          estado: string
+          id: string
+          intentos: number
+          motivo: string
+          perfil_id: string
+          referencia: string | null
+          tomado_en: string | null
+          vence_en: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          datos?: NonNullable<Json>
+          encolado_por?: string | null
+          enviado_en?: string | null
+          error?: string | null
+          escuela_id: string
+          estado?: string
+          id?: string
+          intentos?: number
+          motivo: string
+          perfil_id: string
+          referencia?: string | null
+          tomado_en?: string | null
+          vence_en: string
+        }
+        Update: {
+          created_at?: string
+          datos?: NonNullable<Json>
+          encolado_por?: string | null
+          enviado_en?: string | null
+          error?: string | null
+          escuela_id?: string
+          estado?: string
+          id?: string
+          intentos?: number
+          motivo?: string
+          perfil_id?: string
+          referencia?: string | null
+          tomado_en?: string | null
+          vence_en?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "correos_encolado_por_fkey"
+            columns: ["encolado_por"]
+            isOneToOne: false
+            referencedRelation: "perfiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "correos_escuela_id_fkey"
+            columns: ["escuela_id"]
+            isOneToOne: false
+            referencedRelation: "escuelas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "correos_perfil_id_fkey"
+            columns: ["perfil_id"]
+            isOneToOne: false
+            referencedRelation: "perfiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       enlaces_de_nino: {
         Row: {
           created_at: string
@@ -1865,6 +1939,7 @@ export type Database = {
           id: string
           nombre: string
           plazo: string | null
+          recordar_cada_dias: number | null
           updated_at: string
         }
         ComputedFields: never
@@ -1875,6 +1950,7 @@ export type Database = {
           id?: string
           nombre: string
           plazo?: string | null
+          recordar_cada_dias?: number | null
           updated_at?: string
         }
         Update: {
@@ -1884,6 +1960,7 @@ export type Database = {
           id?: string
           nombre?: string
           plazo?: string | null
+          recordar_cada_dias?: number | null
           updated_at?: string
         }
         Relationships: [
@@ -2415,6 +2492,7 @@ export type Database = {
       quitar_cuidado: { Args: { p_id: string }; Returns: undefined }
       quitar_de_familia: { Args: { p_miembro: string }; Returns: undefined }
       reactivar_familia: { Args: { p_familia: string }; Returns: undefined }
+      recordar_fichas: { Args: { p_escuela: string }; Returns: number }
       registrar_consentimiento_en_papel: {
         Args: {
           p_familia: string
@@ -2476,6 +2554,29 @@ export type Database = {
         }
         Returns: string
       }
+      tarea_correos_marcar: {
+        Args: {
+          p_clave: string
+          p_enviado: boolean
+          p_error?: string
+          p_id: string
+        }
+        Returns: undefined
+      }
+      tarea_correos_tomar: {
+        Args: { p_clave: string; p_limite?: number }
+        Returns: {
+          datos: Json
+          escuela: string
+          id: string
+          idioma: string
+          motivo: string
+          nombre: string
+          para: string
+          slug: string
+        }[]
+      }
+      tarea_recordatorios: { Args: { p_clave: string }; Returns: number }
       ver_invitacion: {
         Args: { p_token: string }
         Returns: {

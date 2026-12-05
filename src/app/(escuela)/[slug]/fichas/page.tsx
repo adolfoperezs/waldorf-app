@@ -1,7 +1,8 @@
 import { Plus } from 'lucide-react'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { borrarRonda, guardarRonda } from '@/features/comunidad/actions/avance'
+import { borrarRonda, guardarRonda, recordarFichas } from '@/features/comunidad/actions/avance'
+import { BotonRecordar } from '@/features/comunidad/components/boton-recordar'
 import { FormularioRonda } from '@/features/comunidad/components/formulario-ronda'
 import {
   cuidadoPendiente,
@@ -9,10 +10,16 @@ import {
   faltantes,
   textoDeRecordatorio,
   type AvanceDeFamilia,
-  type Ronda,
+  type RondaConRecordatorio,
 } from '@/features/comunidad/lib/avance'
-import { avanceDeFichas, rondaVigente, rondasDeEscuela } from '@/features/comunidad/queries/avance'
+import {
+  avanceDeFichas,
+  recordatoriosDeRonda,
+  rondaVigente,
+  rondasDeEscuela,
+} from '@/features/comunidad/queries/avance'
 import { familiasDeEscuela, gruposConCiclo } from '@/features/comunidad/queries/comunidad'
+import { correoConfigurado } from '@/features/correo/lib/configuracion'
 import { formatearDia, hoyEnEscuela } from '@/features/ritmo/lib/fechas'
 import { origen } from '@/features/tenencia/lib/origen'
 import { cargarEscuela } from '@/features/tenencia/queries/contexto'
@@ -21,6 +28,10 @@ import { Bloque } from '@/shared/ui/bloque'
 import { CopiarParaWhatsapp } from '@/shared/ui/copiar-para-whatsapp'
 import { PanelLateral } from '@/shared/ui/panel-lateral'
 import { Tarjeta } from '@/shared/ui/tarjeta'
+
+// "Recordar ahora" despacha los correos despues de responder (after): necesita
+// mas que el tiempo por defecto de una accion.
+export const maxDuration = 60
 
 /**
  * El avance de fichas, curso por curso (0025, PRP-011): que le falta a cada
@@ -86,8 +97,18 @@ export default async function PaginaAvanceDeFichas({
   ].filter((curso) => curso.filas.length > 0)
 
   const otras = rondas.filter((r) => r.id !== vigente?.id)
+  // La misma ronda, con lo que solo trae la tabla (cada cuanto recuerda).
+  const rige = rondas.find((r) => r.id === vigente?.id) ?? null
 
-  const acciones = (ronda: Ronda) =>
+  // La cola de correos la leen administracion y gestion.
+  const hayCorreo = correoConfigurado()
+  const recordatorios =
+    puedeAbrir && rige ? await recordatoriosDeRonda(escuela.id, rige.id) : null
+  const pendientesConCuenta = filas.filter(
+    (a) => !estaAlDia(a) && (familiaPorId.get(a.familia_id)?.familia_miembros.length ?? 0) > 0,
+  ).length
+
+  const acciones = (ronda: RondaConRecordatorio) =>
     puedeAbrir && (
       <div className="flex flex-wrap items-center gap-1">
         <PanelLateral
@@ -165,7 +186,7 @@ export default async function PaginaAvanceDeFichas({
                   : 'Sin plazo para las familias.'}
               </p>
             </div>
-            {acciones(vigente)}
+            {rige && acciones(rige)}
           </div>
         ) : (
           <div className="space-y-1">
@@ -175,6 +196,45 @@ export default async function PaginaAvanceDeFichas({
               una ronda para pedir a las familias que revisen sus datos y los confirmen de
               nuevo.
             </p>
+          </div>
+        )}
+
+        {rige && recordatorios && (
+          <div className="space-y-3 border-t border-borde pt-3">
+            <div className="space-y-1">
+              <p className="font-medium">Recordatorios por correo</p>
+              <p className="text-sm text-texto-suave">
+                {rige.recordar_cada_dias
+                  ? `La ronda recuerda sola cada ${rige.recordar_cada_dias} días, a cada persona con cuenta de una familia a la que le falte algo.`
+                  : 'La ronda no recuerda sola: se puede activar al editarla.'}{' '}
+                {recordatorios.enviados > 0 && recordatorios.ultimo
+                  ? `Van ${recordatorios.enviados} ${recordatorios.enviados === 1 ? 'correo' : 'correos'} a ${recordatorios.personas} ${recordatorios.personas === 1 ? 'persona' : 'personas'}; el último, el ${formatearDia(recordatorios.ultimo.slice(0, 10), escuela.idioma)}.`
+                  : 'Todavía no ha salido ninguno.'}
+                {recordatorios.enCola > 0 && ` En cola: ${recordatorios.enCola}.`}
+                {recordatorios.fallidos > 0 &&
+                  ` No se pudieron entregar: ${recordatorios.fallidos}.`}
+              </p>
+            </div>
+            {!hayCorreo ? (
+              <p className="text-sm text-ocre-700">
+                El correo del sistema todavía no está configurado: falta la cuenta desde la
+                que la escuela enviará. Mientras tanto, el recordatorio va por WhatsApp,
+                desde cada curso.
+              </p>
+            ) : pendientesConCuenta === 0 ? (
+              <p className="text-sm text-texto-suave">
+                No hay a quién escribir: ninguna familia con pendientes tiene a alguien con
+                cuenta.
+              </p>
+            ) : (
+              <div className="space-y-1">
+                <BotonRecordar accion={recordarFichas.bind(null, ctx)} />
+                <p className="text-xs text-texto-suave">
+                  Dice qué pasos faltan y dónde hacerlos, sin nombres de niños. Nadie recibe
+                  más de uno al día.
+                </p>
+              </div>
+            )}
           </div>
         )}
 

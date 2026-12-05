@@ -3,7 +3,8 @@ import {
   aNinosEnAvance,
   cuidadoPendiente,
   type AvanceDeFamilia,
-  type Ronda,
+  type RecordatoriosDeRonda,
+  type RondaConRecordatorio,
   type RondaVigente,
 } from '../lib/avance'
 
@@ -21,14 +22,43 @@ export async function rondaVigente(escuelaId: string): Promise<RondaVigente | nu
 }
 
 /** Todas las rondas de la escuela, la mas reciente primero. */
-export async function rondasDeEscuela(escuelaId: string): Promise<Ronda[]> {
+export async function rondasDeEscuela(escuelaId: string): Promise<RondaConRecordatorio[]> {
   const supabase = await crearClienteServidor()
   const { data } = await supabase
     .from('rondas_de_fichas')
-    .select('id, nombre, desde, plazo')
+    .select('id, nombre, desde, plazo, recordar_cada_dias')
     .eq('escuela_id', escuelaId)
     .order('desde', { ascending: false })
   return data ?? []
+}
+
+/**
+ * Lo que el correo hizo en una ronda (0027, PRP-013). La cola la leen
+ * administracion y gestion: para cualquier otro, vuelve en cero.
+ */
+export async function recordatoriosDeRonda(
+  escuelaId: string,
+  rondaId: string,
+): Promise<RecordatoriosDeRonda> {
+  const supabase = await crearClienteServidor()
+  const { data } = await supabase
+    .from('correos')
+    .select('perfil_id, estado, enviado_en')
+    .eq('escuela_id', escuelaId)
+    .eq('motivo', 'recordatorio_de_fichas')
+    .eq('referencia', rondaId)
+  const filas = data ?? []
+  const enviados = filas.filter((f) => f.estado === 'enviado')
+  return {
+    enviados: enviados.length,
+    personas: new Set(enviados.map((f) => f.perfil_id)).size,
+    ultimo: enviados.reduce<string | null>(
+      (ultimo, f) => (f.enviado_en && (!ultimo || f.enviado_en > ultimo) ? f.enviado_en : ultimo),
+      null,
+    ),
+    enCola: filas.filter((f) => f.estado === 'pendiente' || f.estado === 'enviando').length,
+    fallidos: filas.filter((f) => f.estado === 'fallido').length,
+  }
 }
 
 /** Que le falta a cada familia que quien mira puede ver. */

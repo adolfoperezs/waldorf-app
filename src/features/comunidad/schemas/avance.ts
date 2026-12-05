@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
 /**
- * Validacion en el borde de las rondas de fichas. Replica las CHECK de 0025;
+ * Validacion en el borde de las rondas de fichas. Replica las CHECK de 0025 y 0027;
  * la base es la que manda.
  */
 
@@ -12,6 +12,14 @@ export const rondaSchema = z
     nombre: z.string().trim().min(2, 'Ponle un nombre').max(80, 'Demasiado largo'),
     desde: fecha,
     plazo: z.union([z.literal(''), fecha]),
+    recordar_cada_dias: z.union([
+      z.literal(''),
+      z.coerce
+        .number('Escribe un número de días')
+        .int('Escribe un número de días, sin decimales')
+        .min(2, 'Como mínimo, cada 2 días')
+        .max(30, 'Como máximo, cada 30 días'),
+    ]),
   })
   .superRefine((d, ctx) => {
     if (d.plazo !== '' && d.plazo < d.desde) {

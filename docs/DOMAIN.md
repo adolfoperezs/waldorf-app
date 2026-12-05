@@ -124,7 +124,14 @@ emergencia (`familia_contactos`); la familia la completa y la confirma
 las confirmaciones de ficha y de cuidado, y con qué plazo. No borra nada: decide qué
 confirmaciones cuentan. Una familia está **al día** cuando confirmó su ficha en la ronda
 vigente, respondió sus consentimientos y, si autorizó los datos de cuidado, confirmó el
-de cada hijo. Sin ronda, cuenta cualquier confirmación.
+de cada hijo. Sin ronda, cuenta cualquier confirmación. Si la escuela quiere, la ronda
+**recuerda sola** por correo cada tantos días a quien le falte algo.
+
+**`correos`** — la cola y el registro de lo que el sistema envía por correo. No guarda
+la dirección ni el texto: a quién, por qué (el *motivo*, que elige la plantilla) y si
+salió. Un correo nunca lleva nombres de niños ni nada de salud. La escriben solo las
+funciones de la base; la despacha una tarea diaria con su propia clave, sin la llave de
+servicio.
 
 **`consentimientos`** — lo que la escuela le pide aceptar a cada familia
 (`tipos_consentimiento`), con el texto versionado (`textos_consentimiento`) y las

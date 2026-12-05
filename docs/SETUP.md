@@ -147,6 +147,48 @@ Pasos cuando haya un dominio (o una cuenta de correo para la escuela):
 4. Recién ahí activar "Confirm email" (`mailer_autoconfirm = false`). Con eso el correo
    de una invitación queda verificado y la protección por correo se vuelve real.
 
+## 7. Correo del sistema (recordatorios)
+
+Distinto del anterior: el punto 6 es el correo de las cuentas (lo envía Supabase); este
+es el que envía la aplicación —hoy, el recordatorio de fichas— y sale de una cola
+(`correos`, migración 0027). **Nace apagado**: mientras falte una pieza de las de abajo,
+no se envía ni se encola nada, y el panel de avance lo dice.
+
+Cómo viaja: Vercel llama una vez al día a `/tareas/correos` (`vercel.json`, 12:00 UTC).
+Esa ruta le pide a la base lo que hay que enviar y lo entrega por SMTP. No usa la llave
+de servicio: usa una **clave de tarea** que solo abre la cola de correos, y de la que la
+base guarda únicamente la huella.
+
+Para encenderlo, cuando la escuela tenga su cuenta remitente:
+
+1. **Generar la clave de la tarea** (32 caracteres o más) y guardarla en el gestor de
+   contraseñas de la escuela. Por ejemplo: `openssl rand -hex 32`.
+2. **En Vercel → Settings → Environment Variables (Production)**, cargar:
+
+   | Variable | Qué es |
+   |---|---|
+   | `CRON_SECRET` | La clave de la tarea. Vercel la manda sola al llamar la ruta. |
+   | `SMTP_HOST`, `SMTP_PORT` | El servidor de envío. Gmail: `smtp.gmail.com`, `465`. |
+   | `SMTP_USER`, `SMTP_PASS` | La cuenta y su clave. En Gmail, una "contraseña de aplicación", no la de la cuenta. |
+   | `CORREO_REMITENTE` | La dirección desde la que sale todo. El nombre que se muestra es el de la escuela. |
+   | `NEXT_PUBLIC_SITE_URL` | La dirección pública del sitio: va en los enlaces de los correos. |
+
+   Las escribe una persona en el panel. Nunca van al repositorio ni a un chat.
+3. **Cargar la huella en la base** (SQL Editor de Supabase). La huella, no la clave:
+
+   ```sql
+   -- En una terminal:  printf %s "LA-CLAVE" | sha256sum
+   select app.fijar_clave_de_tarea('correos', 'LA-HUELLA-DE-64-LETRAS');
+   ```
+4. Volver a desplegar (las variables se leen al desplegar) y probar con una ronda de
+   prueba y una sola familia: "Recordar ahora" en Avance de fichas.
+
+Para apagarlo: quitar `CRON_SECRET` de Vercel, o borrar la fila de `app.claves_de_tarea`.
+
+Límites a tener presentes: Gmail entrega unos 500 correos al día; la tarea envía durante
+unos 40 segundos por pasada y lo que no alcanza sale en la siguiente. Un correo que no
+pudo salir en dos días vence, y a los tres intentos fallidos se deja.
+
 ## Una advertencia
 
 No corras Claude Code con permisos amplios sobre este repositorio sin revisar qué hace.

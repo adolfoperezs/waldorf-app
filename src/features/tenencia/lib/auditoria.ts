@@ -41,6 +41,7 @@ const OBJETO: Record<string, string> = {
   confirmaciones_de_cuidado: 'la confirmación del cuidado de un niño',
   rondas_de_fichas: 'una ronda de revisión de fichas',
   enlaces_de_nino: 'un enlace a una carpeta de un niño',
+  correos: 'un correo del sistema',
 }
 
 /** Las lecturas auditadas (app.registrar_lectura): que se consulto. */

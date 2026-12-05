@@ -18,7 +18,12 @@ export function FormularioRonda({
   hoy,
 }: {
   accion: Accion
-  ronda?: { nombre: string; desde: string; plazo: string | null }
+  ronda?: {
+    nombre: string
+    desde: string
+    plazo: string | null
+    recordar_cada_dias: number | null
+  }
   /** El dia de hoy en la escuela: el inicio propuesto de una ronda nueva. */
   hoy: string
 }) {
@@ -53,6 +58,17 @@ export function FormularioRonda({
         ayuda="La fecha que verán las familias. Pasado el plazo se puede seguir confirmando."
         defaultValue={ronda?.plazo ?? ''}
         errores={e.plazo}
+      />
+      <Campo
+        id="recordar_cada_dias"
+        type="number"
+        inputMode="numeric"
+        min={2}
+        max={30}
+        etiqueta="Recordar por correo cada cuántos días (opcional)"
+        ayuda="A cada persona con cuenta de una familia a la que le falte algo, mientras le falte. El primero sale pasados esos días desde el inicio. Vacío: la ronda no escribe sola."
+        defaultValue={ronda?.recordar_cada_dias ?? ''}
+        errores={e.recordar_cada_dias}
       />
       {estado.error && (
         <p role="alert" className="text-sm text-alerta">
