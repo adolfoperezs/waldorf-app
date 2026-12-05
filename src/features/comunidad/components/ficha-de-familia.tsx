@@ -257,7 +257,16 @@ export function FichaDeFamilia({
 
       <p className="text-sm text-texto-suave">
         Aquí no van datos de salud. Alergias, tratamientos y lo que la maestra necesite
-        saber para cuidar a cada niño se piden aparte, con su propio resguardo.
+        saber para cuidar a cada niño van aparte, con su propio resguardo
+        {esLaFamilia && (
+          <>
+            {': '}
+            <Link href={`/${ctx.slug}/cuidado`} className="text-acento underline">
+              Salud y cuidado
+            </Link>
+          </>
+        )}
+        .
       </p>
     </div>
   )

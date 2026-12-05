@@ -124,6 +124,12 @@ emergencia (`familia_contactos`); la familia la completa y la confirma
 (`tipos_consentimiento`), con el texto versionado (`textos_consentimiento`) y las
 respuestas, que solo se agregan. Aparecer en la lista del curso depende de uno.
 
+**`antecedentes_de_cuidado`** — lo que el equipo necesita saber para cuidar a un niño:
+una alergia, un tratamiento en curso, otro cuidado. Lo anota la familia, con su
+consentimiento explícito. **No es parte del registro pedagógico** ni una caracterización
+del niño: es un módulo aparte, que solo ven el equipo de su curso (en la vista de
+emergencia) y la administración. Ver `docs/PRIVACY.md`.
+
 **`ninos`** — pertenece a una familia y a un grupo. Datos mínimos. Ver `docs/PRIVACY.md`.
 
 **`comisiones`** y **`comision_miembros`** — el trabajo comunitario organizado.

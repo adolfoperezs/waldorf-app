@@ -74,5 +74,26 @@ export function porResponder(
   }).length
 }
 
-/** El efecto que apaga o enciende la lista del curso (0021). */
+/**
+ * Lo unico que el sistema conoce de un consentimiento: lo que habilita.
+ * Coincide con la CHECK de tipos_consentimiento.efecto (0021, 0024).
+ */
 export const EFECTO_LISTA_DEL_CURSO = 'lista_del_curso'
+export const EFECTO_CUIDADO = 'cuidado'
+export const EFECTOS = [EFECTO_LISTA_DEL_CURSO, EFECTO_CUIDADO] as const
+export type Efecto = (typeof EFECTOS)[number]
+
+export const NOMBRE_EFECTO: Record<Efecto, string> = {
+  lista_del_curso: 'Decide la lista del curso',
+  cuidado: 'Habilita los datos de cuidado',
+}
+
+export const DESCRIPCION_EFECTO: Record<Efecto, string> = {
+  lista_del_curso:
+    'Con esto la escuela habilita la lista del curso: en ella aparecen solo las familias que lo acepten.',
+  cuidado:
+    'Con esto la escuela habilita que las familias anoten alergias y tratamientos. Solo se registran los de las familias que lo acepten, y el equipo del curso los ve en la vista de emergencia.',
+}
+
+export const esEfecto = (valor: string | null): valor is Efecto =>
+  EFECTOS.includes(valor as Efecto)

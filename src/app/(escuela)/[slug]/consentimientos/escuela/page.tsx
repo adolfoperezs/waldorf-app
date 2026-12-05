@@ -15,8 +15,11 @@ import {
   FormularioTipo,
 } from '@/features/privacidad/components/formularios-consentimiento'
 import {
+  EFECTO_CUIDADO,
   EFECTO_LISTA_DEL_CURSO,
+  esEfecto,
   estadoDe,
+  NOMBRE_EFECTO,
   NOMBRE_ESTADO,
   ultimasRespuestas,
   type EstadoDeConsentimiento,
@@ -69,7 +72,9 @@ export default async function PaginaConsentimientosDeEscuela({
   const ultimas = ultimasRespuestas(respuestas)
   const respondidos = new Set(respuestas.map((r) => r.texto_id))
   const conRespuestas = new Set(respuestas.map((r) => r.tipo_id))
-  const hayListaDelCurso = tipos.some((t) => t.activo && t.efecto === EFECTO_LISTA_DEL_CURSO)
+  const efectosEnUso = tipos.flatMap((t) => (t.activo && t.efecto ? [t.efecto] : []))
+  const hayListaDelCurso = efectosEnUso.includes(EFECTO_LISTA_DEL_CURSO)
+  const hayCuidado = efectosEnUso.includes(EFECTO_CUIDADO)
 
   // Los que se piden hoy primero; al final los que la escuela dejo de pedir.
   const ordenados = [...tipos].sort((a, b) => Number(b.activo) - Number(a.activo))
@@ -95,7 +100,7 @@ export default async function PaginaConsentimientosDeEscuela({
           >
             <FormularioTipo
               accion={crearTipo.bind(null, ctx)}
-              hayListaDelCurso={hayListaDelCurso}
+              efectosEnUso={efectosEnUso}
             />
           </PanelLateral>
         )}
@@ -106,8 +111,20 @@ export default async function PaginaConsentimientosDeEscuela({
           <p className="font-medium">La lista del curso está apagada.</p>
           <p className="text-sm text-texto-suave">
             Las familias no ven a los compañeros de sus hijos. Para habilitarla, crea un
-            consentimiento y marca “De este depende la lista del curso”: aparecerán solo
-            las familias que lo acepten.
+            consentimiento que “decide la lista del curso”: aparecerán solo las familias
+            que lo acepten.
+          </p>
+        </Tarjeta>
+      )}
+
+      {!hayCuidado && (
+        <Tarjeta className="border-l-4 border-l-ocre-500">
+          <p className="font-medium">Los datos de cuidado están apagados.</p>
+          <p className="text-sm text-texto-suave">
+            Las familias no pueden anotar alergias ni tratamientos, y la vista de
+            emergencia del curso muestra solo a quién llamar. Para habilitarlos, crea un
+            consentimiento que “habilita los datos de cuidado”, con el texto que revisó
+            el abogado de la escuela: son datos de salud de niños.
           </p>
         </Tarjeta>
       )}
@@ -144,9 +161,9 @@ export default async function PaginaConsentimientosDeEscuela({
                           {tipo.es_compromiso ? 'Compromiso' : 'Consentimiento'}
                           {tipo.texto ? ` · versión ${tipo.texto.version}` : ''}
                         </span>
-                        {tipo.efecto === EFECTO_LISTA_DEL_CURSO && (
+                        {esEfecto(tipo.efecto) && (
                           <span className="rounded-full bg-salvia-100 px-2.5 py-0.5 text-xs text-salvia-700">
-                            Decide la lista del curso
+                            {NOMBRE_EFECTO[tipo.efecto]}
                           </span>
                         )}
                         {!tipo.activo && (

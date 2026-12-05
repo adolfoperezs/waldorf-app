@@ -56,6 +56,8 @@ export default async function LayoutEscuela({
   const tieneCurso =
     esGestor || roles.some((rol) => rol === 'maestro_guia' || rol === 'maestro_especialidad')
 
+  const ensena = roles.some((rol) => rol === 'maestro_guia' || rol === 'maestro_especialidad')
+
   const escribeInformes = roles.some(
     (rol) => rol === 'maestro_guia' || rol === 'maestro_especialidad' || rol === 'colegio_maestros',
   )
@@ -75,6 +77,7 @@ export default async function LayoutEscuela({
         ...si(familia, { href: `${base}/curso`, texto: 'El curso', icono: 'companeros' }),
         ...si(familia, { href: `${base}/mi-aporte`, texto: 'Nuestro aporte', icono: 'aporte' }),
         ...si(familia, { href: `${base}/ficha`, texto: 'Nuestra ficha', icono: 'ficha' }),
+        ...si(familia, { href: `${base}/cuidado`, texto: 'Salud y cuidado', icono: 'cuidado' }),
         ...si(familia, {
           href: `${base}/consentimientos`,
           texto: 'Consentimientos',
@@ -87,6 +90,13 @@ export default async function LayoutEscuela({
       titulo: 'Día a día',
       enlaces: [
         ...si(tieneCurso, { href: `${base}/ritmo`, texto: 'Mi curso', icono: 'curso' }),
+        // La lista la decide la base: quien no es del equipo de ningun grupo
+        // ni de la administracion no encuentra la pagina.
+        ...si(ensena || esAdministracion, {
+          href: `${base}/emergencia`,
+          texto: 'Emergencia',
+          icono: 'emergencia',
+        }),
         // Los informes son de quien ensena y del colegio de maestros: ni el
         // master ni la administracion los ven (nivel Sensible, docs/PRIVACY.md).
         ...si(escribeInformes, { href: `${base}/informes`, texto: 'Informes', icono: 'informes' }),

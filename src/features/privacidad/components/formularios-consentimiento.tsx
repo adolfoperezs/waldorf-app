@@ -7,6 +7,12 @@ import { BotonEnvio } from '@/shared/ui/boton-envio'
 import { Campo } from '@/shared/ui/campo'
 import { useCerrarAlCompletar } from '@/shared/ui/panel-lateral'
 import { Seleccion } from '@/shared/ui/seleccion'
+import {
+  DESCRIPCION_EFECTO,
+  EFECTOS,
+  NOMBRE_EFECTO,
+  type Efecto,
+} from '../lib/consentimientos'
 import { CLASES, DESCRIPCION_CLASE, NOMBRE_CLASE } from '../schemas/consentimientos'
 
 type Accion = (previo: EstadoFormulario, formData: FormData) => Promise<EstadoFormulario>
@@ -28,16 +34,18 @@ function ErrorGeneral({ estado }: { estado: EstadoFormulario }) {
 export function FormularioTipo({
   accion,
   tipo,
-  hayListaDelCurso,
+  efectosEnUso = [],
 }: {
   accion: Accion
   tipo?: { nombre: string; descripcion: string | null }
-  /** Ya hay un consentimiento activo que decide la lista del curso. */
-  hayListaDelCurso?: boolean
+  /** Lo que ya habilita otro consentimiento activo: no se ofrece dos veces. */
+  efectosEnUso?: string[]
 }) {
   const [estado, enviar] = useActionState(accion, estadoInicial)
   useCerrarAlCompletar(estado)
   const [clase, setClase] = useState<(typeof CLASES)[number]>('consentimiento')
+  const [efecto, setEfecto] = useState<Efecto | ''>('')
+  const libres = EFECTOS.filter((ef) => !efectosEnUso.includes(ef))
   const e = estado.errores ?? {}
 
   return (
@@ -75,17 +83,26 @@ export function FormularioTipo({
             ))}
           </Seleccion>
 
-          {clase === 'consentimiento' && !hayListaDelCurso && (
-            <div className="space-y-1">
-              <label className="flex min-h-11 items-center gap-3 text-sm">
-                <input type="checkbox" name="listaDelCurso" className="size-5" />
-                De este depende la lista del curso
-              </label>
-              <p className="text-sm text-texto-suave">
-                Con esto la escuela habilita la lista del curso: en ella aparecen solo
-                las familias que lo acepten. Sin un consentimiento así, no hay lista.
-              </p>
-            </div>
+          {clase === 'consentimiento' && libres.length > 0 && (
+            <Seleccion
+              id="efecto"
+              etiqueta="Qué habilita en el sistema"
+              value={efecto}
+              onChange={(ev) => setEfecto(ev.target.value as Efecto | '')}
+              ayuda={
+                efecto
+                  ? DESCRIPCION_EFECTO[efecto]
+                  : 'Nada: queda el registro de quién aceptó, y la escuela lo consulta cuando lo necesita.'
+              }
+              errores={e.efecto}
+            >
+              <option value="">Nada, solo queda registrado</option>
+              {libres.map((ef) => (
+                <option key={ef} value={ef}>
+                  {NOMBRE_EFECTO[ef]}
+                </option>
+              ))}
+            </Seleccion>
           )}
 
           <AreaTexto

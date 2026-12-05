@@ -184,9 +184,12 @@ Lo que hace falta para que haya datos reales, sea cual sea el módulo.
   La familia edita lo suyo desde el teléfono, se guarda por partes y confirma al final;
   la administración carga la que llega en papel. Hecho en 0023, PRP-009. Sin dirección ni
   documento de identidad hasta que la escuela diga para qué los necesita.
-- **Módulo de cuidado** (RF-B02, B03, B08), aparte del registro pedagógico: alergias y
-  tratamientos por un lado, anamnesis por otro, cada uno con su permiso y su auditoría de
-  lecturas. La **vista de emergencia** del curso sale de aquí.
+- [x] **Módulo de cuidado: alergias, tratamientos y vista de emergencia** (RF-B02, B08),
+  aparte del registro pedagógico, con consentimiento explícito de cada familia y auditoría
+  de cada consulta. Hecho en 0024, PRP-010. Falta el texto real del consentimiento, y que
+  un abogado lo revise: son datos de salud de niños.
+- **Anamnesis** (RF-B03): módulo propio, con un permiso más estrecho. Necesita el
+  cuestionario de la escuela y la decisión del taller sobre quién la lee.
 - **Perfil del niño** (RF-B06): una página con secciones; cada sección se pide por
   separado a la base, que decide si quien mira puede verla. Con el enlace a Drive (RF-B09).
 - **Panel de avance y recordatorios** (RF-B05): aquí nace el correo propio del sistema,

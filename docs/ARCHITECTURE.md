@@ -84,6 +84,7 @@ src/
 │   ├── comunidad/              # Familias, niños, grupos, comisiones
 │   ├── economia/               # Acuerdos, aportes en dinero y horas, campañas
 │   ├── desarrollo/             # Observaciones, informes, encuentros (fase 2)
+│   ├── cuidado/                # Alergias, tratamientos, vista de emergencia. Salud: aparte de desarrollo
 │   ├── privacidad/             # Consentimientos, auditoría, exportación, retención
 │   └── cl/                     # Plugin Chile
 └── shared/

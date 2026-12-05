@@ -42,6 +42,19 @@ Los límites, que hace cumplir la función `companeros_de_curso` y no la interfa
   apagada para toda la escuela. Con él, aparece cada familia cuya última respuesta es un
   sí, y deja de aparecer en cuanto responde que no. Ver la lista no exige aparecer en ella.
 
+### La vista de emergencia: la segunda excepción acotada
+
+El equipo de un grupo ve, de los niños de **su** curso, a quién llamar y quién puede
+retirarlos: apoderados y contactos de la ficha, con teléfono (migración `0024`). Es el
+único lugar del sistema donde una maestra ve teléfonos, y es para lo que se piden.
+
+Los límites, que hace cumplir `emergencia_de_grupo`:
+
+- Solo el equipo **vigente** del grupo —incluido un reemplazo, que es quien más lo
+  necesita— y la administración. Gestión, secretaría y colegio de maestros, no.
+- Solo niños vigentes del grupo. Un curso a la vez.
+- Cada consulta queda en la auditoría (quién, cuándo, qué grupo).
+
 Las tablas de nivel Menor y Sensible auditan también las **lecturas**. Las de nivel
 Sensible auditan solo metadatos: quién, cuándo, qué registro. Nunca el contenido de la
 observación, porque duplicar el dato sensible en la bitácora multiplica la superficie de
@@ -64,6 +77,31 @@ tipologías, evaluaciones psicológicas ni ninguna caracterización permanente. 
 necesita registrar un antecedente de salud relevante para el cuidado diario, va en un
 módulo separado con acceso propio, consentimiento explícito y retención acotada — nunca
 mezclado con el registro pedagógico.
+
+### El módulo de cuidado
+
+Ese módulo existe desde la migración `0024` (PRP-010): `antecedentes_de_cuidado` guarda
+alergias, tratamientos en curso y otros cuidados. Nivel **Sensible**.
+
+- **Lo que hay que saber para cuidar, no un diagnóstico.** "Alergia a la picadura de
+  abeja; lleva autoinyector en la mochila". Los formularios lo piden así.
+- **Consentimiento explícito.** Solo existe si la escuela creó un consentimiento que
+  "habilita los datos de cuidado", y solo para las familias cuya última respuesta es un
+  sí. Ni la administración anota sin él.
+- **Acceso propio.** La familia, lo de sus hijos. El equipo vigente del grupo y la
+  administración, solo por funciones que registran la consulta. Nadie más: ni gestión, ni
+  secretaría, ni el colegio de maestros. Por la tabla solo lee la propia familia.
+- **Retirar el consentimiento** oculta los antecedentes al equipo de inmediato. La
+  familia los sigue viendo y los borra si quiere; no se borran solos, para que un toque
+  equivocado no deje a un niño sin su alerta. *Un abogado debe confirmar si la ley pide
+  borrado inmediato.*
+- **Retención acotada.** Quitar un antecedente lo borra. Un tratamiento con fecha de
+  término deja de mostrarse solo. Al egresar el niño deja de mostrarse; su borrado
+  definitivo es parte de las reglas de retención, **todavía pendientes**.
+- **La auditoría guarda solo metadatos**: quién y cuándo, nunca el contenido.
+
+La anamnesis (historia del niño que la escuela pide al ingreso) es otro módulo, todavía
+no construido, con un permiso más estrecho.
 
 ---
 
@@ -126,6 +164,7 @@ atreve a entrar.
 | Informes emitidos | Registro pedagógico permanente de la escuela |
 | Datos económicos | Según obligación tributaria del país |
 | Auditoría | Cinco años |
+| Antecedentes de cuidado (salud) | Mientras apliquen: la familia los borra, y un tratamiento con término deja de mostrarse solo. Borrado al egreso: pendiente |
 | Datos de familias que se retiraron | Anonimización tras el plazo legal, no borrado ciego |
 
 Las reglas de retención son configurables por país en el plugin correspondiente, porque

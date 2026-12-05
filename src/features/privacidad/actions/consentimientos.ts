@@ -5,7 +5,6 @@ import { z } from 'zod'
 import { mensajeDeError } from '@/shared/lib/errores-postgres'
 import { estadoInicial, type EstadoFormulario } from '@/shared/lib/formulario'
 import { crearClienteServidor } from '@/shared/supabase/cliente-servidor'
-import { EFECTO_LISTA_DEL_CURSO } from '../lib/consentimientos'
 import {
   papelSchema,
   textoSchema,
@@ -32,7 +31,7 @@ function hecho(ctx: Contexto): EstadoFormulario {
 }
 
 const UN_SOLO_EFECTO =
-  'Ya hay otro consentimiento activo que decide la lista del curso. Desactívalo primero.'
+  'Ya hay otro consentimiento activo que habilita lo mismo. Desactívalo primero.'
 
 /** Un consentimiento nuevo nace con su primer texto: sin texto no se puede responder. */
 export async function crearTipo(
@@ -44,11 +43,13 @@ export async function crearTipo(
     nombre: formData.get('nombre'),
     descripcion: formData.get('descripcion') ?? '',
     clase: formData.get('clase'),
-    listaDelCurso: formData.get('listaDelCurso') === 'on',
+    efecto: formData.get('efecto') ?? '',
     texto: formData.get('texto'),
   })
   if (!analisis.success) return { ...estadoInicial, errores: errores(analisis.error) }
   const d = analisis.data
+  // Solo un consentimiento habilita algo: un compromiso es un acuse.
+  const efecto = d.clase === 'consentimiento' && d.efecto ? d.efecto : null
 
   const supabase = await crearClienteServidor()
   const { count } = await supabase
@@ -63,14 +64,14 @@ export async function crearTipo(
       nombre: d.nombre,
       descripcion: d.descripcion || null,
       es_compromiso: d.clase === 'compromiso',
-      efecto: d.listaDelCurso ? EFECTO_LISTA_DEL_CURSO : null,
+      efecto,
       orden: (count ?? 0) + 1,
     })
     .select('id')
     .maybeSingle()
 
   if (error?.code === '23505') {
-    return d.listaDelCurso
+    return efecto
       ? { ...estadoInicial, error: `Ya existe uno con ese nombre, o: ${UN_SOLO_EFECTO}` }
       : { ...estadoInicial, errores: { nombre: ['Ya hay uno con ese nombre'] } }
   }

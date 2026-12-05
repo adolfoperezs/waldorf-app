@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { EFECTOS } from '../lib/consentimientos'
 
 /**
  * Validacion en el borde de las server actions de consentimientos. Replica
@@ -31,7 +32,7 @@ export const tipoNuevoSchema = z.object({
   nombre,
   descripcion,
   clase: z.enum(CLASES, { error: 'Elige si es consentimiento o compromiso' }),
-  listaDelCurso: z.boolean(),
+  efecto: z.enum(['', ...EFECTOS], { error: 'Elige una opción' }),
   texto,
 })
 

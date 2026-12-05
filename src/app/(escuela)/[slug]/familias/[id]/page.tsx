@@ -38,6 +38,15 @@ export default async function PaginaFichaDeFamilia({
         </p>
       </header>
 
+      {esAdministracion && (
+        <p>
+          <Link href={`/${slug}/familias/${ficha.familia.id}/cuidado`} className="text-acento underline">
+            Salud y cuidado de sus hijos
+          </Link>
+          <span className="text-sm text-texto-suave"> · para cargar lo que llegó en papel</span>
+        </p>
+      )}
+
       <FichaDeFamilia
         ficha={ficha}
         ctx={{ escuelaId: escuela.id, slug: escuela.slug }}

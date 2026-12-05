@@ -153,6 +153,68 @@ export type Database = {
           },
         ]
       }
+      antecedentes_de_cuidado: {
+        Row: {
+          clase: string
+          created_at: string
+          descripcion: string
+          escuela_id: string
+          hasta: string | null
+          id: string
+          nino_id: string
+          que_hacer: string | null
+          registrado_por: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          clase: string
+          created_at?: string
+          descripcion: string
+          escuela_id: string
+          hasta?: string | null
+          id?: string
+          nino_id: string
+          que_hacer?: string | null
+          registrado_por?: string | null
+          updated_at?: string
+        }
+        Update: {
+          clase?: string
+          created_at?: string
+          descripcion?: string
+          escuela_id?: string
+          hasta?: string | null
+          id?: string
+          nino_id?: string
+          que_hacer?: string | null
+          registrado_por?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "antecedentes_de_cuidado_escuela_id_fkey"
+            columns: ["escuela_id"]
+            isOneToOne: false
+            referencedRelation: "escuelas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "antecedentes_de_cuidado_nino_fk"
+            columns: ["nino_id", "escuela_id"]
+            isOneToOne: false
+            referencedRelation: "ninos"
+            referencedColumns: ["id", "escuela_id"]
+          },
+          {
+            foreignKeyName: "antecedentes_de_cuidado_registrado_por_fkey"
+            columns: ["registrado_por"]
+            isOneToOne: false
+            referencedRelation: "perfiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       aportes: {
         Row: {
           anio_id: string
@@ -503,6 +565,56 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "escuelas"
             referencedColumns: ["id"]
+          },
+        ]
+      }
+      confirmaciones_de_cuidado: {
+        Row: {
+          confirmada_en: string
+          confirmada_por: string | null
+          escuela_id: string
+          id: string
+          medio: string
+          nino_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          confirmada_en?: string
+          confirmada_por?: string | null
+          escuela_id: string
+          id?: string
+          medio?: string
+          nino_id: string
+        }
+        Update: {
+          confirmada_en?: string
+          confirmada_por?: string | null
+          escuela_id?: string
+          id?: string
+          medio?: string
+          nino_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "confirmaciones_de_cuidado_confirmada_por_fkey"
+            columns: ["confirmada_por"]
+            isOneToOne: false
+            referencedRelation: "perfiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "confirmaciones_de_cuidado_escuela_id_fkey"
+            columns: ["escuela_id"]
+            isOneToOne: false
+            referencedRelation: "escuelas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "confirmaciones_de_cuidado_nino_fk"
+            columns: ["nino_id", "escuela_id"]
+            isOneToOne: false
+            referencedRelation: "ninos"
+            referencedColumns: ["id", "escuela_id"]
           },
         ]
       }
@@ -1871,6 +1983,16 @@ export type Database = {
         }
         Returns: undefined
       }
+      anotar_cuidado: {
+        Args: {
+          p_clase: string
+          p_descripcion: string
+          p_hasta?: string
+          p_nino: string
+          p_que_hacer?: string
+        }
+        Returns: string
+      }
       anotar_parentesco: {
         Args: { p_miembro: string; p_relacion: string }
         Returns: undefined
@@ -1909,6 +2031,7 @@ export type Database = {
         }[]
       }
       compartir_informe: { Args: { p_informe: string }; Returns: undefined }
+      confirmar_cuidado: { Args: { p_nino: string }; Returns: undefined }
       confirmar_ficha_de_familia: {
         Args: { p_familia: string }
         Returns: string
@@ -1920,6 +2043,16 @@ export type Database = {
           perfil_id: string
           telefono: string
         }[]
+      }
+      corregir_cuidado: {
+        Args: {
+          p_clase: string
+          p_descripcion: string
+          p_hasta?: string
+          p_id: string
+          p_que_hacer?: string
+        }
+        Returns: undefined
       }
       crear_escuela: {
         Args: {
@@ -1933,6 +2066,18 @@ export type Database = {
         }
         Returns: string
       }
+      cuidado_de_familia: {
+        Args: { p_familia: string }
+        Returns: {
+          antecedentes: Json
+          confirmada_en: string
+          confirmada_por: string
+          consiente: boolean
+          medio: string
+          nino_id: string
+          nombre: string
+        }[]
+      }
       dar_de_baja_familia: { Args: { p_familia: string }; Returns: undefined }
       egresar_nino: {
         Args: { p_fecha: string; p_nino: string }
@@ -1941,6 +2086,18 @@ export type Database = {
       eliminar_borrador_de_informe: {
         Args: { p_informe: string }
         Returns: undefined
+      }
+      emergencia_de_grupo: {
+        Args: { p_grupo: string }
+        Returns: {
+          apellidos: string
+          apoderados: Json
+          confirmada_en: string
+          contactos: Json
+          cuidado: Json
+          nino_id: string
+          nombre: string
+        }[]
       }
       emitir_informe: { Args: { p_informe: string }; Returns: undefined }
       entrar_a_demo: {
@@ -2135,6 +2292,7 @@ export type Database = {
         Args: { p_motivo?: string; p_perfil: string }
         Returns: undefined
       }
+      quitar_cuidado: { Args: { p_id: string }; Returns: undefined }
       quitar_de_familia: { Args: { p_miembro: string }; Returns: undefined }
       reactivar_familia: { Args: { p_familia: string }; Returns: undefined }
       registrar_consentimiento_en_papel: {

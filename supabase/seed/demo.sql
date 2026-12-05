@@ -352,6 +352,49 @@ begin
   insert into public.confirmaciones_de_ficha (escuela_id, familia_id, medio, confirmada_por, confirmada_en)
   values (v_esc, v_familias[6], 'papel', v_admin, now() - interval '18 days');
 
+  -- --- Salud y cuidado (0024) ---
+  -- El consentimiento que enciende el modulo. Lo aceptan las familias 1 a 6,
+  -- menos la 5: asi la vista de emergencia muestra tambien el caso "no autorizo".
+  insert into public.tipos_consentimiento (escuela_id, nombre, descripcion, efecto, orden)
+  values (v_esc, 'Datos de salud y cuidado',
+          'Alergias y tratamientos, para que el equipo del curso sepa cómo cuidar a tu hijo.',
+          'cuidado', 5)
+  returning id into v_tipo;
+  insert into public.textos_consentimiento (escuela_id, tipo_id, texto)
+  values (v_esc, v_tipo,
+          'Texto de ejemplo de la demostración. Autorizo a la escuela a registrar las alergias, los tratamientos y los cuidados que yo anote sobre mis hijos, para que el equipo de su curso y la administración sepan cómo cuidarlos. No se usan para nada más. Puedo corregirlos, borrarlos o retirar esta autorización cuando quiera.')
+  returning id into v_texto;
+  insert into public.consentimientos (escuela_id, familia_id, tipo_id, texto_id, otorgado, respondido_por, respondido_en)
+  select v_esc, v_familias[g], v_tipo, v_texto, true, v_fam_persona[g],
+         now() - make_interval(days => 28 - g)
+  from generate_series(1, 6) as g
+  where g <> 5;
+
+  insert into public.antecedentes_de_cuidado
+    (escuela_id, nino_id, clase, descripcion, que_hacer, hasta, registrado_por)
+  select v_esc, n.id, x.clase, x.descripcion, x.que_hacer, x.hasta, v_fam_persona[x.fam]
+  from (values
+    ('Mateo',   1, 'alergia',     'Picadura de abeja',
+     'Lleva un autoinyector en el bolsillo delantero de su mochila. Aplicarlo en el muslo y llamar a su mamá.', null::date),
+    ('Vicente', 2, 'cuidado',     'Usa inhalador antes de correr',
+     'Está en su mochila. Dos inhalaciones antes de educación física o de juegos intensos.', null),
+    ('León',    3, 'alergia',     'Maní y frutos secos',
+     'No comparte colaciones. Si come por error: antihistamínico de su mochila y llamar de inmediato.', null),
+    ('Simón',   6, 'cuidado',     'Usa lentes',
+     'Se los saca para jugar: van en su estuche, no en el bolsillo.', null),
+    ('Simón',   6, 'tratamiento', 'Antibiótico después del almuerzo',
+     'Una cucharada medida. El frasco queda en la cocina, con su nombre.', v_hoy + 4)
+  ) as x(nombre, fam, clase, descripcion, que_hacer, hasta)
+  join public.ninos n on n.escuela_id = v_esc and n.nombre = x.nombre;
+
+  -- Confirmaron: todos los ninos de las familias 2, 3, 4 y 6, y Mateo. A
+  -- Isidora le falta, para que quien recorre la demo confirme "nada que anotar".
+  insert into public.confirmaciones_de_cuidado (escuela_id, nino_id, medio, confirmada_por, confirmada_en)
+  select v_esc, n.id, 'en_linea', v_fam_persona[g], now() - make_interval(days => 26 - g)
+  from generate_series(1, 6) as g
+  join public.ninos n on n.escuela_id = v_esc and n.familia_id = v_familias[g]
+  where g in (2, 3, 4, 6) or n.nombre = 'Mateo';
+
   -- --- Comisiones ---
   insert into public.comisiones (escuela_id, nombre, descripcion, ve_economia)
   values (v_esc, 'Economía', 'Aportes, presupuesto y proyección.', true)

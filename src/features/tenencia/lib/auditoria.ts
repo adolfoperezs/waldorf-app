@@ -37,6 +37,8 @@ const OBJETO: Record<string, string> = {
   consentimientos: 'la respuesta de una familia a un consentimiento',
   familia_contactos: 'una persona de la ficha de una familia',
   confirmaciones_de_ficha: 'la confirmación de la ficha de una familia',
+  antecedentes_de_cuidado: 'un antecedente de cuidado de un niño',
+  confirmaciones_de_cuidado: 'la confirmación del cuidado de un niño',
 }
 
 /** Las lecturas auditadas (app.registrar_lectura): que se consulto. */
@@ -48,6 +50,8 @@ const CONSULTA: Record<string, string> = {
   informes_desarrollo: 'un informe de desarrollo',
   informes_de_grupo: 'los informes de un grupo',
   informes_de_familia: 'los informes de sus hijos',
+  cuidado_de_familia: 'el cuidado de los niños de una familia',
+  emergencia_de_grupo: 'la vista de emergencia de un curso',
 }
 
 const VERBO: Record<string, string> = { INSERT: 'creó', UPDATE: 'cambió', DELETE: 'borró' }
