@@ -506,6 +506,8 @@ aunque siga en `familia_miembros`. Verificación: `supabase/verificacion/privaci
 | Comunidad: ficha de familia (quién retira, emergencia) | ✅ | ✅ |
 | Comunidad: avance de fichas por curso y rondas de revisión | ✅ | ✅ |
 | Comunidad: recordatorio de fichas por correo | — | — |
+| Comunidad: perfil del niño por secciones y carpetas enlazadas | ✅ | ✅ |
+| Comunidad: documentos en el perfil, terapias | — | — |
 | Cuidado: alergias, tratamientos, vista de emergencia del curso | ✅ | ✅ |
 | Cuidado: anamnesis | — | — |
 | Privacidad: consentimientos y compromisos | ✅ | ✅ |

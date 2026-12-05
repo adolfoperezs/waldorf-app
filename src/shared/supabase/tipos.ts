@@ -747,6 +747,55 @@ export type Database = {
           },
         ]
       }
+      enlaces_de_nino: {
+        Row: {
+          created_at: string
+          escuela_id: string
+          id: string
+          nino_id: string
+          seccion: string
+          titulo: string
+          updated_at: string
+          url: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          escuela_id: string
+          id?: string
+          nino_id: string
+          seccion: string
+          titulo: string
+          updated_at?: string
+          url: string
+        }
+        Update: {
+          created_at?: string
+          escuela_id?: string
+          id?: string
+          nino_id?: string
+          seccion?: string
+          titulo?: string
+          updated_at?: string
+          url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "enlaces_de_nino_escuela_id_fkey"
+            columns: ["escuela_id"]
+            isOneToOne: false
+            referencedRelation: "escuelas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "enlaces_de_nino_nino_fk"
+            columns: ["nino_id", "escuela_id"]
+            isOneToOne: false
+            referencedRelation: "ninos"
+            referencedColumns: ["id", "escuela_id"]
+          },
+        ]
+      }
       epocas: {
         Row: {
           anio_id: string
@@ -2273,6 +2322,27 @@ export type Database = {
         }[]
       }
       nueva_version_de_informe: { Args: { p_informe: string }; Returns: string }
+      perfil_de_nino: {
+        Args: { p_nino: string }
+        Returns: {
+          administra: boolean
+          apellidos: string
+          egreso: string
+          es_colegio: boolean
+          es_equipo: boolean
+          es_mi_familia: boolean
+          familia_id: string
+          familia_nombre: string
+          fecha_nacimiento: string
+          grupo_id: string
+          grupo_nombre: string
+          ingreso: string
+          le_ensena: boolean
+          nino_id: string
+          nombre: string
+          ve_familias: boolean
+        }[]
+      }
       plataforma_admin_agregar: {
         Args: { p_perfil: string }
         Returns: undefined

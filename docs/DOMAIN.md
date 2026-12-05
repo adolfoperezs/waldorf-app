@@ -137,6 +137,10 @@ del niño: es un módulo aparte, que solo ven el equipo de su curso (en la vista
 emergencia) y la administración. Ver `docs/PRIVACY.md`.
 
 **`ninos`** — pertenece a una familia y a un grupo. Datos mínimos. Ver `docs/PRIVACY.md`.
+Su **perfil** es una página que reúne lo que el sistema ya sabe de él, por secciones, y
+muestra a cada quien solo las suyas; no guarda datos nuevos. Las carpetas que la escuela
+ya usa se enlazan en `enlaces_de_nino`, y cada enlace hereda el permiso de su sección
+(administrativa o pedagógica).
 
 **`comisiones`** y **`comision_miembros`** — el trabajo comunitario organizado.
 

@@ -402,6 +402,19 @@ begin
   values (v_esc, 'Fichas ' || (extract(year from current_date)::int + 1),
           current_date - 27, current_date + 30);
 
+  -- --- Perfil del nino: carpetas enlazadas (0026) ---
+  -- Direcciones de ejemplo: no llevan a ninguna carpeta real.
+  insert into public.enlaces_de_nino (escuela_id, nino_id, seccion, titulo, url)
+  select v_esc, n.id, e.seccion, e.titulo, 'https://example.org/carpetas/' || e.ruta
+  from public.ninos n
+  join (values
+    ('Mateo', 'administrativa', 'Carpeta de matrícula',         'matricula-mateo'),
+    ('Mateo', 'pedagogica',     'Cuadernos de época',           'cuadernos-mateo'),
+    ('Simón', 'administrativa', 'Carpeta de matrícula',         'matricula-simon'),
+    ('Simón', 'pedagogica',     'Informes de años anteriores',  'informes-simon')
+  ) as e(nombre, seccion, titulo, ruta) on e.nombre = n.nombre
+  where n.escuela_id = v_esc;
+
   -- --- Comisiones ---
   insert into public.comisiones (escuela_id, nombre, descripcion, ve_economia)
   values (v_esc, 'Economía', 'Aportes, presupuesto y proyección.', true)

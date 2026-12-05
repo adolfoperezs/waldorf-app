@@ -190,8 +190,10 @@ Lo que hace falta para que haya datos reales, sea cual sea el módulo.
   un abogado lo revise: son datos de salud de niños.
 - **Anamnesis** (RF-B03): módulo propio, con un permiso más estrecho. Necesita el
   cuestionario de la escuela y la decisión del taller sobre quién la lee.
-- **Perfil del niño** (RF-B06): una página con secciones; cada sección se pide por
-  separado a la base, que decide si quien mira puede verla. Con el enlace a Drive (RF-B09).
+- [x] **Perfil del niño** (RF-B06): una página con secciones; cada sección se pide por
+  separado a la base, que decide si quien mira puede verla. Con los enlaces a las carpetas
+  de Drive (RF-B09), que heredan el permiso de su sección. Hecho en 0026, PRP-012. La
+  sección de terapias complementarias espera la misma decisión que la anamnesis.
 - [x] **Panel de avance** (RF-B05, primera mitad): qué le falta a cada familia, curso por
   curso, y rondas de revisión ("Fichas 2027") que dicen desde qué día cuentan las
   confirmaciones. La portada de cada familia le avisa lo que le falta y el plazo; para el

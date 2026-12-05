@@ -119,7 +119,12 @@ export default async function PaginaEmergencia({
               <li key={nino.nino_id}>
                 <Tarjeta className="space-y-4">
                   <h2 className="font-titulo text-xl">
-                    {nino.nombre} {nino.apellidos}
+                    <Link
+                      href={`/${slug}/ninos/${nino.nino_id}`}
+                      className="underline-offset-4 hover:underline"
+                    >
+                      {nino.nombre} {nino.apellidos}
+                    </Link>
                   </h2>
 
                   {nino.cuidado === null ? (

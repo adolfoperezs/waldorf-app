@@ -215,9 +215,12 @@ export default async function PaginaFamilias({
                       const grupo = hijo.grupo_id ? grupoPorId.get(hijo.grupo_id) : null
                       return (
                         <li key={hijo.id} className="flex flex-wrap items-center gap-2">
-                          <span>
+                          <Link
+                            href={`/${slug}/ninos/${hijo.id}`}
+                            className="underline-offset-4 hover:underline"
+                          >
                             {hijo.nombre_preferido ?? hijo.nombre} {hijo.apellidos}
-                          </span>
+                          </Link>
                           {grupo ? (
                             <>
                               <span className="text-sm text-texto-suave">· {grupo.nombre}</span>

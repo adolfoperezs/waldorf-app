@@ -76,7 +76,12 @@ export default async function PaginaFicha({
           <ul className="divide-y divide-borde">
             {hijos.map((hijo) => (
               <li key={hijo.id} className="flex flex-wrap justify-between gap-x-6 px-5 py-3.5">
-                <span className="font-medium">{hijo.nombre}</span>
+                <Link
+                  href={`/${slug}/ninos/${hijo.id}`}
+                  className="font-medium underline-offset-4 hover:underline"
+                >
+                  {hijo.nombre}
+                </Link>
                 <span className="text-sm text-texto-suave">
                   {hijo.grupo_id ? (grupoPorId.get(hijo.grupo_id) ?? '') : 'Sin grupo todavía'}
                 </span>

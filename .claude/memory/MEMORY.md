@@ -46,6 +46,8 @@
   explicito, nadie lee por la tabla, auditoria solo de metadatos, vista de emergencia.
 - [avance-de-fichas](project/avance-de-fichas.md) - Rondas que deciden que confirmaciones
   cuentan sin borrar ninguna; "al dia" se calcula solo en avance_de_fichas.
+- [perfil-del-nino](project/perfil-del-nino.md) - Una pagina que compone secciones ya
+  existentes; la base dice quien mira; enlaces a carpetas con el permiso de su seccion.
 - [ritmo-por-nino](project/ritmo-por-nino.md) - Ciclos jardin/escolar, ritmo semanal por
   grupo, y como se reconcilia un lineamiento de UI con el dominio.
 

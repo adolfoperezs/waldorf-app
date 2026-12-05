@@ -148,25 +148,30 @@ export default async function PaginaInformes({
                 titulo={nino.nombre}
                 sinRelleno
                 accion={
-                  ensenoAqui && (
-                    <PanelLateral
-                      titulo="Nuevo informe"
-                      descripcion={`${nino.nombre} · ${grupo.nombre}`}
-                      variante="suave"
-                      disparador={
-                        <>
-                          <Plus aria-hidden className="size-4" />
-                          Nuevo informe
-                        </>
-                      }
-                    >
-                      <FormularioNuevoInforme
-                        accion={crearInforme.bind(null, ctx, nino.id)}
-                        hoy={hoy}
-                        tituloSugerido={`Informe de desarrollo ${anio}`}
-                      />
-                    </PanelLateral>
-                  )
+                  <span className="flex flex-wrap items-center gap-3">
+                    <Link href={`/${slug}/ninos/${nino.id}`} className="text-sm text-acento underline">
+                      Perfil
+                    </Link>
+                    {ensenoAqui && (
+                      <PanelLateral
+                        titulo="Nuevo informe"
+                        descripcion={`${nino.nombre} · ${grupo.nombre}`}
+                        variante="suave"
+                        disparador={
+                          <>
+                            <Plus aria-hidden className="size-4" />
+                            Nuevo informe
+                          </>
+                        }
+                      >
+                        <FormularioNuevoInforme
+                          accion={crearInforme.bind(null, ctx, nino.id)}
+                          hoy={hoy}
+                          tituloSugerido={`Informe de desarrollo ${anio}`}
+                        />
+                      </PanelLateral>
+                    )}
+                  </span>
                 }
               >
                 {suyos.length === 0 ? (
