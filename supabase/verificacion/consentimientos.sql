@@ -479,6 +479,38 @@ end $$;
 
 reset role;
 
-select 'OK: todas las pruebas de 0021 pasaron' as resultado;
+-- === 0022: la escuela entera se puede borrar, con sus respuestas =========
+-- Dentro de la escuela un texto respondido no se borra (probado arriba);
+-- cuando se va la escuela, su cascada no puede quedar trabada por ese candado.
+
+do $$
+begin
+  if not exists (select 1 from public.consentimientos
+                 where escuela_id = '21000000-0000-4000-8000-0000000000a1') then
+    raise exception 'FALLO: la prueba de borrado necesita respuestas y no hay';
+  end if;
+  begin
+    delete from public.textos_consentimiento
+    where id in (select texto_id from public.consentimientos
+                 where escuela_id = '21000000-0000-4000-8000-0000000000a1' limit 1);
+    raise exception 'FALLO: se borro un texto respondido con la escuela viva';
+  exception when check_violation then null;
+  end;
+
+  delete from public.escuelas where id = '21000000-0000-4000-8000-0000000000a1';
+
+  if exists (select 1 from public.consentimientos
+             where escuela_id = '21000000-0000-4000-8000-0000000000a1')
+     or exists (select 1 from public.textos_consentimiento
+                where escuela_id = '21000000-0000-4000-8000-0000000000a1') then
+    raise exception 'FALLO: quedaron consentimientos de una escuela borrada';
+  end if;
+  if not exists (select 1 from public.textos_consentimiento
+                 where escuela_id = '21000000-0000-4000-8000-0000000000b1') then
+    raise exception 'FALLO: borrar una escuela se llevo los textos de otra';
+  end if;
+end $$;
+
+select 'OK: todas las pruebas de 0021 y 0022 pasaron' as resultado;
 
 rollback;

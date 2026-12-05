@@ -36,3 +36,8 @@ fotos, redaccion asistida) suma un valor a `efecto` y consulta `app.consiente(fa
 efecto)` dentro de la base, nunca en TypeScript. Pantallas: `/[slug]/consentimientos`
 (familia) y `/[slug]/consentimientos/escuela` (quien ve familias; administracion edita).
 Relacionado: [[lista-del-curso]], [[auditoria-de-lecturas]], [[configuracion-pedagogica-como-dato]].
+
+**Escollo (0022):** un candado "no se borra" en un trigger BEFORE DELETE tambien frena la
+cascada al borrar la escuela entera (el seed de la demo la borra y la vuelve a crear).
+Todo candado de ese tipo deja pasar el DELETE cuando la escuela ya no existe, como
+`app.proteger_informe` (0013). Probarlo borrando la escuela en el archivo de verificacion.
