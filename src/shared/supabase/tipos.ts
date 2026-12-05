@@ -1568,6 +1568,10 @@ export type Database = {
     Functions: {
       aceptar_invitacion: { Args: { p_token: string }; Returns: string }
       activar_anio: { Args: { p_anio: string }; Returns: undefined }
+      actualizar_mi_perfil: {
+        Args: { p_nombre: string; p_telefono: string }
+        Returns: undefined
+      }
       avance_de_campanas: {
         Args: { p_escuela: string }
         Returns: {
@@ -1686,6 +1690,14 @@ export type Database = {
       materializar_plantilla: {
         Args: { p_anio: string; p_plantilla: Json }
         Returns: undefined
+      }
+      mi_perfil: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          email: string
+          nombre_completo: string
+          telefono: string
+        }[]
       }
       ninos_de_escuela: {
         Args: { p_escuela: string }

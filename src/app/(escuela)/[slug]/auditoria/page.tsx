@@ -41,6 +41,24 @@ export default async function PaginaAuditoria({
   const base = `/${escuela.slug}/auditoria`
   const ultimo = movimientos.at(-1)
 
+  // Abrir la lista de familias deja un renglon por nino: los seguidos que
+  // dicen lo mismo, de la misma persona y en el mismo minuto, van en uno.
+  const grupos: { movimiento: (typeof movimientos)[number]; veces: number }[] = []
+  for (const m of movimientos) {
+    const previo = grupos.at(-1)
+    if (
+      previo &&
+      previo.movimiento.actor === m.actor &&
+      previo.movimiento.tabla === m.tabla &&
+      previo.movimiento.operacion === m.operacion &&
+      previo.movimiento.ocurrido_en.slice(0, 16) === m.ocurrido_en.slice(0, 16)
+    ) {
+      previo.veces += 1
+    } else {
+      grupos.push({ movimiento: m, veces: 1 })
+    }
+  }
+
   return (
     <div className="space-y-8">
       <header className="space-y-1">
@@ -72,7 +90,7 @@ export default async function PaginaAuditoria({
         </Tarjeta>
       ) : (
         <ol className="divide-y divide-borde rounded-organico border border-borde bg-superficie shadow-reposo">
-          {movimientos.map((m) => {
+          {grupos.map(({ movimiento: m, veces }) => {
             const tipo = tipoDeMovimiento(m.tabla, m.operacion)
             const quien =
               m.nombreActor ??
@@ -96,6 +114,7 @@ export default async function PaginaAuditoria({
                   >
                     {fraseDeMovimiento(m.tabla, m.operacion)}
                   </span>
+                  {veces > 1 && <span className="text-texto-suave"> · {veces} veces</span>}
                 </p>
                 <time className="text-xs text-texto-suave" dateTime={m.ocurrido_en}>
                   {formatearInstante(m.ocurrido_en, escuela.zona_horaria, escuela.idioma, {

@@ -45,3 +45,31 @@ export const nuevaContrasenaSchema = z
 
 export type Credenciales = z.infer<typeof credencialesSchema>
 export type Registro = z.infer<typeof registroSchema>
+
+/** Mi cuenta: las mismas reglas que actualizar_mi_perfil (0018). */
+export const misDatosSchema = z.object({
+  nombreCompleto: z
+    .string()
+    .trim()
+    .min(2, 'Escribe tu nombre')
+    .max(120, 'El nombre es demasiado largo'),
+  telefono: z
+    .string()
+    .trim()
+    .refine(
+      (t) => t === '' || /^\+?[0-9][0-9 ]{5,19}$/.test(t),
+      'Solo números y espacios, con + si lleva código de país',
+    ),
+})
+
+/** Cambiar la contrasena con la sesion iniciada: se pide la actual. */
+export const cambioDeContrasenaSchema = z
+  .object({
+    actual: z.string().min(1, 'Escribe tu contraseña actual'),
+    password: contrasenaNueva,
+    confirmacion: z.string(),
+  })
+  .refine((d) => d.password === d.confirmacion, {
+    error: 'Las dos contraseñas no coinciden',
+    path: ['confirmacion'],
+  })

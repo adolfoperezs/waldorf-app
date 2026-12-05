@@ -143,6 +143,7 @@ export default async function LayoutEscuela({
           .map((otra) => ({ nombre: otra.nombre, href: `/${otra.slug}` }))}
         grupos={grupos}
         usuario={primerNombre}
+        hrefCuenta={`${base}/mi-cuenta`}
         salir={cerrarSesion}
       />
 

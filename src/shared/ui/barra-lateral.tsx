@@ -92,6 +92,8 @@ type Props = {
   otrasEscuelas: { nombre: string; href: string }[]
   grupos: GrupoDeBarra[]
   usuario: string | null
+  /** Donde corrige sus datos. Sin el, el nombre no lleva a ninguna parte. */
+  hrefCuenta?: string
   salir: () => Promise<void>
 }
 
@@ -102,6 +104,7 @@ function Contenido({
   otrasEscuelas,
   grupos,
   usuario,
+  hrefCuenta,
   salir,
   alNavegar,
 }: Props & { alNavegar?: () => void }) {
@@ -182,10 +185,25 @@ function Contenido({
       </nav>
 
       <div className="flex items-center justify-between gap-3 border-t border-barra-suave px-5 py-4">
-        <span className="flex min-w-0 items-center gap-2 text-sm text-crema-200">
-          <CircleUserRound aria-hidden className="size-5 shrink-0 text-tierra-300" />
-          <span className="truncate">{usuario ?? 'Mi cuenta'}</span>
-        </span>
+        {hrefCuenta ? (
+          <Link
+            href={hrefCuenta}
+            onClick={alNavegar}
+            title="Mi cuenta"
+            className={cn(
+              'flex min-h-11 min-w-0 items-center gap-2 rounded-suave text-sm text-crema-200 transition-colors hover:text-white',
+              FOCO,
+            )}
+          >
+            <CircleUserRound aria-hidden className="size-5 shrink-0 text-tierra-300" />
+            <span className="truncate">{usuario ?? 'Mi cuenta'}</span>
+          </Link>
+        ) : (
+          <span className="flex min-w-0 items-center gap-2 text-sm text-crema-200">
+            <CircleUserRound aria-hidden className="size-5 shrink-0 text-tierra-300" />
+            <span className="truncate">{usuario ?? 'Mi cuenta'}</span>
+          </span>
+        )}
         <form action={salir}>
           <button
             type="submit"

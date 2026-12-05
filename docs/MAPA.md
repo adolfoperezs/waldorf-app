@@ -208,6 +208,8 @@ permisos (`src/features/plataforma/lib/matriz.ts`).
    las columnas con datos del niño no son legibles por la API.
 4. Por `contactos_de_escuela`, que solo responde a administración. Las columnas `email`
    y `telefono` de `perfiles` no son legibles por la API, ni siquiera las propias.
+   Cada persona lee y corrige lo suyo en Mi cuenta (`mi_perfil`, `actualizar_mi_perfil`,
+   0018): nombre y teléfono, nunca el correo. `perfiles` no se escribe por la API.
 5. La familia además **registra sus propias horas**, siempre "por confirmar"; la
    administración las confirma o las anula. El dinero lo registra solo la administración.
 6. Lo ven, además de la administración, los integrantes de la comisión marcada con

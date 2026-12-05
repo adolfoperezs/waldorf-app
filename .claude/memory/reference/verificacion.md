@@ -43,7 +43,7 @@ npx playwright test
 - `tests/flujo-alta.spec.ts` es humo de navegador en ventana de telefono.
 
 Los ids de prueba de cada archivo de `supabase/verificacion/` llevan un prefijo propio
-(a0, b0, c0, d0, e0, f0, 14, 16): como se corren todos juntos en una transaccion, repetir
+(a0, b0, c0, d0, e0, f0, 14, 16, 18): como se corren todos juntos en una transaccion, repetir
 uno da `duplicate key users_pkey`. El siguiente archivo toma el numero de su migracion.
 
 Sin test de aislamiento que cubra las tablas nuevas, la feature **no esta terminada**.
@@ -52,7 +52,7 @@ Sin test de aislamiento que cubra las tablas nuevas, la feature **no esta termin
 
 Sin Docker a mano (el usuario prefiere no probar local), se ensaya asi: la migracion +
 TODOS los archivos de `supabase/verificacion/` con formato begin/rollback
-(`ritmo-por-nino.sql`, `privacidad.sql`, `economia.sql`, `companeros.sql`, `plataforma.sql`, `informes.sql`, `demo.sql`, `roles.sql`: se
+(`ritmo-por-nino.sql`, `privacidad.sql`, `economia.sql`, `companeros.sql`, `plataforma.sql`, `informes.sql`, `demo.sql`, `roles.sql`, `mi-cuenta.sql`: se
 concatenan sus cuerpos, sin sus begin/rollback) en UNA consulta a la API de administracion
 (`POST /v1/projects/{ref}/database/query`), envuelta en `begin ... rollback`. El archivo
 de verificacion no usa metacomandos de psql: cada prueba es un `do $$` que lanza
