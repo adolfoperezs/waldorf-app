@@ -30,7 +30,11 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
+      # `npm install` y no `npm ci`: el package-lock se genera en Windows y npm
+      # deja fuera dependencias opcionales de otras plataformas (@emnapi/*), con
+      # lo que `npm ci` lo rechaza en Linux. Es lo mismo que hace Vercel al
+      # desplegar, asi que esto prueba lo que de verdad se publica.
+      - run: npm install --no-audit --no-fund
       - name: Tipos
         run: npx tsc --noEmit
       - name: Linter
