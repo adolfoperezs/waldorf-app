@@ -38,6 +38,8 @@
   clave nueva en cada entrada, cuentas sinteticas encerradas en su escuela.
 - [lista-del-curso](project/lista-del-curso.md) - Las familias ven nombres de companeros
   y apoderados de su curso: excepcion acotada a 0008. Y como reactivar Supabase pausado.
+- [consentimientos](project/consentimientos.md) - Respuestas que solo se agregan, texto
+  versionado e inmutable al responderse, y la lista del curso apagada sin su consentimiento.
 - [ritmo-por-nino](project/ritmo-por-nino.md) - Ciclos jardin/escolar, ritmo semanal por
   grupo, y como se reconcilia un lineamiento de UI con el dominio.
 

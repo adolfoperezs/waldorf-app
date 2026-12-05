@@ -78,7 +78,8 @@ Criterio de salida: la Comisión de Economía deja de usar planillas.
 
 ## Fase 3 — Privacidad y cumplimiento
 
-- [ ] Consentimientos: modelo, captura, revocación
+- [x] Consentimientos: modelo, captura, revocación — `0021`, PRP-008. La lista del curso
+      ya depende de uno
 - [ ] Panel de derechos del titular: acceso, rectificación, portabilidad, supresión
 - [x] Exportación completa de la escuela — `exportar_escuela` (0012), descargable por su
       administración desde Miembros y por la plataforma

@@ -175,9 +175,11 @@ Lo que hace falta para que haya datos reales, sea cual sea el módulo.
 
 ### Etapa 2 — Fichas en línea
 
-- **Consentimientos** (RF-B04): tabla con tipo, versión del texto, quién y cuándo. Se
-  aceptan al entrar por la invitación. La lista del curso pasa a depender de la
-  configuración de la escuela y del consentimiento de cada familia (RF-D08).
+- [x] **Consentimientos** (RF-B04): tipo, versión del texto, quién y cuándo; en línea o
+  desde el papel. La lista del curso depende de que la escuela la habilite y de la
+  respuesta de cada familia (RF-D08). Hecho en 0021, PRP-008. En vez de pedirlos dentro
+  de la invitación, la portada de la familia avisa lo que falta responder: así también le
+  llegan los que la escuela agregue después. Faltan los textos reales (Etapa 0).
 - **Ficha de familia** (RF-B01, B02): parentesco, quién retira, contactos de emergencia.
   La familia edita lo suyo desde el teléfono; se guarda a medias.
 - **Módulo de cuidado** (RF-B02, B03, B08), aparte del registro pedagógico: alergias y

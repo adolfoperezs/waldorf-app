@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { gruposPorIds, ninosDeMiFamilia } from '@/features/comunidad/queries/comunidad'
+import { misConsentimientos } from '@/features/privacidad/queries/consentimientos'
 import { PanelNino } from '@/features/ritmo/components/panel-nino'
 import { SelectorDeHijos } from '@/features/ritmo/components/selector-de-hijos'
 import { VistaCalendario } from '@/features/ritmo/components/vista-calendario'
@@ -58,7 +59,8 @@ export default async function PaginaInicio({
     ...new Set(hijos.map((h) => h.grupo_id).filter((id): id is string => Boolean(id))),
   ]
 
-  const [grupos, ritmos, contexto, eventos, proximos] = await Promise.all([
+  const [mios, grupos, ritmos, contexto, eventos, proximos] = await Promise.all([
+    misConsentimientos(escuela.id),
     gruposPorIds(grupoIds),
     ritmosDeSemana(grupoIds, semana, { soloPublicado: true }),
     contextoDeSemana(escuela.id, grupoIds, semana),
@@ -99,6 +101,22 @@ export default async function PaginaInicio({
       <h1 className="font-titulo text-3xl">
         {hijos.length === 1 ? `El ritmo de ${hijos[0].nombre}` : 'El ritmo de tus hijos'}
       </h1>
+
+      {mios && mios.porResponder > 0 && (
+        <Link
+          href={`/${slug}/consentimientos`}
+          className="block rounded-organico border border-ocre-300 bg-ocre-100/60 px-5 py-4 transition-colors hover:bg-ocre-100"
+        >
+          <p className="font-medium">
+            {mios.porResponder === 1
+              ? 'La escuela te pide una respuesta'
+              : `La escuela te pide ${mios.porResponder} respuestas`}
+          </p>
+          <p className="text-sm text-texto-suave">
+            Consentimientos y compromisos de tu familia. Toma un par de minutos.
+          </p>
+        </Link>
+      )}
 
       <SelectorDeHijos hijos={enSelector} clave={escuela.id} />
 

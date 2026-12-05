@@ -37,8 +37,10 @@ Los límites, que hace cumplir la función `companeros_de_curso` y no la interfa
 - Solo entre personas con membresía vigente: quien fue dado de baja ni ve ni aparece.
 - Cada consulta queda en la auditoría (quién, cuándo, qué grupo).
 
-Cuando exista el módulo de consentimientos (Fase 3), aparecer en la lista del curso debe
-ser uno de los consentimientos que la familia otorga y puede revocar.
+- **Solo quien lo aceptó** (migración `0021`). La escuela habilita la lista creando un
+  consentimiento marcado como "de este depende la lista del curso"; sin él, la lista está
+  apagada para toda la escuela. Con él, aparece cada familia cuya última respuesta es un
+  sí, y deja de aparecer en cuanto responde que no. Ver la lista no exige aparecer en ella.
 
 Las tablas de nivel Menor y Sensible auditan también las **lecturas**. Las de nivel
 Sensible auditan solo metadatos: quién, cuándo, qué registro. Nunca el contenido de la
@@ -69,14 +71,26 @@ mezclado con el registro pedagógico.
 
 Modelado como dato, no como una casilla en un formulario.
 
-La tabla `consentimientos` registra: familia, tipo, versión del texto aceptado, fecha,
-quién lo otorgó, y fecha de revocación si la hubo. Los tipos mínimos son tratamiento de
-datos del niño, uso de imagen, comunicación por canales externos, y asistencia de IA en
-la redacción de informes.
+Construido en la migración `0021` (PRP-008), con tres tablas:
+
+- `tipos_consentimiento`: lo que la escuela pide. Es dato de cada escuela, no una lista
+  fija: uso de imagen, salidas, lista del curso, compromisos de la familia, y más adelante
+  comunicación por canales externos o asistencia de IA en la redacción de informes.
+- `textos_consentimiento`: las versiones del texto de cada tipo. Un texto que ya tiene
+  respuestas no se edita ni se borra: un cambio es una versión nueva, y lo aceptado antes
+  queda "por renovar" sin dejar de valer.
+- `consentimientos`: las respuestas. Cada una guarda familia, tipo, **versión exacta del
+  texto**, si se aceptó o no, quién respondió, cuándo, y si fue en línea o en papel.
+
+Las respuestas **solo se agregan**. No hay fecha de revocación: revocar es responder que
+no, y el estado de una familia es su última respuesta. Así la historia completa queda a
+la vista y nadie —ni la administración— puede reescribirla. El consentimiento es de la
+familia, no de cada niño: responde cualquiera de sus integrantes.
 
 Un consentimiento revocado detiene el tratamiento hacia adelante; no borra el histórico
-que la escuela está legalmente obligada a conservar. Esa distinción tiene que estar
-explícita en la UI, no escondida.
+que la escuela está legalmente obligada a conservar. La pantalla de la familia lo dice.
+
+Los textos los escribe la escuela y los revisa un abogado. El sistema no trae ninguno.
 
 ---
 

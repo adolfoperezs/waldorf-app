@@ -503,5 +503,6 @@ aunque siga en `familia_miembros`. Verificación: `supabase/verificacion/privaci
 | Economía: tramos, acuerdos, aportes, paneles, campañas | ✅ | ✅ |
 | Desarrollo: informes y línea de tiempo | ✅ | ✅ |
 | Desarrollo: observaciones, redacción asistida | — | — |
-| Privacidad: consentimientos, derechos del titular | auditoría de escrituras | — |
+| Privacidad: consentimientos y compromisos | ✅ | ✅ |
+| Privacidad: derechos del titular | auditoría de escrituras | — |
 | Plataforma: escuelas, personas, roles, respaldo, bitácora | ✅ | ✅ |

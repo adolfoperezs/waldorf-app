@@ -506,6 +506,85 @@ export type Database = {
           },
         ]
       }
+      consentimientos: {
+        Row: {
+          created_at: string
+          escuela_id: string
+          familia_id: string
+          fecha_del_papel: string | null
+          id: string
+          medio: string
+          otorgado: boolean
+          respondido_en: string
+          respondido_por: string | null
+          texto_id: string
+          tipo_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          escuela_id: string
+          familia_id: string
+          fecha_del_papel?: string | null
+          id?: string
+          medio?: string
+          otorgado: boolean
+          respondido_en?: string
+          respondido_por?: string | null
+          texto_id: string
+          tipo_id: string
+        }
+        Update: {
+          created_at?: string
+          escuela_id?: string
+          familia_id?: string
+          fecha_del_papel?: string | null
+          id?: string
+          medio?: string
+          otorgado?: boolean
+          respondido_en?: string
+          respondido_por?: string | null
+          texto_id?: string
+          tipo_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "consentimientos_escuela_id_fkey"
+            columns: ["escuela_id"]
+            isOneToOne: false
+            referencedRelation: "escuelas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "consentimientos_familia_fk"
+            columns: ["familia_id", "escuela_id"]
+            isOneToOne: false
+            referencedRelation: "familias"
+            referencedColumns: ["id", "escuela_id"]
+          },
+          {
+            foreignKeyName: "consentimientos_respondido_por_fkey"
+            columns: ["respondido_por"]
+            isOneToOne: false
+            referencedRelation: "perfiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "consentimientos_texto_fk"
+            columns: ["texto_id", "escuela_id"]
+            isOneToOne: false
+            referencedRelation: "textos_consentimiento"
+            referencedColumns: ["id", "escuela_id"]
+          },
+          {
+            foreignKeyName: "consentimientos_tipo_fk"
+            columns: ["tipo_id", "escuela_id"]
+            isOneToOne: false
+            referencedRelation: "tipos_consentimiento"
+            referencedColumns: ["id", "escuela_id"]
+          },
+        ]
+      }
       epocas: {
         Row: {
           anio_id: string
@@ -1512,6 +1591,110 @@ export type Database = {
           },
         ]
       }
+      textos_consentimiento: {
+        Row: {
+          created_at: string
+          escuela_id: string
+          id: string
+          publicado_por: string | null
+          texto: string
+          tipo_id: string
+          updated_at: string
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          escuela_id: string
+          id?: string
+          publicado_por?: string | null
+          texto: string
+          tipo_id: string
+          updated_at?: string
+          version: number
+        }
+        Update: {
+          created_at?: string
+          escuela_id?: string
+          id?: string
+          publicado_por?: string | null
+          texto?: string
+          tipo_id?: string
+          updated_at?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "textos_consentimiento_escuela_id_fkey"
+            columns: ["escuela_id"]
+            isOneToOne: false
+            referencedRelation: "escuelas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "textos_consentimiento_publicado_por_fkey"
+            columns: ["publicado_por"]
+            isOneToOne: false
+            referencedRelation: "perfiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "textos_consentimiento_tipo_fk"
+            columns: ["tipo_id", "escuela_id"]
+            isOneToOne: false
+            referencedRelation: "tipos_consentimiento"
+            referencedColumns: ["id", "escuela_id"]
+          },
+        ]
+      }
+      tipos_consentimiento: {
+        Row: {
+          activo: boolean
+          created_at: string
+          descripcion: string | null
+          efecto: string | null
+          es_compromiso: boolean
+          escuela_id: string
+          id: string
+          nombre: string
+          orden: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          activo?: boolean
+          created_at?: string
+          descripcion?: string | null
+          efecto?: string | null
+          es_compromiso?: boolean
+          escuela_id: string
+          id?: string
+          nombre: string
+          orden?: number
+          updated_at?: string
+        }
+        Update: {
+          activo?: boolean
+          created_at?: string
+          descripcion?: string | null
+          efecto?: string | null
+          es_compromiso?: boolean
+          escuela_id?: string
+          id?: string
+          nombre?: string
+          orden?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tipos_consentimiento_escuela_id_fkey"
+            columns: ["escuela_id"]
+            isOneToOne: false
+            referencedRelation: "escuelas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       tramos_aporte: {
         Row: {
           anio_id: string
@@ -1828,7 +2011,20 @@ export type Database = {
       }
       quitar_de_familia: { Args: { p_miembro: string }; Returns: undefined }
       reactivar_familia: { Args: { p_familia: string }; Returns: undefined }
+      registrar_consentimiento_en_papel: {
+        Args: {
+          p_familia: string
+          p_fecha: string
+          p_otorgado: boolean
+          p_tipo: string
+        }
+        Returns: undefined
+      }
       reincorporar_nino: { Args: { p_nino: string }; Returns: undefined }
+      responder_consentimiento: {
+        Args: { p_familia: string; p_otorgado: boolean; p_tipo: string }
+        Returns: undefined
+      }
       resumen_economico: {
         Args: { p_anio: string }
         Returns: {

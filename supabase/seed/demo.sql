@@ -60,6 +60,8 @@ declare
   v_mes     date := date_trunc('month', v_hoy)::date;
   v_lunes   date := date_trunc('week', v_hoy)::date;
   v_esc     uuid;
+  v_tipo    uuid;
+  v_texto   uuid;
   v_anio    uuid;
   v_inicio  date;
   v_fin     date;
@@ -251,6 +253,71 @@ begin
   values (v_esc, 'familia',
           encode(sha256(convert_to(gen_random_uuid()::text, 'UTF8')), 'hex'),
           v_admin, v_familias[8]);
+
+  -- --- Consentimientos y compromisos (0021) ---
+  -- Textos inventados para la demostracion: los de una escuela real los
+  -- escribe la escuela y los revisa un abogado.
+
+  -- La lista del curso existe porque la escuela la pide. Aceptaron todas
+  -- menos una (Castillo Mora); Reyes Tapia todavia no responde.
+  insert into public.tipos_consentimiento (escuela_id, nombre, descripcion, efecto, orden)
+  values (v_esc, 'Lista del curso',
+          'Que las familias del mismo curso vean el nombre de tu hijo y el tuyo.',
+          'lista_del_curso', 1)
+  returning id into v_tipo;
+  insert into public.textos_consentimiento (escuela_id, tipo_id, texto)
+  values (v_esc, v_tipo,
+          'Texto de ejemplo de la demostración. Autorizo a que el nombre de mis hijos y el de sus apoderados aparezcan en la lista del curso, visible solo para las familias del mismo grupo. No se comparten teléfonos ni correos. Puedo cambiar esta respuesta cuando quiera.')
+  returning id into v_texto;
+  insert into public.consentimientos (escuela_id, familia_id, tipo_id, texto_id, otorgado, respondido_por, respondido_en)
+  select v_esc, v_familias[g], v_tipo, v_texto, g <> 7, v_fam_persona[g],
+         now() - make_interval(days => 40 - g)
+  from generate_series(1, 7) as g;
+
+  -- Uso de imagen: respuestas repartidas, una en papel.
+  insert into public.tipos_consentimiento (escuela_id, nombre, descripcion, orden)
+  values (v_esc, 'Uso de imagen',
+          'Fotos de actividades de la escuela en su sitio y sus redes.', 2)
+  returning id into v_tipo;
+  insert into public.textos_consentimiento (escuela_id, tipo_id, texto)
+  values (v_esc, v_tipo,
+          'Texto de ejemplo de la demostración. Autorizo a la escuela a publicar en su sitio y en sus redes fotografías de actividades en las que aparezcan mis hijos, sin su nombre. Puedo retirar esta autorización cuando quiera; lo ya publicado se retira a pedido.')
+  returning id into v_texto;
+  insert into public.consentimientos (escuela_id, familia_id, tipo_id, texto_id, otorgado, respondido_por, respondido_en)
+  select v_esc, v_familias[g], v_tipo, v_texto, g not in (2, 5), v_fam_persona[g],
+         now() - make_interval(days => 38 - g)
+  from generate_series(1, 5) as g;
+  insert into public.consentimientos (escuela_id, familia_id, tipo_id, texto_id, otorgado, medio,
+                                      respondido_por, respondido_en, fecha_del_papel)
+  values (v_esc, v_familias[6], v_tipo, v_texto, true, 'papel', v_admin, now() - interval '20 days', v_hoy - 24);
+
+  -- Salidas pedagogicas: la familia de la vista "Familia" la tiene pendiente.
+  insert into public.tipos_consentimiento (escuela_id, nombre, descripcion, orden)
+  values (v_esc, 'Salidas pedagógicas',
+          'Caminatas y visitas dentro de la comuna, en horario de clases.', 3)
+  returning id into v_tipo;
+  insert into public.textos_consentimiento (escuela_id, tipo_id, texto)
+  values (v_esc, v_tipo,
+          'Texto de ejemplo de la demostración. Autorizo a que mis hijos participen en las salidas pedagógicas del año dentro de la comuna, acompañados por su maestra. La escuela avisa cada salida con anticipación.')
+  returning id into v_texto;
+  insert into public.consentimientos (escuela_id, familia_id, tipo_id, texto_id, otorgado, respondido_por, respondido_en)
+  select v_esc, v_familias[g], v_tipo, v_texto, true, v_fam_persona[g],
+         now() - make_interval(days => 30 - g)
+  from generate_series(2, 6) as g;
+
+  -- Un compromiso: solo se acepta.
+  insert into public.tipos_consentimiento (escuela_id, nombre, descripcion, es_compromiso, orden)
+  values (v_esc, 'Compromisos de la familia',
+          'Lo que la familia y la escuela se comprometen a cuidar durante el año.', true, 4)
+  returning id into v_tipo;
+  insert into public.textos_consentimiento (escuela_id, tipo_id, texto)
+  values (v_esc, v_tipo,
+          'Texto de ejemplo de la demostración. Leímos los acuerdos de convivencia de la escuela y nos comprometemos a participar en las reuniones de curso, a cumplir el acuerdo de aporte de nuestra familia y a cuidar el ritmo de sueño y de pantallas de nuestros hijos.')
+  returning id into v_texto;
+  insert into public.consentimientos (escuela_id, familia_id, tipo_id, texto_id, otorgado, respondido_por, respondido_en)
+  select v_esc, v_familias[g], v_tipo, v_texto, true, v_fam_persona[g],
+         now() - make_interval(days => 35 - g)
+  from generate_series(1, 5) as g;
 
   -- --- Comisiones ---
   insert into public.comisiones (escuela_id, nombre, descripcion, ve_economia)

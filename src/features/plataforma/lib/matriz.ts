@@ -62,7 +62,7 @@ export const MATRIZ: { grupo: string; filas: Fila[] }[] = [
       fila('Ciclos, grupos y equipo de cada grupo', 'G G G V G V V V V', 'Un grupo tiene una maestra principal y puede sumar otras maestras, especialistas y reemplazos.'),
       fila('Ritmo semanal', 'G G G V G P P V V', 'Las maestras editan el de su grupo. El resto ve solo lo publicado.'),
       fila('Informes de desarrollo', '- - - - V P P - P', 'Los escriben la maestra principal, las otras maestras del curso y los especialistas; un reemplazo no. La familia ve solo los que se le comparten. Ni el administrador máster ni la administración los ven.'),
-      fila('Lista del curso (nombres)', '- - - - - - - - P', 'Solo las familias con un hijo en ese curso. Quien gestiona ve a todos en Familias.'),
+      fila('Lista del curso (nombres)', '- - - - - - - - P', 'Solo las familias con un hijo en ese curso, y solo de quienes aceptaron aparecer. Quien gestiona ve a todos en Familias.'),
     ],
   },
   {
@@ -73,6 +73,8 @@ export const MATRIZ: { grupo: string; filas: Fila[] }[] = [
       fila('Correo y teléfono de otras personas', 'V V V V - - - - -'),
       fila('Invitaciones', 'G P - - - - - - -', 'La administración invita solo a familias. Al equipo lo invita el administrador máster.'),
       fila('Comisiones y sus integrantes', 'G G G V G V V V V'),
+      fila('Consentimientos: qué se pide y con qué texto', 'G G V V V V V V V', 'Un texto que ya tiene respuestas no se edita: se publica una versión nueva.'),
+      fila('Consentimientos: las respuestas', 'G G V V - - - - P', 'La familia responde lo suyo. La administración registra las que llegan en papel. Ninguna respuesta se edita ni se borra.'),
     ],
   },
   {

@@ -94,6 +94,25 @@ begin
   end if;
 end $$;
 
+-- Desde 0021 la lista del curso existe solo si la escuela la pide como
+-- consentimiento, y muestra a las familias que aceptaron. Aqui la escuela la
+-- habilita; mas abajo las tres familias aceptan. Las reglas del
+-- consentimiento se prueban en consentimientos.sql.
+with t as (
+  insert into public.tipos_consentimiento (escuela_id, nombre, efecto)
+  values (current_setting('prueba.escuela')::uuid, 'Lista del curso 0011', 'lista_del_curso')
+  returning id
+)
+select set_config('prueba.tipo', (select id from t)::text, true);
+
+with x as (
+  insert into public.textos_consentimiento (escuela_id, tipo_id, texto)
+  values (current_setting('prueba.escuela')::uuid, current_setting('prueba.tipo')::uuid,
+          'Acepto que mi familia aparezca en la lista del curso.')
+  returning id
+)
+select set_config('prueba.texto', (select id from x)::text, true);
+
 -- === Cada familia acepta su invitacion ==================================
 
 select set_config('request.jwt.claims',
@@ -107,6 +126,14 @@ select public.aceptar_invitacion('codigo-c-0011');
 select set_config('request.jwt.claims',
   '{"sub":"d0000000-0000-4000-8000-000000000002","role":"authenticated"}', true);
 select public.aceptar_invitacion('codigo-a-0011');
+
+reset role;
+insert into public.consentimientos (escuela_id, familia_id, tipo_id, texto_id, otorgado)
+select f.escuela_id, f.id, current_setting('prueba.tipo')::uuid,
+       current_setting('prueba.texto')::uuid, true
+from public.familias f
+where f.escuela_id = current_setting('prueba.escuela')::uuid;
+set local role authenticated;
 
 -- === Ana (familia A): ve tercero y quinto, con sus apoderados ===========
 

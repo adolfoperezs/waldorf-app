@@ -74,6 +74,12 @@ export default async function LayoutEscuela({
         ...si(familia, { href: `${base}/desarrollo`, texto: 'Su desarrollo', icono: 'desarrollo' }),
         ...si(familia, { href: `${base}/curso`, texto: 'El curso', icono: 'companeros' }),
         ...si(familia, { href: `${base}/mi-aporte`, texto: 'Nuestro aporte', icono: 'aporte' }),
+        ...si(familia, {
+          href: `${base}/consentimientos`,
+          texto: 'Consentimientos',
+          icono: 'consentimientos',
+          exacto: true,
+        }),
       ],
     },
     {
@@ -94,6 +100,11 @@ export default async function LayoutEscuela({
         ...si(veFamilias, { href: `${base}/familias`, texto: 'Familias', icono: 'familias' }),
         ...si(esGestor, { href: `${base}/grupos`, texto: 'Grupos', icono: 'grupos' }),
         ...si(esGestor, { href: `${base}/comisiones`, texto: 'Comisiones', icono: 'comisiones' }),
+        ...si(veFamilias, {
+          href: `${base}/consentimientos/escuela`,
+          texto: 'Consentimientos',
+          icono: 'consentimientos',
+        }),
         ...si(veFamilias, { href: `${base}/miembros`, texto: 'Miembros', icono: 'miembros' }),
       ],
     },

@@ -32,6 +32,9 @@ const OBJETO: Record<string, string> = {
   acuerdos_aporte: 'un acuerdo de aporte',
   aportes: 'un aporte',
   informes_desarrollo: 'un informe de desarrollo',
+  tipos_consentimiento: 'un consentimiento que pide la escuela',
+  textos_consentimiento: 'el texto de un consentimiento',
+  consentimientos: 'la respuesta de una familia a un consentimiento',
 }
 
 /** Las lecturas auditadas (app.registrar_lectura): que se consulto. */

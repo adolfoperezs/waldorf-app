@@ -1,6 +1,7 @@
 'use client'
 
 import {
+  ClipboardCheck,
   BookOpen,
   CalendarDays,
   CalendarRange,
@@ -63,6 +64,7 @@ const ICONOS = {
   epocas: BookOpen,
   anios: CalendarRange,
   informes: FileText,
+  consentimientos: ClipboardCheck,
   desarrollo: Milestone,
   // Administracion de la plataforma
   plataforma: ShieldCheck,

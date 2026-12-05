@@ -20,8 +20,8 @@ NO va en el marco ni en la portada, porque cada llamada escribe en la auditoria.
 
 **How to apply:** si piden mostrar mas (telefonos, correos, cumpleanos), es otra decision
 de privacidad: preguntar y dejarla escrita en docs/PRIVACY.md antes de tocar la funcion.
-En la Fase 3 debe pasar a depender de un consentimiento de la familia. Relacionado:
-[[aislamiento-rls]], [[auditoria-de-lecturas]].
+Desde 0021 depende de un consentimiento de la familia: ver [[consentimientos]].
+Relacionado: [[aislamiento-rls]], [[auditoria-de-lecturas]].
 
 Nota operativa: el proyecto de Supabase (plan gratis) se pausa tras una semana sin uso.
 Si la API responde "Database is possibly not accessible", revisar

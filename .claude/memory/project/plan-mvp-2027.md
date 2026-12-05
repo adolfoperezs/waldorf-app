@@ -24,4 +24,5 @@ requerimiento. Si son los informes de desarrollo, contradice la decision 1.
 **Avance al 2026-12-05:** Etapa 1 hecha en todo lo que no depende de la escuela (0015–0020,
 PRP-006 y PRP-007). Queda de la Etapa 1 solo lo bloqueado: produccion nueva, respaldo
 diario cifrado, correo remitente, y las tres pruebas de navegador (necesitan ambiente de
-prueba). Sigue la Etapa 2 (fichas en linea), empezando por consentimientos.
+prueba). Etapa 2 (fichas en linea): consentimientos hechos (0021, PRP-008). Sigue la ficha de
+familia, despues el modulo de cuidado, el perfil del nino y el panel de avance.

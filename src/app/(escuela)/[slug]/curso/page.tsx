@@ -1,5 +1,7 @@
+import Link from 'next/link'
 import { ChipCiclo } from '@/features/comunidad/components/chip-ciclo'
 import { companerosDeCurso, gruposPorIds } from '@/features/comunidad/queries/comunidad'
+import { misConsentimientos } from '@/features/privacidad/queries/consentimientos'
 import { cargarEscuela } from '@/features/tenencia/queries/contexto'
 import { Tarjeta } from '@/shared/ui/tarjeta'
 
@@ -11,6 +13,10 @@ import { Tarjeta } from '@/shared/ui/tarjeta'
  * decide companeros_de_curso (0011), no esta pagina: las tablas de ninos y
  * perfiles siguen cerradas. Cada visita queda en la auditoria, asi que la
  * consulta vive aqui y no en la portada.
+ *
+ * Desde 0021 aparece solo quien lo acepto: sin un consentimiento marcado
+ * como "lista del curso" la lista esta apagada, y cada familia sale si su
+ * ultima respuesta es un si. Aqui solo se explica; lo decide la funcion.
  */
 export default async function PaginaCurso({
   params,
@@ -20,7 +26,11 @@ export default async function PaginaCurso({
   const { slug } = await params
   const { escuela } = await cargarEscuela(slug)
 
-  const filas = await companerosDeCurso(escuela.id)
+  const [filas, mios] = await Promise.all([
+    companerosDeCurso(escuela.id),
+    misConsentimientos(escuela.id),
+  ])
+  const apagada = mios !== null && !mios.hayLista
   const grupos = await gruposPorIds([...new Set(filas.map((f) => f.grupo_id))])
   // En el orden en que la escuela ordena sus grupos: del mas chico al mas grande.
   grupos.sort((a, b) => b.anio_cohorte - a.anio_cohorte)
@@ -34,7 +44,27 @@ export default async function PaginaCurso({
         </p>
       </header>
 
-      {grupos.length === 0 ? (
+      {mios?.hayLista && !mios.aparezcoEnLista && (
+        <Tarjeta className="space-y-2 border-l-4 border-l-ocre-500">
+          <p className="font-medium">Tu familia no aparece en esta lista.</p>
+          <p className="text-sm text-texto-suave">
+            Las demás familias del curso no ven el nombre de tu hijo ni el tuyo. Aparece
+            solo quien lo aceptó, y puedes cambiarlo cuando quieras.
+          </p>
+          <Link href={`/${slug}/consentimientos`} className="text-sm text-acento underline">
+            Ir a Consentimientos
+          </Link>
+        </Tarjeta>
+      )}
+
+      {apagada ? (
+        <Tarjeta>
+          <p className="text-texto-suave">
+            La escuela todavía no ha habilitado la lista del curso. Cuando lo haga, cada
+            familia decide si quiere aparecer en ella.
+          </p>
+        </Tarjeta>
+      ) : grupos.length === 0 ? (
         <Tarjeta>
           <p className="text-texto-suave">
             Cuando la escuela asigne a tu hijo a un grupo, aquí vas a ver quiénes
@@ -82,8 +112,8 @@ export default async function PaginaCurso({
       )}
 
       <p className="text-sm text-texto-suave">
-        Se muestran solo los nombres, y solo a las familias del mismo curso. Los
-        teléfonos y correos no se comparten aquí.
+        Se muestran solo los nombres, solo a las familias del mismo curso y solo de
+        quienes aceptaron aparecer. Los teléfonos y correos no se comparten aquí.
       </p>
     </div>
   )
