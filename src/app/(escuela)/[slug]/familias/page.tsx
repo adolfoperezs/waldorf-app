@@ -335,7 +335,7 @@ export default async function PaginaFamilias({
                       {nino.nombre} {nino.apellidos}
                     </p>
                     <p className="text-sm text-texto-suave">
-                      {nino.familia_nombre} · egresó el{' '}
+                      Familia {nino.familia_nombre} · egresó el{' '}
                       {formatearDia(nino.egreso, escuela.idioma, undefined, true)}
                     </p>
                   </div>
