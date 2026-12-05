@@ -34,6 +34,15 @@ decisiones que todavía son de la escuela (cuentas propias, correo, textos legal
   que las lecturas (0007, 0008): las columnas de `ninos` no se escriben por la API.
 - **Un egreso no borra**: el niño queda con fecha de egreso y sale de las listas. Los
   plazos de conservación son de `docs/PRIVACY.md` y de la Etapa 2.
+- **Una baja de familia tampoco borra** (0019): `activa = false`, sus niños egresan ese
+  día, sus enlaces pendientes se revocan y sus integrantes dejan de entrar como familia,
+  salvo que tengan otra familia activa. Reactivarla devuelve la entrada a sus integrantes;
+  los niños se reincorporan uno a uno, porque puede que no vuelvan todos.
+- **Las ocho funciones de 0019 son SECURITY DEFINER con permiso explícito**: Postgres pide
+  poder leer una columna para filtrar por ella, y las de `ninos` no se leen por la API. Un
+  registro ajeno y uno que no existe responden lo mismo (42501).
+- **Encuentros y festividades sí se borran**: no son datos de personas. Borrar un
+  encuentro se lleva sus inscripciones; queda en la auditoría.
 
 ## Fuera de este PRP
 

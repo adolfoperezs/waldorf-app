@@ -1,6 +1,7 @@
 import { Plus } from 'lucide-react'
 import { notFound } from 'next/navigation'
 import {
+  actualizarComision,
   crearComision,
   quitarIntegrante,
   sumarIntegrante,
@@ -108,17 +109,30 @@ export default async function PaginaComisiones({
                     </ul>
                   )}
 
-                  <PanelLateral
-                    titulo="Sumar a la comisión"
-                    descripcion={comision.nombre}
-                    variante="suave"
-                    disparador="Sumar a alguien"
-                  >
-                    <FormularioIntegrante
-                      accion={sumarIntegrante.bind(null, ctx, comision.id)}
-                      personas={personas.filter((p) => !yaEstan.has(p.id))}
-                    />
-                  </PanelLateral>
+                  <div className="flex flex-wrap items-center gap-1">
+                    <PanelLateral
+                      titulo="Sumar a la comisión"
+                      descripcion={comision.nombre}
+                      variante="suave"
+                      disparador="Sumar a alguien"
+                    >
+                      <FormularioIntegrante
+                        accion={sumarIntegrante.bind(null, ctx, comision.id)}
+                        personas={personas.filter((p) => !yaEstan.has(p.id))}
+                      />
+                    </PanelLateral>
+                    <PanelLateral
+                      titulo="Editar la comisión"
+                      variante="fantasma"
+                      disparador="Editar"
+                      etiquetaDisparador={`Editar la comisión ${comision.nombre}`}
+                    >
+                      <FormularioComision
+                        accion={actualizarComision.bind(null, ctx, comision.id)}
+                        comision={comision}
+                      />
+                    </PanelLateral>
+                  </div>
                 </Tarjeta>
               </li>
             )

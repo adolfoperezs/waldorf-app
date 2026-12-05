@@ -135,4 +135,21 @@ export const invitarIntegranteSchema = z.object({
   correo: correoOpcional,
 })
 
+/** Corregir a un nino que ya esta en la escuela (0019). */
+export const ninoEditadoSchema = ninoSchema.extend({
+  nombrePreferido: z.string().trim().max(80, 'Demasiado largo'),
+})
+
+export const egresoSchema = z.object({
+  fecha: z.iso.date('Revisa la fecha'),
+})
+
+export const nombreDeFamiliaSchema = z.object({
+  nombre: z
+    .string()
+    .trim()
+    .min(2, 'Escribe cómo conoce la escuela a esta familia')
+    .max(120, 'El nombre es demasiado largo'),
+})
+
 export type Nino = z.infer<typeof ninoSchema>

@@ -59,6 +59,42 @@ export async function crearCiclo(
   return { ok: true }
 }
 
+/** Corregir un ciclo: su nombre, como se vive su ritmo o su color. */
+export async function actualizarCiclo(
+  ctx: ContextoEscuela,
+  cicloId: string,
+  _previo: EstadoFormulario,
+  formData: FormData,
+): Promise<EstadoFormulario> {
+  const analisis = cicloSchema.safeParse({
+    nombre: formData.get('nombre'),
+    modalidad: formData.get('modalidad'),
+    acento: formData.get('acento'),
+  })
+  if (!analisis.success) {
+    return { ...estadoInicial, errores: z.flattenError(analisis.error).fieldErrors }
+  }
+
+  const supabase = await crearClienteServidor()
+  const { data, error } = await supabase
+    .from('ciclos')
+    .update(analisis.data)
+    .eq('id', cicloId)
+    .eq('escuela_id', ctx.escuelaId)
+    .select('id')
+
+  if (error?.code === '23505') {
+    return { ...estadoInicial, errores: { nombre: ['Ya hay un ciclo con ese nombre'] } }
+  }
+  // Sin filas y sin error: la RLS filtro el cambio.
+  if (error || !data?.length) {
+    return { ...estadoInicial, error: mensajeDeError(error?.code ?? '42501') }
+  }
+
+  refrescar(ctx)
+  return { ok: true }
+}
+
 /**
  * Carga los ciclos y grupos de la plantilla que falten.
  *

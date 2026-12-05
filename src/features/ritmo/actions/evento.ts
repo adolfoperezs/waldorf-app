@@ -1,6 +1,7 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
+import { redirect } from 'next/navigation'
 import { z } from 'zod'
 import { mensajeDeError } from '@/shared/lib/errores-postgres'
 import { estadoInicial, type EstadoFormulario } from '@/shared/lib/formulario'
@@ -9,11 +10,8 @@ import { instanteEnZona } from '../lib/fechas'
 import { eventoSchema } from '../schemas/ritmo'
 import type { ContextoEscuela } from './contexto'
 
-export async function crearEvento(
-  ctx: ContextoEscuela,
-  _previo: EstadoFormulario,
-  formData: FormData,
-): Promise<EstadoFormulario> {
+/** Los campos del formulario de un encuentro, ya validados y en forma de fila. */
+function leerEvento(ctx: ContextoEscuela, formData: FormData) {
   const analisis = eventoSchema.safeParse({
     tipo: formData.get('tipo'),
     titulo: formData.get('titulo'),
@@ -27,30 +25,96 @@ export async function crearEvento(
   })
 
   if (!analisis.success) {
-    return { ...estadoInicial, errores: z.flattenError(analisis.error).fieldErrors }
+    return { errores: z.flattenError(analisis.error).fieldErrors }
   }
 
   const d = analisis.data
-  const supabase = await crearClienteServidor()
+  return {
+    fila: {
+      tipo: d.tipo,
+      titulo: d.titulo,
+      descripcion: d.descripcion || null,
+      lugar: d.lugar || null,
+      // La hora que escribe la administracion es la de la escuela, no la del
+      // navegador. Ver instanteEnZona.
+      inicio: instanteEnZona(d.fecha, d.hora || '09:00', ctx.zonaHoraria),
+      requiere_inscripcion: d.requiereInscripcion,
+      cupo: typeof d.cupo === 'number' ? d.cupo : null,
+      publico: d.publico,
+    },
+  }
+}
 
-  const { error } = await supabase.from('eventos').insert({
-    escuela_id: ctx.escuelaId,
-    tipo: d.tipo,
-    titulo: d.titulo,
-    descripcion: d.descripcion || null,
-    lugar: d.lugar || null,
-    // La hora que escribe la administracion es la de la escuela, no la del
-    // navegador. Ver instanteEnZona.
-    inicio: instanteEnZona(d.fecha, d.hora || '09:00', ctx.zonaHoraria),
-    requiere_inscripcion: d.requiereInscripcion,
-    cupo: typeof d.cupo === 'number' ? d.cupo : null,
-    publico: d.publico,
-  })
+export async function crearEvento(
+  ctx: ContextoEscuela,
+  _previo: EstadoFormulario,
+  formData: FormData,
+): Promise<EstadoFormulario> {
+  const leido = leerEvento(ctx, formData)
+  if (!leido.fila) return { ...estadoInicial, errores: leido.errores }
+
+  const supabase = await crearClienteServidor()
+  const { error } = await supabase
+    .from('eventos')
+    .insert({ escuela_id: ctx.escuelaId, ...leido.fila })
 
   if (error) return { ...estadoInicial, error: mensajeDeError(error.code) }
 
   revalidatePath(`/${ctx.slug}`, 'layout')
   return { ok: true }
+}
+
+/** Corregir un encuentro: lo escriben los gestores (eventos_write). */
+export async function actualizarEvento(
+  ctx: ContextoEscuela,
+  eventoId: string,
+  _previo: EstadoFormulario,
+  formData: FormData,
+): Promise<EstadoFormulario> {
+  const leido = leerEvento(ctx, formData)
+  if (!leido.fila) return { ...estadoInicial, errores: leido.errores }
+
+  const supabase = await crearClienteServidor()
+  const { data, error } = await supabase
+    .from('eventos')
+    .update(leido.fila)
+    .eq('id', eventoId)
+    .eq('escuela_id', ctx.escuelaId)
+    .select('id')
+
+  // Sin filas y sin error: la RLS filtro el cambio.
+  if (error || !data?.length) {
+    return { ...estadoInicial, error: mensajeDeError(error?.code ?? '42501') }
+  }
+
+  revalidatePath(`/${ctx.slug}`, 'layout')
+  return { ok: true }
+}
+
+/**
+ * Borrar un encuentro. Se lleva sus inscripciones (on delete cascade): un
+ * encuentro que no fue no deja asistencia que conservar. Queda en la auditoria.
+ */
+export async function borrarEvento(
+  ctx: ContextoEscuela,
+  eventoId: string,
+  _previo: EstadoFormulario,
+  _formData: FormData,
+): Promise<EstadoFormulario> {
+  const supabase = await crearClienteServidor()
+  const { data, error } = await supabase
+    .from('eventos')
+    .delete()
+    .eq('id', eventoId)
+    .eq('escuela_id', ctx.escuelaId)
+    .select('id')
+
+  if (error || !data?.length) {
+    return { ...estadoInicial, error: mensajeDeError(error?.code ?? '42501') }
+  }
+
+  revalidatePath(`/${ctx.slug}`, 'layout')
+  redirect(`/${ctx.slug}/eventos`)
 }
 
 /**

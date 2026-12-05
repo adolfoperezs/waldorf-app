@@ -1,14 +1,21 @@
 import { notFound } from 'next/navigation'
 import type { ContextoEscuela } from '@/features/ritmo/actions/contexto'
-import { alternarInscripcion, marcarAsistencia } from '@/features/ritmo/actions/evento'
+import {
+  actualizarEvento,
+  alternarInscripcion,
+  borrarEvento,
+  marcarAsistencia,
+} from '@/features/ritmo/actions/evento'
+import { FormularioEvento } from '@/features/ritmo/components/formulario-evento'
 import { CopiarParaWhatsapp } from '@/shared/ui/copiar-para-whatsapp'
-import { formatearInstante } from '@/features/ritmo/lib/fechas'
+import { fechaYHoraEnZona, formatearInstante } from '@/features/ritmo/lib/fechas'
 import { textoEvento } from '@/features/ritmo/lib/exportar-whatsapp'
 import { eventoPorId, inscripcionesDeEvento } from '@/features/ritmo/queries/ritmo'
 import { NOMBRE_TIPO_EVENTO } from '@/features/ritmo/schemas/ritmo'
 import { cargarEscuela } from '@/features/tenencia/queries/contexto'
 import { crearClienteServidor } from '@/shared/supabase/cliente-servidor'
 import { BotonAccion } from '@/shared/ui/boton-accion'
+import { PanelLateral } from '@/shared/ui/panel-lateral'
 import { Tarjeta } from '@/shared/ui/tarjeta'
 
 const URL_BASE = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'
@@ -58,6 +65,36 @@ export default async function PaginaEvento({
           <p className="text-sm text-atencion">
             Este encuentro solo lo ve el equipo.
           </p>
+        )}
+        {esGestor && (
+          <div className="flex flex-wrap gap-1 pt-2">
+            <PanelLateral titulo="Editar el encuentro" variante="suave" disparador="Editar">
+              <FormularioEvento
+                accion={actualizarEvento.bind(null, ctx, evento.id)}
+                zonaHoraria={escuela.zona_horaria}
+                evento={{ ...evento, ...fechaYHoraEnZona(evento.inicio, escuela.zona_horaria) }}
+              />
+            </PanelLateral>
+            <PanelLateral
+              titulo="Borrar el encuentro"
+              descripcion={evento.titulo}
+              variante="fantasma"
+              disparador="Borrar"
+            >
+              <div className="space-y-4">
+                <p className="text-sm text-texto-suave">
+                  Desaparece del calendario de todos
+                  {inscripciones.length > 0
+                    ? `, junto con ${inscripciones.length === 1 ? 'la inscripción' : `las ${inscripciones.length} inscripciones`} que tiene`
+                    : ''}
+                  . No se puede deshacer. Si solo cambió de fecha, mejor edítalo.
+                </p>
+                <BotonAccion accion={borrarEvento.bind(null, ctx, evento.id)} variante="primario">
+                  Borrar el encuentro
+                </BotonAccion>
+              </div>
+            </PanelLateral>
+          </div>
         )}
       </header>
 

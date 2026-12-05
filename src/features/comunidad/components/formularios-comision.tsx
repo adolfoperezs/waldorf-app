@@ -9,17 +9,32 @@ import { Seleccion } from '@/shared/ui/seleccion'
 
 type Accion = (previo: EstadoFormulario, formData: FormData) => Promise<EstadoFormulario>
 
-export function FormularioComision({ accion }: { accion: Accion }) {
+/** Crear o corregir una comision. Con `comision`, edita. */
+export function FormularioComision({
+  accion,
+  comision,
+}: {
+  accion: Accion
+  comision?: { nombre: string; descripcion: string | null }
+}) {
   const [estado, enviar] = useActionState(accion, estadoInicial)
   useCerrarAlCompletar(estado)
 
   return (
     <form action={enviar} className="space-y-5">
-      <Campo id="nombre" etiqueta="Nombre" placeholder="Biblioteca" required errores={estado.errores?.nombre} />
+      <Campo
+        id="nombre"
+        etiqueta="Nombre"
+        placeholder="Biblioteca"
+        defaultValue={comision?.nombre}
+        required
+        errores={estado.errores?.nombre}
+      />
       <Campo
         id="descripcion"
         etiqueta="De qué se ocupa (opcional)"
         maxLength={300}
+        defaultValue={comision?.descripcion ?? ''}
         errores={estado.errores?.descripcion}
       />
       {estado.error && (
@@ -27,7 +42,9 @@ export function FormularioComision({ accion }: { accion: Accion }) {
           {estado.error}
         </p>
       )}
-      <BotonEnvio esperando="Creando...">Crear la comisión</BotonEnvio>
+      <BotonEnvio esperando="Guardando...">
+        {comision ? 'Guardar la comisión' : 'Crear la comisión'}
+      </BotonEnvio>
     </form>
   )
 }

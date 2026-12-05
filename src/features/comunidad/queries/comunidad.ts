@@ -191,6 +191,25 @@ export async function invitacionesDeFamilias(escuelaId: string) {
   }))
 }
 
+/** Las familias dadas de baja, para poder reactivarlas. */
+export async function familiasDeBaja(escuelaId: string) {
+  const supabase = await crearClienteServidor()
+  const { data } = await supabase
+    .from('familias')
+    .select('id, nombre')
+    .eq('escuela_id', escuelaId)
+    .eq('activa', false)
+    .order('nombre')
+  return data ?? []
+}
+
+/** Los ninos que ya no estan. Solo devuelve filas a administracion. Auditada. */
+export async function ninosEgresados(escuelaId: string) {
+  const supabase = await crearClienteServidor()
+  const { data } = await supabase.rpc('ninos_egresados', { p_escuela: escuelaId })
+  return data ?? []
+}
+
 /** Todos los ninos de la escuela. Solo devuelve filas a administracion. Auditada. */
 export async function ninosDeEscuela(escuelaId: string) {
   const supabase = await crearClienteServidor()

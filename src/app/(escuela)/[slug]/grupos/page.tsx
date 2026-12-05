@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import {
   actualizarGrupo,
   asignarGuia,
+  actualizarCiclo,
   cargarCiclosYGrupos,
   crearCiclo,
   crearGrupo,
@@ -170,6 +171,18 @@ export default async function PaginaGrupos({
                   <p className={cn('text-sm', clases.texto)}>
                     {NOMBRE_MODALIDAD[ciclo.modalidad]}
                   </p>
+                  <PanelLateral
+                    titulo="Editar el ciclo"
+                    variante="fantasma"
+                    claseDisparador="-ml-3 mt-1"
+                    disparador="Editar"
+                    etiquetaDisparador={`Editar el ciclo ${ciclo.nombre}`}
+                  >
+                    <FormularioCiclo
+                      accion={actualizarCiclo.bind(null, ctx, ciclo.id)}
+                      ciclo={ciclo}
+                    />
+                  </PanelLateral>
                 </li>
               )
             })}

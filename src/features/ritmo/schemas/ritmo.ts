@@ -86,6 +86,12 @@ export const eventoSchema = z.object({
   publico: z.coerce.boolean().default(true),
 })
 
+export const festividadSchema = z.object({
+  nombre: z.string().trim().min(2, 'Ponle un nombre').max(120, 'Demasiado largo'),
+  descripcion: z.string().trim().max(500, 'Demasiado largo').optional(),
+  fecha: z.iso.date('Revisa la fecha'),
+})
+
 export const minutaSchema = z.object({
   epocaId: z.uuid(),
   diaSemana: z.coerce.number().int().min(1).max(7),

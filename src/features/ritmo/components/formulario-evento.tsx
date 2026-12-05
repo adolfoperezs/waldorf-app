@@ -13,12 +13,28 @@ type Accion = (
   formData: FormData,
 ) => Promise<EstadoFormulario>
 
+export type EventoEditable = {
+  titulo: string
+  tipo: (typeof TIPOS_EVENTO)[number]
+  /** Fecha y hora de la escuela, no del navegador. */
+  fecha: string
+  hora: string
+  lugar: string | null
+  descripcion: string | null
+  requiere_inscripcion: boolean
+  cupo: number | null
+  publico: boolean
+}
+
+/** Crear o corregir un encuentro. Con `evento`, edita. */
 export function FormularioEvento({
   accion,
   zonaHoraria,
+  evento,
 }: {
   accion: Accion
   zonaHoraria: string
+  evento?: EventoEditable
 }) {
   const [estado, enviar] = useActionState(accion, estadoInicial)
   useCerrarAlCompletar(estado)
@@ -29,11 +45,17 @@ export function FormularioEvento({
         id="titulo"
         etiqueta="Título"
         placeholder="Jornada de huerto"
+        defaultValue={evento?.titulo}
         required
         errores={estado.errores?.titulo}
       />
 
-      <Seleccion id="tipo" etiqueta="Tipo" defaultValue="jornada" errores={estado.errores?.tipo}>
+      <Seleccion
+        id="tipo"
+        etiqueta="Tipo"
+        defaultValue={evento?.tipo ?? 'jornada'}
+        errores={estado.errores?.tipo}
+      >
         {TIPOS_EVENTO.map((tipo) => (
           <option key={tipo} value={tipo}>
             {NOMBRE_TIPO_EVENTO[tipo]}
@@ -46,6 +68,7 @@ export function FormularioEvento({
           id="fecha"
           etiqueta="Fecha"
           type="date"
+          defaultValue={evento?.fecha}
           required
           errores={estado.errores?.fecha}
         />
@@ -53,18 +76,33 @@ export function FormularioEvento({
           id="hora"
           etiqueta="Hora"
           type="time"
-          defaultValue="09:00"
+          defaultValue={evento?.hora ?? '09:00'}
           ayuda={`Hora de la escuela (${zonaHoraria}).`}
           errores={estado.errores?.hora}
         />
       </div>
 
-      <Campo id="lugar" etiqueta="Dónde" errores={estado.errores?.lugar} />
-      <Campo id="descripcion" etiqueta="Descripción" errores={estado.errores?.descripcion} />
+      <Campo
+        id="lugar"
+        etiqueta="Dónde"
+        defaultValue={evento?.lugar ?? ''}
+        errores={estado.errores?.lugar}
+      />
+      <Campo
+        id="descripcion"
+        etiqueta="Descripción"
+        defaultValue={evento?.descripcion ?? ''}
+        errores={estado.errores?.descripcion}
+      />
 
       <div className="space-y-3">
         <label className="flex items-center gap-3 text-sm">
-          <input type="checkbox" name="requiereInscripcion" className="size-5" />
+          <input
+            type="checkbox"
+            name="requiereInscripcion"
+            defaultChecked={evento?.requiere_inscripcion}
+            className="size-5"
+          />
           Hay que inscribirse
         </label>
 
@@ -73,12 +111,18 @@ export function FormularioEvento({
           etiqueta="Cupo"
           type="number"
           min={1}
+          defaultValue={evento?.cupo ?? ''}
           ayuda="Opcional."
           errores={estado.errores?.cupo}
         />
 
         <label className="flex items-center gap-3 text-sm">
-          <input type="checkbox" name="publico" defaultChecked className="size-5" />
+          <input
+            type="checkbox"
+            name="publico"
+            defaultChecked={evento?.publico ?? true}
+            className="size-5"
+          />
           Visible para toda la comunidad
         </label>
         <p className="text-sm text-texto-suave">
@@ -93,7 +137,9 @@ export function FormularioEvento({
         </p>
       )}
 
-      <BotonEnvio esperando="Creando...">Crear el encuentro</BotonEnvio>
+      <BotonEnvio esperando="Guardando...">
+        {evento ? 'Guardar el encuentro' : 'Crear el encuentro'}
+      </BotonEnvio>
     </form>
   )
 }

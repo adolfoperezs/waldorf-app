@@ -7,7 +7,14 @@ import { textoInvitacionFamilia } from '@/features/tenencia/lib/texto-invitacion
 import { mensajeDeError } from '@/shared/lib/errores-postgres'
 import { erroresPorRuta, estadoInicial, type EstadoFormulario } from '@/shared/lib/formulario'
 import { crearClienteServidor } from '@/shared/supabase/cliente-servidor'
-import { invitarIntegranteSchema, sumarFamiliaSchema } from '../schemas/comunidad'
+import {
+  egresoSchema,
+  invitarIntegranteSchema,
+  ninoEditadoSchema,
+  ninoSchema,
+  nombreDeFamiliaSchema,
+  sumarFamiliaSchema,
+} from '../schemas/comunidad'
 
 type ContextoAdmin = { escuelaId: string; slug: string; escuelaNombre: string }
 
@@ -142,4 +149,184 @@ export async function invitarIntegrante(
       correo: correo || null,
     }),
   }
+}
+
+// ---------------------------------------------------------------------
+// Corregir lo que ya existe (0019)
+//
+// Los ninos van por funciones de la base y no por la tabla: sus columnas no
+// se leen por la API (0008), y cada funcion comprueba que quien llama es
+// administracion de la escuela del registro. Aqui solo se valida la forma.
+// ---------------------------------------------------------------------
+
+/**
+ * Las funciones de 0019 usan 22023 para "esto no se puede en el estado en
+ * que esta el registro". El mensaje general de ese codigo habla de otra cosa.
+ */
+function errorDe(codigo: string | undefined, si22023: string): EstadoFormulario {
+  return { ...estadoInicial, error: codigo === '22023' ? si22023 : mensajeDeError(codigo) }
+}
+
+function hecho(ctx: ContextoAdmin): EstadoFormulario {
+  // Un nino cambia tambien "Mi curso", la lista del curso y el inicio.
+  revalidatePath(`/${ctx.slug}`, 'layout')
+  return { ok: true }
+}
+
+/** Un hermano que entra despues, o un nino que falto al sumar la familia. */
+export async function sumarNino(
+  ctx: ContextoAdmin,
+  familiaId: string,
+  _previo: EstadoFormulario,
+  formData: FormData,
+): Promise<EstadoFormulario> {
+  const analisis = ninoSchema.safeParse({
+    nombre: formData.get('nombre'),
+    apellidos: formData.get('apellidos'),
+    fechaNacimiento: formData.get('fechaNacimiento'),
+    grupoId: formData.get('grupoId') ?? '',
+  })
+  if (!analisis.success) {
+    return { ...estadoInicial, errores: erroresPorRuta(analisis.error) }
+  }
+
+  const supabase = await crearClienteServidor()
+  const { error } = await supabase.rpc('sumar_nino', {
+    p_familia: familiaId,
+    p_nombre: analisis.data.nombre,
+    p_apellidos: analisis.data.apellidos,
+    p_fecha_nacimiento: analisis.data.fechaNacimiento,
+    p_grupo: analisis.data.grupoId || undefined,
+  })
+  if (error) return errorDe(error.code, 'Revisa el nombre, los apellidos y la fecha de nacimiento.')
+
+  return hecho(ctx)
+}
+
+/** Corregir los datos de un nino o cambiarlo de grupo. */
+export async function actualizarNino(
+  ctx: ContextoAdmin,
+  ninoId: string,
+  _previo: EstadoFormulario,
+  formData: FormData,
+): Promise<EstadoFormulario> {
+  const analisis = ninoEditadoSchema.safeParse({
+    nombre: formData.get('nombre'),
+    apellidos: formData.get('apellidos'),
+    nombrePreferido: formData.get('nombrePreferido') ?? '',
+    fechaNacimiento: formData.get('fechaNacimiento'),
+    grupoId: formData.get('grupoId') ?? '',
+  })
+  if (!analisis.success) {
+    return { ...estadoInicial, errores: erroresPorRuta(analisis.error) }
+  }
+
+  const supabase = await crearClienteServidor()
+  const { error } = await supabase.rpc('actualizar_nino', {
+    p_nino: ninoId,
+    p_nombre: analisis.data.nombre,
+    p_apellidos: analisis.data.apellidos,
+    p_nombre_preferido: analisis.data.nombrePreferido,
+    p_fecha_nacimiento: analisis.data.fechaNacimiento,
+    // La funcion acepta null ("sin grupo"); los tipos generados no lo dicen.
+    p_grupo: (analisis.data.grupoId || null) as string,
+  })
+  if (error) return errorDe(error.code, 'Revisa el nombre, los apellidos y la fecha de nacimiento.')
+
+  return hecho(ctx)
+}
+
+/** El nino deja la escuela. No se borra: queda con su fecha de egreso. */
+export async function egresarNino(
+  ctx: ContextoAdmin,
+  ninoId: string,
+  _previo: EstadoFormulario,
+  formData: FormData,
+): Promise<EstadoFormulario> {
+  const analisis = egresoSchema.safeParse({ fecha: formData.get('fecha') })
+  if (!analisis.success) {
+    return { ...estadoInicial, errores: erroresPorRuta(analisis.error) }
+  }
+
+  const supabase = await crearClienteServidor()
+  const { error } = await supabase.rpc('egresar_nino', {
+    p_nino: ninoId,
+    p_fecha: analisis.data.fecha,
+  })
+  if (error) {
+    return errorDe(error.code, 'La fecha no puede ser futura ni anterior a su ingreso.')
+  }
+
+  return hecho(ctx)
+}
+
+export async function reincorporarNino(
+  ctx: ContextoAdmin,
+  ninoId: string,
+): Promise<EstadoFormulario> {
+  const supabase = await crearClienteServidor()
+  const { error } = await supabase.rpc('reincorporar_nino', { p_nino: ninoId })
+  if (error) return errorDe(error.code, 'Su familia está dada de baja: reactívala primero.')
+
+  return hecho(ctx)
+}
+
+/** Renombrar una familia. La tabla la escribe administracion (familias_write). */
+export async function renombrarFamilia(
+  ctx: ContextoAdmin,
+  familiaId: string,
+  _previo: EstadoFormulario,
+  formData: FormData,
+): Promise<EstadoFormulario> {
+  const analisis = nombreDeFamiliaSchema.safeParse({ nombre: formData.get('nombre') })
+  if (!analisis.success) {
+    return { ...estadoInicial, errores: erroresPorRuta(analisis.error) }
+  }
+
+  const supabase = await crearClienteServidor()
+  const { data, error } = await supabase
+    .from('familias')
+    .update({ nombre: analisis.data.nombre })
+    .eq('id', familiaId)
+    .eq('escuela_id', ctx.escuelaId)
+    .select('id')
+  // Sin filas y sin error: la RLS filtro el cambio.
+  if (error || !data?.length) return { ...estadoInicial, error: mensajeDeError(error?.code ?? '42501') }
+
+  return hecho(ctx)
+}
+
+/** Sacar a una persona de una familia: deja de ver a esos ninos. */
+export async function quitarDeFamilia(
+  ctx: ContextoAdmin,
+  miembroId: string,
+): Promise<EstadoFormulario> {
+  const supabase = await crearClienteServidor()
+  const { error } = await supabase.rpc('quitar_de_familia', { p_miembro: miembroId })
+  if (error) return { ...estadoInicial, error: mensajeDeError(error.code) }
+
+  return hecho(ctx)
+}
+
+/** La familia deja la escuela: sus ninos egresan hoy y sus integrantes dejan de entrar. */
+export async function darDeBajaFamilia(
+  ctx: ContextoAdmin,
+  familiaId: string,
+): Promise<EstadoFormulario> {
+  const supabase = await crearClienteServidor()
+  const { error } = await supabase.rpc('dar_de_baja_familia', { p_familia: familiaId })
+  if (error) return errorDe(error.code, 'La familia ya está dada de baja.')
+
+  return hecho(ctx)
+}
+
+export async function reactivarFamilia(
+  ctx: ContextoAdmin,
+  familiaId: string,
+): Promise<EstadoFormulario> {
+  const supabase = await crearClienteServidor()
+  const { error } = await supabase.rpc('reactivar_familia', { p_familia: familiaId })
+  if (error) return errorDe(error.code, 'La familia no está dada de baja.')
+
+  return hecho(ctx)
 }

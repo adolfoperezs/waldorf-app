@@ -1572,6 +1572,17 @@ export type Database = {
         Args: { p_nombre: string; p_telefono: string }
         Returns: undefined
       }
+      actualizar_nino: {
+        Args: {
+          p_apellidos: string
+          p_fecha_nacimiento: string
+          p_grupo: string
+          p_nino: string
+          p_nombre: string
+          p_nombre_preferido: string
+        }
+        Returns: undefined
+      }
       avance_de_campanas: {
         Args: { p_escuela: string }
         Returns: {
@@ -1612,6 +1623,11 @@ export type Database = {
           p_zona_horaria?: string
         }
         Returns: string
+      }
+      dar_de_baja_familia: { Args: { p_familia: string }; Returns: undefined }
+      egresar_nino: {
+        Args: { p_fecha: string; p_nino: string }
+        Returns: undefined
       }
       eliminar_borrador_de_informe: {
         Args: { p_informe: string }
@@ -1727,6 +1743,18 @@ export type Database = {
           nombre: string
         }[]
       }
+      ninos_egresados: {
+        Args: { p_escuela: string }
+        Returns: {
+          apellidos: string
+          egreso: string
+          familia_activa: boolean
+          familia_id: string
+          familia_nombre: string
+          id: string
+          nombre: string
+        }[]
+      }
       nueva_version_de_informe: { Args: { p_informe: string }; Returns: string }
       plataforma_admin_agregar: {
         Args: { p_perfil: string }
@@ -1797,6 +1825,9 @@ export type Database = {
         Args: { p_motivo?: string; p_perfil: string }
         Returns: undefined
       }
+      quitar_de_familia: { Args: { p_miembro: string }; Returns: undefined }
+      reactivar_familia: { Args: { p_familia: string }; Returns: undefined }
+      reincorporar_nino: { Args: { p_nino: string }; Returns: undefined }
       resumen_economico: {
         Args: { p_anio: string }
         Returns: {
@@ -1821,6 +1852,16 @@ export type Database = {
           p_ninos: Json
           p_nombre: string
           p_token_hash: string
+        }
+        Returns: string
+      }
+      sumar_nino: {
+        Args: {
+          p_apellidos: string
+          p_familia: string
+          p_fecha_nacimiento: string
+          p_grupo?: string
+          p_nombre: string
         }
         Returns: string
       }

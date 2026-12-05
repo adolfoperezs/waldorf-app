@@ -20,9 +20,18 @@ const BORDE_MARCADO: Record<(typeof ACENTOS)[number], string> = {
   tierra: 'has-[:checked]:border-tierra-500',
 }
 
-export function FormularioCiclo({ accion }: { accion: Accion }) {
+/** Crear o corregir un ciclo. Con `ciclo`, edita. */
+export function FormularioCiclo({
+  accion,
+  ciclo,
+}: {
+  accion: Accion
+  ciclo?: { nombre: string; modalidad: (typeof MODALIDADES)[number]; acento: string }
+}) {
   const [estado, enviar] = useActionState(accion, estadoInicial)
-  const [modalidad, setModalidad] = useState<(typeof MODALIDADES)[number]>('escolar')
+  const [modalidad, setModalidad] = useState<(typeof MODALIDADES)[number]>(
+    ciclo?.modalidad ?? 'escolar',
+  )
   useCerrarAlCompletar(estado)
 
   return (
@@ -31,6 +40,7 @@ export function FormularioCiclo({ accion }: { accion: Accion }) {
         id="nombre"
         etiqueta="Nombre del ciclo"
         placeholder="Grupo Semilla"
+        defaultValue={ciclo?.nombre}
         required
         errores={estado.errores?.nombre}
       />
@@ -67,7 +77,7 @@ export function FormularioCiclo({ accion }: { accion: Accion }) {
                 type="radio"
                 name="acento"
                 value={acento}
-                defaultChecked={i === 0}
+                defaultChecked={ciclo ? ciclo.acento === acento : i === 0}
                 className="sr-only"
               />
               <span
@@ -86,7 +96,15 @@ export function FormularioCiclo({ accion }: { accion: Accion }) {
         </p>
       )}
 
-      <BotonEnvio esperando="Creando...">Crear el ciclo</BotonEnvio>
+      {ciclo && ciclo.modalidad !== modalidad && (
+        <p className="text-sm text-atencion">
+          Al guardar, las familias de este ciclo pasan a ver el otro ritmo.
+        </p>
+      )}
+
+      <BotonEnvio esperando="Guardando...">
+        {ciclo ? 'Guardar el ciclo' : 'Crear el ciclo'}
+      </BotonEnvio>
     </form>
   )
 }

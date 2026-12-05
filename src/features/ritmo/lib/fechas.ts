@@ -184,6 +184,30 @@ export function instanteEnZona(
   return new Date(`${fecha}T${horaCompleta}${desfase}`).toISOString()
 }
 
+/**
+ * El inverso de instanteEnZona: que dia y que hora eran en la escuela en ese
+ * instante. Para volver a mostrar un encuentro en el formulario que lo edita.
+ */
+export function fechaYHoraEnZona(
+  instante: string,
+  zonaHoraria: string,
+): { fecha: FechaSola; hora: string } {
+  const partes = new Intl.DateTimeFormat('en-CA', {
+    timeZone: zonaHoraria,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(new Date(instante))
+  const de = (tipo: string) => partes.find((p) => p.type === tipo)?.value ?? ''
+  return {
+    fecha: `${de('year')}-${de('month')}-${de('day')}`,
+    hora: `${de('hour')}:${de('minute')}`,
+  }
+}
+
 /** Dias entre dos dias del calendario (b - a). */
 export function diasEntre(a: FechaSola, b: FechaSola): number {
   return Math.round((comoDiaUtc(b).getTime() - comoDiaUtc(a).getTime()) / 86_400_000)

@@ -154,7 +154,10 @@ Lo que hace falta para que haya datos reales, sea cual sea el módulo.
   Cabeceras de seguridad. PRP-007.
 - [x] "Mi cuenta": nombre, teléfono y contraseña propios (0018). De paso, `perfiles` deja
   de escribirse por la API: una persona podía reescribir el correo de su perfil.
-- Corregir lo que hoy solo se puede crear: niños, familias, encuentros, festividades.
+- [x] Corregir lo que solo se podía crear (0019, PRP-007): niños (editar, cambiar de grupo,
+  egreso, reincorporar, sumar un hermano), familias (renombrar, quitar a una persona, dar
+  de baja y reactivar), encuentros y festividades (editar y borrar; las festividades
+  tienen página propia), ciclos y comisiones (editar). Nada de niños ni familias se borra.
 - [x] **Roles** (RF-A02): Gestión y Secretaría, y separar del rol de administración la
   gestión de usuarios, que pasa al administrador máster. El equipo del grupo (principal,
   otras maestras, especialistas, reemplazos con fecha de término) va sobre

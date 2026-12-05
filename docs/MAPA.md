@@ -205,7 +205,10 @@ permisos (`src/features/plataforma/lib/matriz.ts`).
 3. La aplicación no lee `ninos` directo: pasa por `ninos_de_mi_familia` (solo los hijos de
    quien pregunta) y `ninos_de_escuela` (todos, solo administración). Las dos dejan cada
    lectura en la auditoría, como exige el nivel Menor. Desde 0008 no hay otro camino:
-   las columnas con datos del niño no son legibles por la API.
+   las columnas con datos del niño no son legibles por la API. Corregir a un niño,
+   cambiarlo de grupo o registrar su egreso también va por funciones (0019), y solo
+   responde a administración. Nada se borra: un niño egresa con una fecha y una familia
+   se da de baja; los dos se pueden deshacer desde Familias.
 4. Por `contactos_de_escuela`, que solo responde a administración. Las columnas `email`
    y `telefono` de `perfiles` no son legibles por la API, ni siquiera las propias.
    Cada persona lee y corrige lo suyo en Mi cuenta (`mi_perfil`, `actualizar_mi_perfil`,

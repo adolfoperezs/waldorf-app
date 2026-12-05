@@ -52,6 +52,43 @@ export async function crearComision(
   return { ok: true }
 }
 
+/** Corregir el nombre o la descripcion de una comision. */
+export async function actualizarComision(
+  ctx: ContextoEscuela,
+  comisionId: string,
+  _previo: EstadoFormulario,
+  formData: FormData,
+): Promise<EstadoFormulario> {
+  const analisis = comisionSchema.safeParse({
+    nombre: formData.get('nombre'),
+    descripcion: formData.get('descripcion') ?? '',
+  })
+  if (!analisis.success) {
+    return { ...estadoInicial, errores: z.flattenError(analisis.error).fieldErrors }
+  }
+
+  const supabase = await crearClienteServidor()
+  const { data, error } = await supabase
+    .from('comisiones')
+    .update({
+      nombre: analisis.data.nombre,
+      descripcion: analisis.data.descripcion || null,
+    })
+    .eq('id', comisionId)
+    .eq('escuela_id', ctx.escuelaId)
+    .select('id')
+
+  if (error?.code === '23505') {
+    return { ...estadoInicial, errores: { nombre: ['Ya hay una comisión con ese nombre'] } }
+  }
+  // Sin filas y sin error: la RLS filtro el cambio.
+  if (error || !data?.length) {
+    return { ...estadoInicial, error: mensajeDeError(error?.code ?? '42501') }
+  }
+  revalidatePath(`/${ctx.slug}`, 'layout')
+  return { ok: true }
+}
+
 export async function sumarIntegrante(
   ctx: ContextoEscuela,
   comisionId: string,

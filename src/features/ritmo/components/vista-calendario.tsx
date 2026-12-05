@@ -152,7 +152,15 @@ export async function VistaCalendario({
           )}
         </Bloque>
 
-        <Bloque titulo="Festividades" sinRelleno>
+        <Bloque
+          titulo="Festividades"
+          sinRelleno
+          accion={
+            <Link href={`/${slug}/festividades`} className="text-sm text-acento underline">
+              Ver todas
+            </Link>
+          }
+        >
           {proximasFestividades.length === 0 ? (
             <p className="p-5 text-texto-suave">No quedan festividades este año.</p>
           ) : (

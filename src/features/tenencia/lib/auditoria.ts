@@ -39,6 +39,7 @@ const CONSULTA: Record<string, string> = {
   ninos: 'los datos de un niño',
   ninos_de_grupo: 'la lista de niños de un grupo',
   companeros_de_curso: 'la lista de un curso',
+  ninos_egresados: 'la lista de niños egresados',
   informes_desarrollo: 'un informe de desarrollo',
   informes_de_grupo: 'los informes de un grupo',
   informes_de_familia: 'los informes de sus hijos',
