@@ -27,7 +27,8 @@ export default async function LayoutEscuela({
   params: Promise<{ slug: string }>
 }) {
   const { slug } = await params
-  const { escuela, roles, esGestor, esAdministracion, veFamilias } = await cargarEscuela(slug)
+  const { escuela, roles, esMaster, esGestor, esAdministracion, veFamilias } =
+    await cargarEscuela(slug)
   const escuelas = await misEscuelas()
 
   // El nombre sale de los metadatos de la cuenta: sin otra consulta a la base.
@@ -116,6 +117,12 @@ export default async function LayoutEscuela({
       enlaces: [
         ...si(esGestor, { href: `${base}/epocas`, texto: 'Épocas', icono: 'epocas' }),
         ...si(esGestor, { href: `${base}/anios`, texto: 'Años', icono: 'anios' }),
+      ],
+    },
+    {
+      titulo: 'Escuela',
+      enlaces: [
+        ...si(esMaster, { href: `${base}/auditoria`, texto: 'Auditoría', icono: 'bitacora' }),
       ],
     },
     {
