@@ -163,10 +163,13 @@ export default async function PaginaInicio({
               <li key={pendiente.href}>
                 <Link
                   href={pendiente.href}
-                  className="block px-5 py-4 transition-colors hover:bg-ocre-100"
+                  className="block px-5 py-3.5 transition-colors hover:bg-ocre-100"
                 >
                   <span className="block font-medium">{pendiente.titulo}</span>
-                  <span className="block text-sm text-texto-suave">{pendiente.detalle}</span>
+                  {/* Con varios pendientes, solo los titulos: el ritmo no se va de la pantalla. */}
+                  {pendientes.length === 1 && (
+                    <span className="block text-sm text-texto-suave">{pendiente.detalle}</span>
+                  )}
                 </Link>
               </li>
             ))}
