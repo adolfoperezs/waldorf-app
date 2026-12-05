@@ -35,3 +35,11 @@ defecto, no con algunos cambiados.
 Playwright lo arranca solo, esa salida no se ve. Levantar el servidor aparte
 (`npm run dev > /tmp/dev.log 2>&1 &`) y dejar que los tests lo reutilicen
 (`reuseExistingServer: true`) hace visible la traza.
+
+## "Mis" filas no son lo que deja pasar la RLS
+
+`misRoles` leia `membresias` sin filtrar por persona, confiando en la RLS. Pero quien
+gestiona la escuela lee las membresias de TODOS, asi que le volvian los roles de toda la
+escuela y la interfaz le mostraba pantallas de otros roles (2026-12-05: el master veia el
+enlace de Informes). La base rechazaba igual; el defecto era de pantalla. Regla: la RLS
+dice lo que PUEDES ver, no lo que es TUYO. Una consulta "mis X" lleva `perfil_id = yo`.

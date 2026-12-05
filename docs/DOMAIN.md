@@ -52,7 +52,10 @@ contiene al anterior. Son ámbitos distintos.
 
 | Rol | Alcance |
 |---|---|
-| `administracion` | Configuración de la escuela, aportes, familias, reportes |
+| `admin_master` | Todo lo de administración, gestión y secretaría. Y solo él: roles del equipo, invitaciones de cualquier rol, auditoría y respaldo. **No lee lo pedagógico.** Al menos dos por escuela |
+| `administracion` | Aportes, familias y niños. Invita familias; no asigna roles al equipo |
+| `gestion` | Configuración de la escuela: año, grupos, comisiones, campañas. Consulta familias y contactos. No ve la economía |
+| `secretaria` | Consulta familias, niños, contactos y miembros. No escribe |
 | `colegio_maestros` | Configuración pedagógica: años, épocas, grupos, plantillas de informe |
 | `maestro_guia` | Su grupo: observaciones, informes, encuentros, asistencia |
 | `maestro_especialidad` | Los grupos donde enseña: observaciones acotadas |
@@ -61,6 +64,11 @@ contiene al anterior. Son ámbitos distintos.
 
 Una misma persona puede tener varios roles en una escuela, y roles en más de una escuela.
 La membresía es la relación entre persona y escuela, y siempre lleva un rol.
+
+Los cuatro primeros son los estamentos de gestión (0016, PRP-006). El administrador máster
+es la única excepción a "ámbitos distintos": vale donde se pide administración, gestión o
+secretaría. Nunca donde se pide un rol pedagógico: los informes de desarrollo son de quien
+enseña y del colegio de maestros.
 
 ---
 
@@ -100,9 +108,12 @@ Muchas escuelas Waldorf asocian cada día a un cereal y a un ritmo semanal.
 ### Comunidad y economía
 
 **`grupos`** — la cohorte. Nombre, año de cohorte, etapa. Persiste entre años escolares.
+Un grupo multigrado anota los niveles que reúne (`niveles`, texto de la escuela).
 
-**`grupo_maestros`** — la relación maestro-grupo con vigencia y tipo (guía o especialidad).
-Es la relación plurianual que caracteriza a Waldorf.
+**`grupo_maestros`** — el equipo del grupo, con vigencia y tipo. Es la relación plurianual
+que caracteriza a Waldorf. Cuatro tipos: `guia` (la maestra principal, una sola), `curso`
+(otra maestra del curso, con el mismo acceso), `especialidad` (con su materia) y
+`reemplazo` (con fecha de término; ve al curso y su ritmo, no los informes).
 
 **`familias`** — la unidad de participación. Una familia tiene miembros (perfiles) y niños.
 
@@ -140,12 +151,15 @@ Reglas que el sistema debe hacer cumplir, en la base de datos donde sea posible:
 1. Todo dato de dominio pertenece a exactamente una escuela y nunca cruza esa frontera.
 2. Las épocas de un mismo grupo no se solapan en el tiempo.
 3. Un niño pertenece a exactamente una familia y a lo sumo un grupo por año escolar.
-4. Un grupo tiene a lo sumo un maestro-guía vigente en una fecha dada.
+4. Un grupo tiene a lo sumo un maestro-guía vigente en una fecha dada. Es la maestra
+   principal: el grupo puede tener más maestras, pero solo una principal.
 5. Un acuerdo de aporte es único por familia y año escolar.
 6. Solo un año escolar activo por escuela a la vez.
 7. Un informe emitido es inmutable: las correcciones generan una nueva versión.
-8. Una observación solo la puede leer un maestro del grupo del niño, el colegio de
-   maestros, o la administración. Nunca otra familia.
+8. Una observación solo la puede leer un maestro del grupo del niño o el colegio de
+   maestros. Nunca otra familia, y tampoco la administración ni el administrador máster
+   (nivel Sensible, `docs/PRIVACY.md`).
+9. Una escuela nunca queda sin administrador máster, y una vez que tiene dos no baja de dos.
 
 ---
 

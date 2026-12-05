@@ -1,5 +1,6 @@
 import 'server-only'
 import { notFound, redirect } from 'next/navigation'
+import { cache } from 'react'
 import { esRutaDeDemo } from '@/features/demostracion/queries/vistas'
 import { escuelaPorSlug, misRoles, type Escuela, type Rol } from './escuela'
 
@@ -38,7 +39,11 @@ export type ContextoDeEscuela = {
 
 const tiene = (roles: Rol[], ...buscados: Rol[]) => roles.some((rol) => buscados.includes(rol))
 
-export async function cargarEscuela(slug: string): Promise<ContextoDeEscuela> {
+/**
+ * Con `cache`: el marco y la pagina la llaman en la misma peticion y se
+ * resuelve una sola vez. No guarda nada entre peticiones.
+ */
+export const cargarEscuela = cache(async (slug: string): Promise<ContextoDeEscuela> => {
   const escuela = await escuelaPorSlug(slug)
   if (!escuela) {
     // La escuela de demostracion es publica: quien abre su enlace con la
@@ -59,4 +64,4 @@ export async function cargarEscuela(slug: string): Promise<ContextoDeEscuela> {
     esGestor: esMaster || tiene(roles, 'administracion', 'gestion', 'colegio_maestros'),
     veFamilias: esMaster || tiene(roles, 'administracion', 'gestion', 'secretaria'),
   }
-}
+})

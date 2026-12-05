@@ -1,5 +1,9 @@
 # Roadmap
 
+> **Lo que sigue está en `docs/PLAN-MVP-2027.md`**, aprobado el 5 de diciembre de 2026: el
+> contraste con los requerimientos de la escuela para marzo de 2027 y las etapas para
+> cubrirlos. Este documento queda como la historia de las fases ya construidas.
+
 ## Principio de corte
 
 Se construye primero lo que se usa **todos los meses**, no lo que se usa una vez al año.

@@ -30,6 +30,10 @@
   que cruza escuelas: estado en `app`, funciones plataforma_*, sin puerta trasera.
 - [informes-de-desarrollo](project/informes-de-desarrollo.md) - Nivel Sensible: inmutables al
   emitir, versiones, la administracion no los ve, linea de tiempo de la familia.
+- [plan-mvp-2027](project/plan-mvp-2027.md) - Plan aprobado el 2026-12-05, en desarrollo
+  continuo. Que esta bloqueado por la escuela y que queda para el taller de estamentos.
+- [roles-y-equipo-del-grupo](project/roles-y-equipo-del-grupo.md) - Master, gestion y
+  secretaria; el master no lee lo pedagogico; dos masters; una sola maestra principal.
 - [demo-publica](project/demo-publica.md) - La demo se recorre sin cuenta: vistas como dato,
   clave nueva en cada entrada, cuentas sinteticas encerradas en su escuela.
 - [lista-del-curso](project/lista-del-curso.md) - Las familias ven nombres de companeros

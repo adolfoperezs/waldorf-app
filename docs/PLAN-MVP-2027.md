@@ -1,6 +1,8 @@
 # Plan MVP 2027 — lo que falta
 
-**Escrito:** 5 de diciembre de 2026. **Estado:** propuesta, sin aprobar.
+**Escrito:** 5 de diciembre de 2026. **Estado:** aprobado el 5 de diciembre de 2026, con las
+recomendaciones de la sección 3 y un ajuste en la decisión 4 (ver ahí). En desarrollo:
+el avance se anota en cada etapa.
 
 Contrasta `docs/lineamientos/2026-12-requerimientos-mvp-2027.md` (36 requerimientos, RF-A01
 a RF-F01) con lo que el sistema tiene hoy, revisado contra el esquema (migraciones 0001 a
@@ -101,7 +103,7 @@ Seis puntos donde el requerimiento choca con cómo está hecho el sistema o con
 | 1 | **El administrador máster "ve todo"** | Hoy nadie de administración lee los informes de desarrollo, y es deliberado. Contradice además el principio 1 del propio documento | Que gestione todo (usuarios, roles, cuentas) y no lea lo pedagógico. Si necesita entrar, se asigna el acceso y queda registrado |
 | 2 | **Alergias, tratamientos y anamnesis** | `docs/PRIVACY.md` prohíbe guardar salud como atributo del niño: exige módulo separado, consentimiento explícito y plazo de conservación | Construirlo así, como módulo aparte. La matriz debe decir quién lee la anamnesis, y un abogado debe revisarlo: son datos de salud de menores |
 | 3 | **Bitácora individual "privada"** | Son observaciones sobre niños dentro del sistema de la escuela. Si solo la maestra las lee, ¿qué pasa cuando se va, o cuando una familia pide ver lo que se guarda de su hijo? | Privada frente a colegas y administración, pero dato de la escuela: con procedimiento escrito para esos dos casos |
-| 4 | **Multigrado y dos maestras** | El dominio dice un grupo, una guía | Permitir co-guías y declarar los niveles que reúne el grupo. Cambia el invariante 4 |
+| 4 | **Multigrado y dos maestras** | El dominio dice un grupo, una guía | **Decidido al aprobar:** un grupo tiene varias maestras pero **una sola principal**. El invariante 4 no cambia: se suman "otra maestra del curso" y "reemplazo" al equipo del grupo, y el grupo declara los niveles que reúne |
 | 5 | **Permisos "por módulo y por tipo de dato"** | Se puede hacer como reglas fijas en la base o como una matriz que la escuela edita | Reglas fijas, acordadas en el taller y mostradas en pantalla. Una matriz editable sobre datos de niños es el lugar más fácil para una filtración |
 | 6 | **Fichas para todas las familias en febrero** | Lo conversado antes era partir con un curso piloto | Mandar la ficha primero a un curso, una semana, y después al resto. El consentimiento y el soporte tienen que estar listos en febrero, no en marzo |
 
@@ -150,10 +152,12 @@ Lo que hace falta para que haya datos reales, sea cual sea el módulo.
 - Correo de recuperación de contraseña desde una cuenta de la escuela.
 - Cerrar la creación de escuelas; páginas de error; "Mi cuenta".
 - Corregir lo que hoy solo se puede crear: niños, familias, encuentros, festividades.
-- **Roles** (RF-A02): Gestión y Secretaría, y separar del rol de administración la gestión
-  de usuarios. El equipo pedagógico del grupo y los reemplazos son asignaciones al grupo
-  con fecha de término, sobre `grupo_maestros`.
-- **Dos administradores** (RF-A03): la base impide quitar al penúltimo.
+- [x] **Roles** (RF-A02): Gestión y Secretaría, y separar del rol de administración la
+  gestión de usuarios, que pasa al administrador máster. El equipo del grupo (principal,
+  otras maestras, especialistas, reemplazos con fecha de término) va sobre
+  `grupo_maestros`. Hecho en 0015–0016, PRP-006.
+- [x] **Dos administradores** (RF-A03): la base impide quedar sin máster y bajar de dos.
+  Con uno solo, Miembros avisa que falta el respaldo. Hecho en 0016.
 - **Visor de auditoría de la escuela** (RF-A04): ya se registra, falta la pantalla.
 
 ### Etapa 2 — Fichas en línea

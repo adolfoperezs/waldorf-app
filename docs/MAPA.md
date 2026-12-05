@@ -157,6 +157,21 @@ Leído de las políticas de seguridad aplicadas hoy en producción.
 
 ✏️ lee y cambia · 👁️ solo lee · 🔸 solo lo suyo · — nada
 
+La columna **Administración** vale también para el **administrador máster**, que además es
+el único que da roles al equipo, invita a cualquier rol, ve la auditoría y descarga el
+respaldo. Los otros dos estamentos de gestión (0016) se leen así:
+
+| | Gestión | Secretaría |
+|---|:-:|:-:|
+| Año, épocas, encuentros, grupos y su equipo, comisiones, campañas | ✏️ | 👁️ |
+| Encuentros internos del equipo | ✏️ | — |
+| Familias, niños, miembros, correo y teléfono | 👁️ | 👁️ |
+| Acuerdos, aportes y panel económico | — | — |
+| Informes de desarrollo | — | — |
+
+La tabla completa, con los nueve roles, está en la aplicación: Plataforma → Roles y
+permisos (`src/features/plataforma/lib/matriz.ts`).
+
 | Dato | Administración | Colegio de maestros | Maestras | Familia |
 |---|:-:|:-:|:-:|:-:|
 | Datos de la escuela | ✏️ | ✏️ | 👁️ | 👁️ |
@@ -164,23 +179,23 @@ Leído de las políticas de seguridad aplicadas hoy en producción.
 | Encuentros públicos | ✏️ | ✏️ | 👁️ | 👁️ |
 | Encuentros internos del equipo | ✏️ | ✏️ | — | — |
 | Inscribirse a un encuentro | 🔸 | 🔸 | 🔸 | 🔸 |
-| Ciclos, grupos y sus maestras | ✏️ | ✏️ | 👁️ | 👁️ |
+| Ciclos, grupos y su equipo ¹⁰ | ✏️ | ✏️ | 👁️ | 👁️ |
 | Ritmo semanal en borrador | ✏️ | ✏️ | ✏️ de su grupo | — |
 | Ritmo semanal publicado | ✏️ | ✏️ | ✏️ de su grupo, 👁️ el resto | 👁️ |
 | Comisiones y sus integrantes | ✏️ | ✏️ | 👁️ | 👁️ |
 | Campañas | ✏️ | ✏️ | 👁️ ¹ | 👁️ ¹ |
-| Miembros de la escuela | ✏️ | 👁️ | 🔸 | 🔸 |
+| Miembros de la escuela | ✏️ solo el máster ⁹ | 👁️ | 🔸 | 🔸 |
 | Nombres de otras personas | 👁️ | 👁️ | — | 🔸 su familia y las del curso de su hijo ⁷ |
 | Correo y teléfono de otras personas | 👁️ ⁴ | — | — | — |
-| Invitaciones | ✏️ | — | — | — |
+| Invitaciones | ✏️ ⁹ | — | — | — |
 | Familias | ✏️ | — | — | 🔸 |
 | Niños | ✏️ | — | 🔸 de su grupo ² | 🔸 sus hijos ³ y los nombres de sus compañeros ⁷ |
-| Informes de desarrollo | — | 👁️ | ✏️ de su grupo ⁸ | 🔸 los compartidos de sus hijos |
+| Informes de desarrollo | — (tampoco el máster) | 👁️ | ✏️ de su grupo ⁸ ¹⁰ | 🔸 los compartidos de sus hijos |
 | Tramos de aporte | ✏️ | 👁️ | 👁️ | 👁️ |
 | Acuerdos y aportes | ✏️ | — | — | 🔸 ⁵ |
 | Panel económico (sumas, sin familias) | 👁️ | — ⁶ | — ⁶ | — ⁶ |
 | Avance de las campañas | 👁️ | 👁️ | 👁️ | 👁️ |
-| Auditoría | 👁️ | — | — | — |
+| Auditoría | 👁️ solo el máster | — | — | — |
 
 1. Quien integra una comisión puede además gestionar las campañas de **esa** comisión. Lo
    da la relación `comision_miembros`, no el rol.
@@ -206,8 +221,15 @@ Leído de las políticas de seguridad aplicadas hoy en producción.
    de sus apoderados, solo para familias con un hijo en ese grupo. Ver la excepción en
    `PRIVACY.md`.
 
+9. Desde 0016 los roles del equipo los da y los quita solo el administrador máster. La
+   administración suma y quita familias, e invita solo a familias. Una escuela no puede
+   quedar sin máster, ni bajar de dos una vez que los tiene.
+10. El equipo de un grupo: la guía (principal, una sola), otras maestras del curso,
+   especialistas y reemplazos. Todos ven a los niños del grupo y su ritmo; el reemplazo no
+   lee ni escribe informes.
+
 Además, **cualquier persona con cuenta puede crear una escuela nueva**, y queda como su
-administración. Es el único punto del sistema que se salta la RLS, a propósito.
+administrador máster. Es el único punto del sistema que se salta la RLS, a propósito.
 
 ---
 

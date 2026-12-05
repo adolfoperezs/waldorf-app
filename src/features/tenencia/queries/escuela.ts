@@ -54,14 +54,26 @@ export async function misEscuelas(): Promise<Pick<Escuela, 'id' | 'slug' | 'nomb
   return data ?? []
 }
 
-/** Roles de la persona en una escuela. Vacio si no es miembro. */
+/**
+ * Roles de la persona en una escuela. Vacio si no es miembro.
+ *
+ * Aqui el filtro por `perfil_id` SI hace falta, y no por seguridad: quien
+ * gestiona la escuela puede leer las membresias de todos
+ * (membresias_select_gestor), asi que sin el volverian los roles de toda la
+ * escuela y la interfaz le mostraria a cada gestor lo que es de otros.
+ */
 export async function misRoles(escuelaId: string): Promise<Rol[]> {
   const supabase = await crearClienteServidor()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+  if (!user) return []
 
   const { data } = await supabase
     .from('membresias')
     .select('rol')
     .eq('escuela_id', escuelaId)
+    .eq('perfil_id', user.id)
     .eq('activa', true)
 
   return (data ?? []).map((fila) => fila.rol)

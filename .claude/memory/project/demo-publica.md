@@ -6,8 +6,8 @@ comision y les pidio usuario y contrasena. "Dejemos eso liberado."
 - La demo sigue siendo una escuela comun, con la misma RLS. **Nada se abre para `anon`
   sobre las tablas.** Quien visita entra con la SESION de una cuenta sintetica.
 - `/demostracion` (publica) lista las vistas y cada boton entra. Las vistas son dato:
-  `app.cuentas_demo`, que solo escribe el seed. Hoy: administracion, maestro de 3°,
-  familia, comision de economia.
+  `app.cuentas_demo`, que solo escribe el seed. Hoy: administrador master, gestion,
+  secretaria, maestro de 3°, familia, comision de economia.
 - `entrar_a_demo(slug, papel)` es la unica funcion que `anon` puede llamar y que entrega
   una credencial: le pone una clave NUEVA a la cuenta y la devuelve al servidor, que
   inicia la sesion. Sin clave guardada, sin variable de entorno, sin service_role. Cada
