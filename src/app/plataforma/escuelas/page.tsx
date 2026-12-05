@@ -18,11 +18,17 @@ export default async function PaginaEscuelasDePlataforma() {
 
   return (
     <div className="space-y-8">
-      <header className="space-y-1">
-        <h1 className="font-titulo text-3xl">Escuelas</h1>
-        <p className="text-texto-suave">
-          {escuelas.length} {escuelas.length === 1 ? 'escuela' : 'escuelas'} en la plataforma.
-        </p>
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div className="space-y-1">
+          <h1 className="font-titulo text-3xl">Escuelas</h1>
+          <p className="text-texto-suave">
+            {escuelas.length} {escuelas.length === 1 ? 'escuela' : 'escuelas'} en la plataforma.
+            Solo desde aquí se da de alta una nueva.
+          </p>
+        </div>
+        <Link href="/nueva-escuela" className={clasesBoton('primario')}>
+          Dar de alta una escuela
+        </Link>
       </header>
 
       <ul className="space-y-4">

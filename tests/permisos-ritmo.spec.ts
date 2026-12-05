@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
+import { hacerAdminDePlataforma } from './ayuda/plataforma'
 
 /**
  * Quien puede ver y hacer que dentro de UNA MISMA escuela.
@@ -46,6 +47,8 @@ let eventoInternoId: string
 test.beforeAll(async () => {
   const admin = await registrar('gestora')
   gestor = admin.cliente
+  // 0017: las escuelas las da de alta la administracion de la plataforma.
+  hacerAdminDePlataforma(`gestora.${CORRIDA}@ejemplo.cl`)
 
   const { data: id, error: errorEscuela } = await gestor.rpc('crear_escuela', {
     p_slug: `permisos-${CORRIDA}`,

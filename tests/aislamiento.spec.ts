@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
+import { hacerAdminDePlataforma } from './ayuda/plataforma'
 
 /**
  * Test de aislamiento entre escuelas.
@@ -53,6 +54,9 @@ async function montarEscuela(etiqueta: string): Promise<Escuela> {
     options: { data: { nombre_completo: `Maestra ${etiqueta}` } },
   })
   expect(errorAlta, `alta de usuario ${etiqueta}`).toBeNull()
+
+  // 0017: las escuelas las da de alta la administracion de la plataforma.
+  hacerAdminDePlataforma(`${etiqueta}.${CORRIDA}@ejemplo.cl`)
 
   // B1 + B2: sin public.crear_escuela esto era imposible. No hay politica de
   // INSERT en escuelas, y membresias exigia ser ya administracion.

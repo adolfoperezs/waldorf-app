@@ -42,8 +42,18 @@ set local role authenticated;
 select set_config('request.jwt.claims',
   '{"sub":"a0000000-0000-4000-8000-000000000001","role":"authenticated"}', true);
 
+-- Desde 0017 solo la administracion de la plataforma da de alta escuelas:
+-- quien crea la de prueba lo es mientras dura el alta, y nada mas.
+reset role;
+insert into app.administradores_plataforma (perfil_id) values ('a0000000-0000-4000-8000-000000000001');
+set local role authenticated;
+
 select set_config('prueba.escuela',
   public.crear_escuela('prueba-0007', 'Escuela de Prueba 0007')::text, true);
+
+reset role;
+delete from app.administradores_plataforma where perfil_id = 'a0000000-0000-4000-8000-000000000001';
+set local role authenticated;
 
 with c as (
   insert into public.ciclos (escuela_id, nombre, modalidad, acento, orden)

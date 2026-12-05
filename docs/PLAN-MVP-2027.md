@@ -150,7 +150,9 @@ Lo que hace falta para que haya datos reales, sea cual sea el módulo.
   prueba, con la demostración. Las 14 migraciones desde cero.
 - Respaldo diario cifrado y un ensayo de restauración. Latido para que la base no se pause.
 - Correo de recuperación de contraseña desde una cuenta de la escuela.
-- Cerrar la creación de escuelas; páginas de error; "Mi cuenta".
+- [x] Cerrar la creación de escuelas (0017) y páginas de error, cargando y no encontrado.
+  Cabeceras de seguridad. PRP-007.
+- "Mi cuenta": nombre, teléfono y contraseña propios.
 - Corregir lo que hoy solo se puede crear: niños, familias, encuentros, festividades.
 - [x] **Roles** (RF-A02): Gestión y Secretaría, y separar del rol de administración la
   gestión de usuarios, que pasa al administrador máster. El equipo del grupo (principal,
@@ -158,7 +160,8 @@ Lo que hace falta para que haya datos reales, sea cual sea el módulo.
   `grupo_maestros`. Hecho en 0015–0016, PRP-006.
 - [x] **Dos administradores** (RF-A03): la base impide quedar sin máster y bajar de dos.
   Con uno solo, Miembros avisa que falta el respaldo. Hecho en 0016.
-- **Visor de auditoría de la escuela** (RF-A04): ya se registra, falta la pantalla.
+- [x] **Visor de auditoría de la escuela** (RF-A04): el máster ve quién hizo qué y cuándo,
+  sin el contenido. PRP-007.
 
 ### Etapa 2 — Fichas en línea
 

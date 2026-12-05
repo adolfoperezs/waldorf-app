@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { hacerAdminDePlataforma } from './ayuda/plataforma'
 import { createClient } from '@supabase/supabase-js'
 
 /**
@@ -36,7 +37,10 @@ test('alta de cuenta, alta de escuela y entrada a la escuela', async ({ page }) 
     page.getByRole('heading', { name: 'Todavía no tienes escuelas' }),
   ).toBeVisible()
 
-  await page.getByRole('link', { name: 'Crear una escuela' }).click()
+  // 0017: las escuelas las da de alta la administracion de la plataforma.
+  hacerAdminDePlataforma(CORREO)
+  await page.reload()
+  await page.getByRole('link', { name: 'Dar de alta una escuela' }).click()
 
   await page.getByLabel('Nombre de la escuela').fill('Escuela Waldorf Kimun')
   await page.getByLabel('Identificador en la dirección').fill(SLUG)

@@ -54,6 +54,23 @@ supabase db push
 Luego corre las tres consultas de verificación de
 `.claude/skills/tenancy-guard/SKILL.md`. Las tres deben devolver cero filas.
 
+### Primer administrador de la plataforma
+
+Desde `0017` solo la administración de la plataforma da de alta escuelas, y en una base
+recién creada no hay ninguna: `0012` la siembra desde la escuela más antigua, y todavía no
+existe. Nadie puede nombrarse a sí mismo por la API, a propósito. Se siembra **una sola
+vez**, como `postgres`, desde el editor SQL del panel de Supabase o la API de gestión:
+
+```sql
+-- La persona ya creó su cuenta en /signup con este correo.
+insert into app.administradores_plataforma (perfil_id)
+select id from auth.users where email = 'CORREO-DE-LA-PERSONA';
+```
+
+Desde ahí, esa persona suma al segundo administrador desde Plataforma → Personas y da de
+alta la escuela desde Plataforma → Escuelas. Nunca se hace desde la aplicación ni con la
+`service_role`.
+
 ## 5. Primeros prompts para Claude Code
 
 En este orden, uno por sesión:

@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { vistasDeDemo } from '@/features/demostracion/queries/vistas'
+import { soyAdminPlataforma } from '@/features/plataforma/queries/plataforma'
 import { misEscuelas } from '@/features/tenencia/queries/escuela'
 import { crearClienteServidor } from '@/shared/supabase/cliente-servidor'
 import { Boton } from '@/shared/ui/boton'
@@ -42,7 +43,7 @@ export default async function Inicio() {
     )
   }
 
-  const escuelas = await misEscuelas()
+  const [escuelas, adminPlataforma] = await Promise.all([misEscuelas(), soyAdminPlataforma()])
 
   // Quien pertenece a una sola escuela entra directo: es el caso mayoritario.
   if (escuelas.length === 1) redirect(`/${escuelas[0].slug}`)
@@ -74,9 +75,11 @@ export default async function Inicio() {
         </p>
       )}
 
-      <Link href="/nueva-escuela">
-        <Boton variante="suave">Crear una escuela</Boton>
-      </Link>
+      {adminPlataforma && (
+        <Link href="/nueva-escuela">
+          <Boton variante="suave">Dar de alta una escuela</Boton>
+        </Link>
+      )}
     </div>
   )
 }

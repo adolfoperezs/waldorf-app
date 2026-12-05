@@ -228,8 +228,9 @@ permisos (`src/features/plataforma/lib/matriz.ts`).
    especialistas y reemplazos. Todos ven a los niños del grupo y su ritmo; el reemplazo no
    lee ni escribe informes.
 
-Además, **cualquier persona con cuenta puede crear una escuela nueva**, y queda como su
-administrador máster. Es el único punto del sistema que se salta la RLS, a propósito.
+Además, **solo la administración de la plataforma da de alta una escuela** (0017), y queda
+como su primer administrador máster hasta que la escuela tenga los suyos. `crear_escuela`
+es el único punto del sistema que se salta la RLS, a propósito.
 
 ---
 
@@ -308,14 +309,14 @@ de Postgres**.
 
 ```mermaid
 flowchart TB
-    A["Alguien crea su cuenta"] --> B["Crea la escuela<br/>crear_escuela"]
-    B --> C["Queda como<br/>Administración"]
+    A["La administración de la plataforma"] --> B["Da de alta la escuela<br/>crear_escuela"]
+    B --> C["Queda como<br/>administrador máster"]
     B --> D["Se clonan las comisiones<br/>de la plantilla"]
     C --> E["Crea el año escolar"]
     E --> F["Lo activa<br/>activar_anio"]
     F --> G["Carga la plantilla<br/>materializar_plantilla"]
     G --> H["Épocas repartidas en el año<br/>festividades · minuta semanal"]
-    C --> I["Invita a maestras<br/>desde Miembros"]
+    C --> I["Invita al equipo y a dos másters<br/>de la escuela, desde Miembros"]
     C --> J["Carga ciclos y grupos<br/>y asigna maestras guía"]
     J --> K["Suma familias con sus niños<br/>sumar_familia"]
 ```

@@ -40,6 +40,10 @@ values ('33333333-3333-3333-3333-333333333333',
         '00000000-0000-0000-0000-000000000000',
         'authenticated', 'authenticated', 'familia@ejemplo.cl', 'x', now(), now());
 
+-- Desde 0017 solo la administracion de la plataforma da de alta escuelas.
+insert into app.administradores_plataforma (perfil_id)
+values ('11111111-1111-1111-1111-111111111111');
+
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"11111111-1111-1111-1111-111111111111"}';
 

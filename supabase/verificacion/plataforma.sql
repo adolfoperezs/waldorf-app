@@ -30,8 +30,18 @@ set local role authenticated;
 select set_config('request.jwt.claims',
   '{"sub":"e0000000-0000-4000-8000-000000000002","role":"authenticated"}', true);
 
+-- Desde 0017 solo la administracion de la plataforma da de alta escuelas:
+-- quien crea la de prueba lo es mientras dura el alta, y nada mas.
+reset role;
+insert into app.administradores_plataforma (perfil_id) values ('e0000000-0000-4000-8000-000000000002');
+set local role authenticated;
+
 select set_config('prueba.escuela',
   public.crear_escuela('prueba-0012', 'Escuela de Prueba 0012')::text, true);
+
+reset role;
+delete from app.administradores_plataforma where perfil_id = 'e0000000-0000-4000-8000-000000000002';
+set local role authenticated;
 
 insert into public.membresias (escuela_id, perfil_id, rol)
 values (current_setting('prueba.escuela')::uuid, 'e0000000-0000-4000-8000-000000000003', 'familia');
@@ -245,8 +255,44 @@ begin
   end if;
 end $$;
 
+-- === 0017: solo la administracion de la plataforma da de alta escuelas ===
+
+-- Una cuenta comun, aunque administre una escuela, no crea otra.
+select set_config('request.jwt.claims',
+  '{"sub":"e0000000-0000-4000-8000-000000000002","role":"authenticated"}', true);
+
+do $$
+begin
+  perform public.crear_escuela('prueba-0017-ajena', 'No deberia existir');
+  raise exception 'FALLO: una cuenta que no es de plataforma creo una escuela';
+exception when insufficient_privilege then null;
+end $$;
+
+-- La administracion de la plataforma si, y queda como su primer master.
+select set_config('request.jwt.claims',
+  '{"sub":"e0000000-0000-4000-8000-000000000001","role":"authenticated"}', true);
+
+do $$
+declare
+  v_escuela uuid;
+begin
+  v_escuela := public.crear_escuela('prueba-0017', 'Escuela de Prueba 0017');
+  if (select count(*) from public.membresias m
+      where m.escuela_id = v_escuela and m.perfil_id = auth.uid()
+        and m.rol = 'admin_master') <> 1 then
+    raise exception 'FALLO: quien da de alta la escuela no queda como master';
+  end if;
+end $$;
+
 reset role;
 
-select 'OK: todas las pruebas de 0012 pasaron' as resultado;
+do $$
+begin
+  if (select count(*) from public.escuelas where slug = 'prueba-0017-ajena') <> 0 then
+    raise exception 'FALLO: quedo creada la escuela de una cuenta comun';
+  end if;
+end $$;
+
+select 'OK: todas las pruebas de 0012 y 0017 pasaron' as resultado;
 
 rollback;

@@ -30,3 +30,21 @@ RLS habria destruido la garantia de aislamiento que es el producto.
 `app.exigir_admin_plataforma()`, `app.registrar_plataforma(...)` y su caso en
 `supabase/verificacion/plataforma.sql`. Relacionado: [[aislamiento-rls]],
 [[rpc-en-public-no-en-app]].
+
+## Desde 0017: solo la plataforma da de alta escuelas (2026-12-05)
+
+`crear_escuela` exige `app.es_admin_plataforma()`. Quien la crea queda como primer
+administrador master; el traspaso es invitar a dos masters de la escuela y retirarse
+(el trigger de masters lo permite cuando quedan dos). En una base vacia el primer
+administrador de plataforma se siembra una vez como postgres: `docs/SETUP.md`.
+
+Los archivos de `supabase/verificacion/` nombran administradora de plataforma a quien
+crea su escuela de prueba SOLO mientras dura el alta (`reset role` + insert, y delete
+despues). Un archivo nuevo tiene que hacer lo mismo o su `crear_escuela` falla con 42501.
+Las pruebas de Playwright usan `tests/ayuda/plataforma.ts` (psql en el contenedor local);
+ese cambio NO se pudo correr: no hay Docker en la maquina del usuario.
+
+**Alternativa que quedo sin hacer** (mi opinion, no decision del usuario): que la
+plataforma cree la escuela SIN quedar de miembro y entregue un enlace de invitacion para
+su primer master. Es mas fiel a "sin puerta trasera", pero cambia el alta y todas las
+pruebas. Proponerla si se suma una segunda escuela.

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { hacerAdminDePlataforma } from './ayuda/plataforma'
 
 /**
  * Fase 1 del roadmap, de punta a punta y en ventana de telefono.
@@ -64,7 +65,10 @@ test.beforeAll(async ({ browser }) => {
   await page.getByLabel('Contraseña').fill(CLAVE)
   await page.getByRole('button', { name: 'Crear cuenta' }).click()
 
-  await page.getByRole('link', { name: 'Crear una escuela' }).click()
+  // 0017: las escuelas las da de alta la administracion de la plataforma.
+  hacerAdminDePlataforma(CORREO)
+  await page.reload()
+  await page.getByRole('link', { name: 'Dar de alta una escuela' }).click()
   await page.getByLabel('Nombre de la escuela').fill('Escuela del Ritmo')
   await page.getByLabel('Identificador en la dirección').fill(SLUG)
   await page.getByRole('button', { name: 'Crear la escuela' }).click()

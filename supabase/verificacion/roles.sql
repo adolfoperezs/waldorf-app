@@ -22,8 +22,18 @@ set local role authenticated;
 select set_config('request.jwt.claims',
   '{"sub":"16000000-0000-4000-8000-000000000001","role":"authenticated"}', true);
 
+-- Desde 0017 solo la administracion de la plataforma da de alta escuelas:
+-- quien crea la de prueba lo es mientras dura el alta, y nada mas.
+reset role;
+insert into app.administradores_plataforma (perfil_id) values ('16000000-0000-4000-8000-000000000001');
+set local role authenticated;
+
 select set_config('prueba.escuela',
   public.crear_escuela('prueba-0016', 'Escuela de Prueba 0016')::text, true);
+
+reset role;
+delete from app.administradores_plataforma where perfil_id = '16000000-0000-4000-8000-000000000001';
+set local role authenticated;
 
 do $$
 begin
@@ -344,8 +354,18 @@ end $$;
 
 select set_config('request.jwt.claims',
   '{"sub":"16000000-0000-4000-8000-000000000008","role":"authenticated"}', true);
+-- Desde 0017 solo la administracion de la plataforma da de alta escuelas:
+-- quien crea la de prueba lo es mientras dura el alta, y nada mas.
+reset role;
+insert into app.administradores_plataforma (perfil_id) values ('16000000-0000-4000-8000-000000000008');
+set local role authenticated;
+
 select set_config('prueba.otra',
   public.crear_escuela('prueba-0016-otra', 'Otra Escuela 0016')::text, true);
+
+reset role;
+delete from app.administradores_plataforma where perfil_id = '16000000-0000-4000-8000-000000000008';
+set local role authenticated;
 
 select set_config('request.jwt.claims',
   '{"sub":"16000000-0000-4000-8000-000000000001","role":"authenticated"}', true);

@@ -8,7 +8,10 @@ import { crearEscuelaSchema } from '../schemas/escuela'
 import { estadoInicial, type EstadoFormulario } from '@/shared/lib/formulario'
 
 /**
- * Alta de una escuela y de su primer administrador.
+ * Alta de una escuela y de su primer administrador master.
+ *
+ * Solo la administracion de la plataforma (0017): lo decide `crear_escuela`
+ * en la base, que rechaza con 42501 a cualquier otra cuenta.
  *
  * Llama a `app.crear_escuela`, que hace las dos escrituras en una sola
  * transaccion con SECURITY DEFINER. Es el unico punto del sistema donde se
@@ -60,6 +63,12 @@ export async function crearEscuela(
       return {
         ...estadoInicial,
         errores: { slug: ['Ese identificador ya está tomado'] },
+      }
+    }
+    if (error.code === '42501') {
+      return {
+        ...estadoInicial,
+        error: 'Las escuelas las da de alta la administración de la plataforma.',
       }
     }
     return {
