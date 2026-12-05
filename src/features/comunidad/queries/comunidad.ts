@@ -29,14 +29,28 @@ export type GrupoConCiclo = {
   id: string
   nombre: string
   anio_cohorte: number
+  /** Los niveles que reune, si es multigrado. Vacio si es de un solo nivel. */
+  niveles: string[]
   ciclo_id: string | null
   ciclo: { nombre: string; modalidad: Modalidad; acento: string } | null
 }
 
-export type Guia = { grupoId: string; perfilId: string; nombre: string; desde: string }
+export type TipoMaestro = Enums['tipo_maestro']
+
+/** Alguien del equipo de un grupo: la guia (principal) o cualquiera de los demas. */
+export type IntegranteDeEquipo = {
+  id: string
+  grupoId: string
+  perfilId: string
+  nombre: string
+  tipo: TipoMaestro
+  materia: string | null
+  desde: string
+  hasta: string | null
+}
 
 const COLUMNAS_GRUPO =
-  'id, nombre, anio_cohorte, ciclo_id, ciclo:ciclos!grupos_ciclo_fk(nombre, modalidad, acento)'
+  'id, nombre, anio_cohorte, niveles, ciclo_id, ciclo:ciclos!grupos_ciclo_fk(nombre, modalidad, acento)'
 
 export async function ciclosDeEscuela(escuelaId: string): Promise<Ciclo[]> {
   const supabase = await crearClienteServidor()
@@ -68,42 +82,62 @@ export async function gruposPorIds(ids: string[]): Promise<GrupoConCiclo[]> {
   return (data as GrupoConCiclo[] | null) ?? []
 }
 
-/** Maestros guia vigentes hoy, uno por grupo como mucho (invariante 4). */
-export async function guiasVigentes(escuelaId: string, hoy: string): Promise<Guia[]> {
+/**
+ * El equipo vigente de cada grupo: la guia (una por grupo, invariante 4), las
+ * otras maestras del curso, los especialistas y los reemplazos.
+ */
+export async function equiposVigentes(
+  escuelaId: string,
+  hoy: string,
+): Promise<IntegranteDeEquipo[]> {
   const supabase = await crearClienteServidor()
   const { data } = await supabase
     .from('grupo_maestros')
-    .select('grupo_id, perfil_id, desde, perfiles(nombre_completo)')
+    .select('id, grupo_id, perfil_id, tipo, materia, desde, hasta, perfiles(nombre_completo)')
     .eq('escuela_id', escuelaId)
-    .eq('tipo', 'guia')
     .lte('desde', hoy)
     .or(`hasta.is.null,hasta.gte.${hoy}`)
-  return (data ?? []).map((fila) => ({
-    grupoId: fila.grupo_id,
-    perfilId: fila.perfil_id,
-    nombre: fila.perfiles?.nombre_completo ?? 'Sin nombre',
-    desde: fila.desde,
-  }))
+  return (data ?? [])
+    .map((fila) => ({
+      id: fila.id,
+      grupoId: fila.grupo_id,
+      perfilId: fila.perfil_id,
+      nombre: fila.perfiles?.nombre_completo ?? 'Sin nombre',
+      tipo: fila.tipo,
+      materia: fila.materia,
+      desde: fila.desde,
+      hasta: fila.hasta,
+    }))
+    .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'))
 }
 
-/** Los grupos donde esta persona es maestra vigente (guia o especialidad). */
+/**
+ * Los grupos donde esta persona esta en el equipo hoy.
+ *
+ * `sinReemplazos` deja solo aquellos donde ensena de forma estable: un
+ * reemplazo ve al curso y su ritmo, pero no los informes de desarrollo
+ * (app.ensena_en_grupo, 0016).
+ */
 export async function idsDeMisGrupos(
   escuelaId: string,
   perfilId: string,
   hoy: string,
+  { sinReemplazos = false }: { sinReemplazos?: boolean } = {},
 ): Promise<string[]> {
   const supabase = await crearClienteServidor()
-  const { data } = await supabase
+  let consulta = supabase
     .from('grupo_maestros')
     .select('grupo_id')
     .eq('escuela_id', escuelaId)
     .eq('perfil_id', perfilId)
     .lte('desde', hoy)
     .or(`hasta.is.null,hasta.gte.${hoy}`)
+  if (sinReemplazos) consulta = consulta.neq('tipo', 'reemplazo')
+  const { data } = await consulta
   return [...new Set((data ?? []).map((fila) => fila.grupo_id))]
 }
 
-/** Quienes pueden ser maestra guia: miembros con un rol del equipo pedagogico. */
+/** Quienes pueden estar en el equipo de un grupo: miembros con un rol del equipo pedagogico. */
 export async function maestrosDisponibles(escuelaId: string) {
   const supabase = await crearClienteServidor()
   const { data } = await supabase

@@ -20,7 +20,7 @@ export function FormularioGrupo({
 }: {
   accion: Accion
   ciclos: Ciclo[]
-  grupo?: { nombre: string; ciclo_id: string | null; anio_cohorte: number }
+  grupo?: { nombre: string; ciclo_id: string | null; anio_cohorte: number; niveles: string[] }
   anioSugerido: number
 }) {
   const [estado, enviar] = useActionState(accion, estadoInicial)
@@ -64,6 +64,15 @@ export function FormularioGrupo({
         ayuda="El año en que esta cohorte entró a su primer año. Ordena los grupos de menor a mayor."
         required
         errores={estado.errores?.anioCohorte}
+      />
+
+      <Campo
+        id="niveles"
+        etiqueta="Niveles que reúne (opcional)"
+        placeholder="3°, 4°, 5°"
+        defaultValue={grupo?.niveles.join(', ')}
+        ayuda="Solo si es un grupo multigrado: los niveles, separados por coma. Si es de un solo nivel, déjalo vacío."
+        errores={estado.errores?.niveles}
       />
 
       {estado.error && (

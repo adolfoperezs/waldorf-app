@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
+import { ROLES_INVITABLES } from '@/features/tenencia/lib/roles'
 import { estadoInicial, type EstadoFormulario } from '@/shared/lib/formulario'
 import { crearClienteServidor } from '@/shared/supabase/cliente-servidor'
 
@@ -14,19 +15,14 @@ import { crearClienteServidor } from '@/shared/supabase/cliente-servidor'
  */
 
 const uuid = z.uuid()
-const ROLES = [
-  'administracion',
-  'colegio_maestros',
-  'maestro_guia',
-  'maestro_especialidad',
-  'comision',
-  'familia',
-] as const
+const ROLES = ROLES_INVITABLES
 
 function traducir(codigo: string | undefined, aSiMismo: string): string {
   if (codigo === '42501') return 'Solo la administración de la plataforma puede hacer esto.'
   if (codigo === '22023') return aSiMismo
   if (codigo === 'P0002') return 'Ese registro ya no existe.'
+  // cuidar_masters (0016)
+  if (codigo === '23514') return 'La escuela necesita al menos dos administradores máster.'
   return 'No pudimos hacer el cambio. Inténtalo de nuevo.'
 }
 

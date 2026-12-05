@@ -27,7 +27,7 @@ export default async function LayoutEscuela({
   params: Promise<{ slug: string }>
 }) {
   const { slug } = await params
-  const { escuela, roles, esGestor, esAdministracion } = await cargarEscuela(slug)
+  const { escuela, roles, esGestor, esAdministracion, veFamilias } = await cargarEscuela(slug)
   const escuelas = await misEscuelas()
 
   // El nombre sale de los metadatos de la cuenta: sin otra consulta a la base.
@@ -79,8 +79,8 @@ export default async function LayoutEscuela({
       titulo: 'Día a día',
       enlaces: [
         ...si(tieneCurso, { href: `${base}/ritmo`, texto: 'Mi curso', icono: 'curso' }),
-        // Los informes son de quien ensena y del colegio de maestros: la
-        // administracion no los ve (nivel Sensible, docs/PRIVACY.md).
+        // Los informes son de quien ensena y del colegio de maestros: ni el
+        // master ni la administracion los ven (nivel Sensible, docs/PRIVACY.md).
         ...si(escribeInformes, { href: `${base}/informes`, texto: 'Informes', icono: 'informes' }),
         { href: `${base}/calendario`, texto: 'Calendario', icono: 'calendario' },
         { href: `${base}/eventos`, texto: 'Encuentros', icono: 'encuentros' },
@@ -90,10 +90,10 @@ export default async function LayoutEscuela({
     {
       titulo: 'Comunidad',
       enlaces: [
-        ...si(esAdministracion, { href: `${base}/familias`, texto: 'Familias', icono: 'familias' }),
+        ...si(veFamilias, { href: `${base}/familias`, texto: 'Familias', icono: 'familias' }),
         ...si(esGestor, { href: `${base}/grupos`, texto: 'Grupos', icono: 'grupos' }),
         ...si(esGestor, { href: `${base}/comisiones`, texto: 'Comisiones', icono: 'comisiones' }),
-        ...si(esAdministracion, { href: `${base}/miembros`, texto: 'Miembros', icono: 'miembros' }),
+        ...si(veFamilias, { href: `${base}/miembros`, texto: 'Miembros', icono: 'miembros' }),
       ],
     },
     {

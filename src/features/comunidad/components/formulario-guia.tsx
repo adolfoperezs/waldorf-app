@@ -23,8 +23,8 @@ export function FormularioGuia({
   if (maestros.length === 0) {
     return (
       <p className="text-texto-suave">
-        Todavía no hay nadie del equipo pedagógico en la escuela. Invita a la
-        maestra desde Miembros, con el rol de maestra o maestro guía, y vuelve aquí.
+        Todavía no hay nadie del equipo pedagógico en la escuela. El administrador
+        máster invita a la maestra desde Miembros, con el rol de maestra o maestro guía.
       </p>
     )
   }
@@ -35,7 +35,7 @@ export function FormularioGuia({
         id="perfilId"
         etiqueta="Maestra o maestro guía"
         defaultValue={actual ?? maestros[0].id}
-        ayuda="Acompaña al grupo durante años. Si cambia, la anterior queda en la historia del grupo, no se borra."
+        ayuda="Es la maestra principal del grupo, y es una sola: lo acompaña durante años. Si cambia, la anterior queda en la historia del grupo, no se borra."
         errores={estado.errores?.perfilId}
       >
         {maestros.map((maestro) => (

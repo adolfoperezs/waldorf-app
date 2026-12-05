@@ -972,6 +972,7 @@ export type Database = {
           created_at: string
           escuela_id: string
           id: string
+          niveles: string[]
           nombre: string
           updated_at: string
         }
@@ -983,6 +984,7 @@ export type Database = {
           created_at?: string
           escuela_id: string
           id?: string
+          niveles?: string[]
           nombre: string
           updated_at?: string
         }
@@ -993,6 +995,7 @@ export type Database = {
           created_at?: string
           escuela_id?: string
           id?: string
+          niveles?: string[]
           nombre?: string
           updated_at?: string
         }
@@ -1844,6 +1847,9 @@ export type Database = {
         | "maestro_especialidad"
         | "comision"
         | "familia"
+        | "admin_master"
+        | "gestion"
+        | "secretaria"
       tipo_evento:
         | "jornada"
         | "asamblea"
@@ -1852,7 +1858,7 @@ export type Database = {
         | "reunion_comision"
         | "festividad"
         | "otro"
-      tipo_maestro: "guia" | "especialidad"
+      tipo_maestro: "guia" | "especialidad" | "curso" | "reemplazo"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -1994,6 +2000,9 @@ export const Constants = {
         "maestro_especialidad",
         "comision",
         "familia",
+        "admin_master",
+        "gestion",
+        "secretaria",
       ],
       tipo_evento: [
         "jornada",
@@ -2004,7 +2013,7 @@ export const Constants = {
         "festividad",
         "otro",
       ],
-      tipo_maestro: ["guia", "especialidad"],
+      tipo_maestro: ["guia", "especialidad", "curso", "reemplazo"],
     },
   },
 } as const

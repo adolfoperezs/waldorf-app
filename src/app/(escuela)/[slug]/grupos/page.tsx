@@ -6,20 +6,24 @@ import {
   cargarCiclosYGrupos,
   crearCiclo,
   crearGrupo,
+  quitarDelEquipo,
+  sumarAlEquipo,
 } from '@/features/comunidad/actions/grupos'
 import { ChipCiclo } from '@/features/comunidad/components/chip-ciclo'
 import { FormularioCiclo } from '@/features/comunidad/components/formulario-ciclo'
+import { FormularioEquipo } from '@/features/comunidad/components/formulario-equipo'
 import { FormularioGrupo } from '@/features/comunidad/components/formulario-grupo'
 import { FormularioGuia } from '@/features/comunidad/components/formulario-guia'
 import {
   ciclosDeEscuela,
+  equiposVigentes,
   gruposConCiclo,
-  guiasVigentes,
   maestrosDisponibles,
+  type IntegranteDeEquipo,
 } from '@/features/comunidad/queries/comunidad'
 import { NOMBRE_MODALIDAD } from '@/features/comunidad/schemas/comunidad'
 import type { ContextoEscuela } from '@/features/ritmo/actions/contexto'
-import { hoyEnEscuela } from '@/features/ritmo/lib/fechas'
+import { formatearDia, hoyEnEscuela } from '@/features/ritmo/lib/fechas'
 import { cargarEscuela } from '@/features/tenencia/queries/contexto'
 import { clasesAcento } from '@/shared/design/acentos'
 import { cn } from '@/shared/lib/utils'
@@ -28,8 +32,12 @@ import { PanelLateral } from '@/shared/ui/panel-lateral'
 import { Tarjeta } from '@/shared/ui/tarjeta'
 
 /**
- * Ciclos, grupos y maestra guia. Configuracion pedagogica: gestores
- * (administracion y colegio de maestros), como en docs/DOMAIN.md.
+ * Ciclos, grupos y el equipo de cada grupo. Configuracion pedagogica:
+ * gestores (master, administracion, gestion y colegio de maestros).
+ *
+ * Un grupo tiene una sola maestra principal, la guia (invariante 4 de
+ * docs/DOMAIN.md), y puede sumar otras maestras del curso, especialistas y
+ * reemplazos (0016).
  */
 export default async function PaginaGrupos({
   params,
@@ -47,14 +55,30 @@ export default async function PaginaGrupos({
   }
 
   const hoy = hoyEnEscuela(escuela.zona_horaria)
-  const [ciclos, grupos, guias, maestros] = await Promise.all([
+  const [ciclos, grupos, equipos, maestros] = await Promise.all([
     ciclosDeEscuela(escuela.id),
     gruposConCiclo(escuela.id),
-    guiasVigentes(escuela.id, hoy),
+    equiposVigentes(escuela.id, hoy),
     maestrosDisponibles(escuela.id),
   ])
 
-  const guiaDe = new Map(guias.map((g) => [g.grupoId, g]))
+  const guiaDe = new Map(equipos.filter((e) => e.tipo === 'guia').map((g) => [g.grupoId, g]))
+  const equipoDe = new Map<string, IntegranteDeEquipo[]>()
+  for (const integrante of equipos) {
+    if (integrante.tipo === 'guia') continue
+    equipoDe.set(integrante.grupoId, [...(equipoDe.get(integrante.grupoId) ?? []), integrante])
+  }
+
+  /** "Música", "Reemplazo hasta el 14 de marzo" u "Otra maestra del curso". */
+  const comoAcompana = (integrante: IntegranteDeEquipo) => {
+    if (integrante.tipo === 'especialidad') return integrante.materia ?? 'Especialidad'
+    if (integrante.tipo === 'reemplazo') {
+      return integrante.hasta
+        ? `Reemplazo hasta el ${formatearDia(integrante.hasta, escuela.idioma)}`
+        : 'Reemplazo'
+    }
+    return 'También del curso'
+  }
   const anioActual = Number(hoy.slice(0, 4))
 
   // Los grupos, por ciclo en el orden de la escuela; al final los que no tienen.
@@ -163,9 +187,11 @@ export default async function PaginaGrupos({
             <ul className="space-y-3">
               {seccion.grupos.map((grupo) => {
                 const guia = guiaDe.get(grupo.id)
+                const equipo = equipoDe.get(grupo.id) ?? []
                 return (
                   <li key={grupo.id}>
-                    <Tarjeta className="flex flex-wrap items-center justify-between gap-4">
+                    <Tarjeta className="space-y-4">
+                     <div className="flex flex-wrap items-center justify-between gap-4">
                       <div className="space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
                           <p className="font-titulo text-lg text-primario-oscuro">
@@ -177,6 +203,11 @@ export default async function PaginaGrupos({
                           {guia ? `Guía: ${guia.nombre}` : 'Sin maestra o maestro guía'}
                           {' · '}cohorte {grupo.anio_cohorte}
                         </p>
+                        {grupo.niveles.length > 0 && (
+                          <p className="text-sm text-texto-suave">
+                            Multigrado: {grupo.niveles.join(' · ')}
+                          </p>
+                        )}
                       </div>
 
                       <div className="flex flex-wrap gap-2">
@@ -193,6 +224,18 @@ export default async function PaginaGrupos({
                           />
                         </PanelLateral>
                         <PanelLateral
+                          titulo="Sumar al equipo"
+                          descripcion={grupo.nombre}
+                          variante="suave"
+                          disparador="Sumar al equipo"
+                        >
+                          <FormularioEquipo
+                            accion={sumarAlEquipo.bind(null, ctx, grupo.id)}
+                            maestros={maestros}
+                            hoy={hoy}
+                          />
+                        </PanelLateral>
+                        <PanelLateral
                           titulo="Editar grupo"
                           descripcion={grupo.nombre}
                           variante="fantasma"
@@ -206,6 +249,32 @@ export default async function PaginaGrupos({
                           />
                         </PanelLateral>
                       </div>
+                     </div>
+
+                      {equipo.length > 0 && (
+                        <ul className="space-y-2 border-t border-borde pt-3">
+                          {equipo.map((integrante) => (
+                            <li
+                              key={integrante.id}
+                              className="flex flex-wrap items-center justify-between gap-3 text-sm"
+                            >
+                              <span>
+                                {integrante.nombre}
+                                <span className="text-texto-suave">
+                                  {' · '}
+                                  {comoAcompana(integrante)}
+                                </span>
+                              </span>
+                              <BotonAccion
+                                accion={quitarDelEquipo.bind(null, ctx, integrante.id)}
+                                variante="fantasma"
+                              >
+                                Quitar
+                              </BotonAccion>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
                     </Tarjeta>
                   </li>
                 )

@@ -20,9 +20,10 @@ import { Tarjeta } from '@/shared/ui/tarjeta'
  * Informes de desarrollo, para quien los escribe: los ninos del grupo y los
  * informes de cada uno.
  *
- * La maestra ve los grupos donde ensena; el colegio de maestros, todos. La
- * administracion no entra: los informes son nivel Sensible (docs/PRIVACY.md)
- * y lo decide la base, no esta pagina (0013).
+ * La maestra ve los grupos donde ensena (un reemplazo no cuenta); el colegio
+ * de maestros, todos. Ni el administrador master ni la administracion entran:
+ * los informes son nivel Sensible (docs/PRIVACY.md) y lo decide la base, no
+ * esta pagina (0013, 0016).
  */
 export default async function PaginaInformes({
   params,
@@ -48,7 +49,7 @@ export default async function PaginaInformes({
   const hoy = hoyEnEscuela(escuela.zona_horaria)
   const [todos, idsMios] = await Promise.all([
     gruposConCiclo(escuela.id),
-    idsDeMisGrupos(escuela.id, user.id, hoy),
+    idsDeMisGrupos(escuela.id, user.id, hoy, { sinReemplazos: true }),
   ])
   const mios = new Set(idsMios)
   const grupos = esColegio ? todos : todos.filter((g) => mios.has(g.id))

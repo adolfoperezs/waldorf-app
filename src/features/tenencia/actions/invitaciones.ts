@@ -8,7 +8,7 @@ import { estadoInicial, type EstadoFormulario } from '@/shared/lib/formulario'
 import { crearClienteServidor } from '@/shared/supabase/cliente-servidor'
 import { FORMATO_CODIGO, generarCodigo } from '../lib/invitacion'
 import { origen } from '../lib/origen'
-import { NOMBRE_ROL } from '../lib/roles'
+import { NOMBRE_ROL, ROLES_ASIGNABLES } from '../lib/roles'
 import { textoInvitacion } from '../lib/texto-invitacion'
 import { invitacionSchema } from '../schemas/invitacion'
 
@@ -24,8 +24,9 @@ export type EstadoInvitacion = EstadoFormulario & {
  * Crea una invitacion por enlace.
  *
  * El codigo se genera aqui y a la base solo viaja su huella. La insercion pasa
- * por la RLS normal: invitaciones_admin exige administracion, igual que
- * membresias_admin, porque invitar es conceder una membresia por adelantado.
+ * por la RLS normal: invitaciones_admin, igual que membresias_admin, porque
+ * invitar es conceder una membresia por adelantado. Desde 0016 al equipo lo
+ * invita el administrador master; la administracion solo invita familias.
  */
 export async function crearInvitacion(
   ctx: ContextoAdmin,
@@ -110,8 +111,9 @@ export async function revocarInvitacion(
  * Quitar una membresia. Se desactiva, no se borra: la historia de quien estuvo
  * en la escuela se conserva, y la auditoria registra el cambio.
  *
- * Nadie puede quitarse a si mismo desde aqui. Asi siempre queda al menos una
- * persona de administracion: la que esta quitando.
+ * Nadie puede quitarse a si mismo desde aqui. Y la base no deja que la escuela
+ * se quede sin master, ni que baje de dos una vez que los tiene
+ * (membresias_cuidar_masters, 0016).
  */
 export async function quitarMiembro(
   ctx: ContextoAdmin,
@@ -132,12 +134,59 @@ export async function quitarMiembro(
     .neq('perfil_id', user.id)
     .select('id')
 
-  if (error) return { ...estadoInicial, error: mensajeDeError(error.code) }
+  if (error) {
+    if (error.code === '23514') return { ...estadoInicial, error: FALTARIA_UN_MASTER }
+    return { ...estadoInicial, error: mensajeDeError(error.code) }
+  }
   if (!data?.length) {
     return { ...estadoInicial, error: 'No se puede quitar esa membresía.' }
   }
 
-  revalidatePath(`/${ctx.slug}/miembros`)
+  revalidatePath(`/${ctx.slug}`, 'layout')
+  return { ok: true }
+}
+
+const FALTARIA_UN_MASTER =
+  'La escuela necesita al menos dos administradores máster. Suma a otra persona antes de quitar a esta.'
+
+/**
+ * Sumarle un rol a alguien que ya es miembro. Los roles se suman, no se
+ * reemplazan. Si la persona tuvo ese rol y se le quito, la misma fila vuelve
+ * a estar activa: la historia no se duplica.
+ *
+ * Solo el administrador master: lo decide membresias_admin (0016).
+ */
+export async function darRol(
+  ctx: ContextoAdmin,
+  perfilId: string,
+  _previo: EstadoFormulario,
+  formData: FormData,
+): Promise<EstadoFormulario> {
+  const analisis = z
+    .object({ perfilId: z.uuid(), rol: z.enum(ROLES_ASIGNABLES, { error: 'Elige un rol' }) })
+    .safeParse({ perfilId, rol: formData.get('rol') })
+  if (!analisis.success) {
+    return { ...estadoInicial, errores: z.flattenError(analisis.error).fieldErrors }
+  }
+
+  const supabase = await crearClienteServidor()
+  const { data, error } = await supabase
+    .from('membresias')
+    .upsert(
+      {
+        escuela_id: ctx.escuelaId,
+        perfil_id: analisis.data.perfilId,
+        rol: analisis.data.rol,
+        activa: true,
+      },
+      { onConflict: 'escuela_id,perfil_id,rol' },
+    )
+    .select('id')
+
+  if (error) return { ...estadoInicial, error: mensajeDeError(error.code) }
+  if (!data?.length) return { ...estadoInicial, error: mensajeDeError('42501') }
+
+  revalidatePath(`/${ctx.slug}`, 'layout')
   return { ok: true }
 }
 

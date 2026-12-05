@@ -67,7 +67,7 @@ export default function PaginaRoles() {
       {MATRIZ.map((seccion) => (
         <Bloque key={seccion.grupo} titulo={seccion.grupo} sinRelleno>
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[44rem] border-collapse text-sm">
+            <table className="w-full min-w-[64rem] border-collapse text-sm">
               <thead>
                 <tr className="border-b border-borde text-left">
                   <th scope="col" className="px-5 py-3 font-medium text-texto-suave">

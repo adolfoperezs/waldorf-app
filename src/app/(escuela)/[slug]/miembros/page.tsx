@@ -2,9 +2,11 @@ import { Plus } from 'lucide-react'
 import { notFound } from 'next/navigation'
 import {
   crearInvitacion,
+  darRol,
   quitarMiembro,
   revocarInvitacion,
 } from '@/features/tenencia/actions/invitaciones'
+import { FormularioDarRol } from '@/features/tenencia/components/formulario-dar-rol'
 import { FormularioInvitacion } from '@/features/tenencia/components/formulario-invitacion'
 import { NOMBRE_ROL } from '@/features/tenencia/lib/roles'
 import { cargarEscuela } from '@/features/tenencia/queries/contexto'
@@ -26,11 +28,12 @@ export default async function PaginaMiembros({
   params: Promise<{ slug: string }>
 }) {
   const { slug } = await params
-  const { escuela, esAdministracion } = await cargarEscuela(slug)
+  const { escuela, esMaster, veFamilias } = await cargarEscuela(slug)
 
-  // Esconder la pagina es cortesia, no seguridad: las invitaciones y las
-  // membresias solo las escribe administracion por RLS.
-  if (!esAdministracion) notFound()
+  // Esconder la pagina es cortesia, no seguridad. Quienes gestionan la escuela
+  // la consultan; los roles del equipo y las invitaciones los escribe solo el
+  // administrador master (membresias_admin e invitaciones_admin, 0016).
+  if (!veFamilias) notFound()
 
   const ctx = { escuelaId: escuela.id, slug: escuela.slug, escuelaNombre: escuela.nombre }
 
@@ -45,9 +48,13 @@ export default async function PaginaMiembros({
   ] = await Promise.all([
     miembrosDeEscuela(escuela.id),
     contactosDeEscuela(escuela.id),
-    invitacionesPendientes(escuela.id),
+    esMaster ? invitacionesPendientes(escuela.id) : [],
     supabase.auth.getUser(),
   ])
+
+  const masters = new Set(
+    miembros.filter((m) => m.rol === 'admin_master').map((m) => m.perfil_id),
+  ).size
 
   // Una persona puede tener varios roles: se agrupan por persona.
   const personas = new Map<
@@ -72,8 +79,10 @@ export default async function PaginaMiembros({
           <p className="text-texto-suave">
             Quiénes forman parte de {escuela.nombre} y con qué rol. Para sumar una
             familia con sus niños, usa Familias.
+            {!esMaster && ' Los roles del equipo los da el administrador máster.'}
           </p>
         </div>
+        {esMaster && (
         <PanelLateral
           titulo="Invitar a alguien"
           descripcion="Se crea un enlace para mandar por WhatsApp. La persona lo abre, crea su cuenta y entra con el rol que elijas."
@@ -86,8 +95,23 @@ export default async function PaginaMiembros({
         >
           <FormularioInvitacion accion={crearInvitacion.bind(null, ctx)} />
         </PanelLateral>
+        )}
       </header>
 
+      {esMaster && masters < 2 && (
+        <Tarjeta className="space-y-1 border-l-4 border-l-ocre-500">
+          <p className="font-titulo text-lg text-primario-oscuro">
+            Falta un segundo administrador máster
+          </p>
+          <p className="text-sm text-texto-suave">
+            Hoy eres la única persona que puede dar roles, ver la auditoría y descargar el
+            respaldo. Si pierdes el acceso, la escuela queda sin quien la administre. Dale
+            el rol de administrador máster a otra persona de confianza, o invítala.
+          </p>
+        </Tarjeta>
+      )}
+
+      {esMaster && (
       <Tarjeta className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <p className="font-titulo text-lg text-primario-oscuro">Respaldo de la escuela</p>
@@ -100,6 +124,7 @@ export default async function PaginaMiembros({
           Descargar respaldo
         </a>
       </Tarjeta>
+      )}
 
       {pendientes.length > 0 && (
         <section className="space-y-4">
@@ -142,13 +167,28 @@ export default async function PaginaMiembros({
           {[...personas.entries()].map(([perfilId, persona]) => (
             <li key={perfilId}>
               <Tarjeta className="space-y-3">
-                <div>
-                  <p className="font-medium">
-                    {persona.nombre}
-                    {perfilId === user?.id ? ' (tú)' : ''}
-                  </p>
-                  {persona.email && (
-                    <p className="text-sm text-texto-suave">{persona.email}</p>
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <p className="font-medium">
+                      {persona.nombre}
+                      {perfilId === user?.id ? ' (tú)' : ''}
+                    </p>
+                    {persona.email && (
+                      <p className="text-sm text-texto-suave">{persona.email}</p>
+                    )}
+                  </div>
+                  {esMaster && (
+                    <PanelLateral
+                      titulo="Dar otro rol"
+                      descripcion={persona.nombre}
+                      variante="fantasma"
+                      disparador="Dar otro rol"
+                    >
+                      <FormularioDarRol
+                        accion={darRol.bind(null, ctx, perfilId)}
+                        yaTiene={persona.roles.map((r) => r.rol)}
+                      />
+                    </PanelLateral>
                   )}
                 </div>
                 <ul className="space-y-2">
@@ -158,7 +198,7 @@ export default async function PaginaMiembros({
                       className="flex flex-wrap items-center justify-between gap-3"
                     >
                       <span className="text-sm">{NOMBRE_ROL[r.rol]}</span>
-                      {perfilId !== user?.id && (
+                      {esMaster && perfilId !== user?.id && (
                         <BotonAccion accion={quitarMiembro.bind(null, ctx, r.id)}>
                           Quitar
                         </BotonAccion>

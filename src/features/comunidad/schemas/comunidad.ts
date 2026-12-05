@@ -46,11 +46,65 @@ export const grupoSchema = z.object({
     .int('Escribe un año')
     .min(1990, 'Revisa el año')
     .max(2100, 'Revisa el año'),
+  /**
+   * Los niveles que reune un grupo multigrado, separados por coma. Texto de
+   * la escuela: no hay una lista de niveles en el codigo (CLAUDE.md, regla 6).
+   */
+  niveles: z
+    .string()
+    .transform((texto) => [
+      ...new Set(
+        texto
+          .split(',')
+          .map((nivel) => nivel.trim())
+          .filter(Boolean),
+      ),
+    ])
+    .refine((niveles) => niveles.length <= 12, 'Son demasiados niveles')
+    .refine((niveles) => niveles.every((n) => n.length <= 30), 'Un nivel es demasiado largo'),
 })
 
 export const guiaSchema = z.object({
   perfilId: z.uuid('Elige a la maestra o maestro guía'),
 })
+
+/**
+ * El equipo de un grupo (0016). La guia es la maestra principal y es una sola
+ * (invariante 4): se asigna aparte. Estos son los demas.
+ */
+export const TIPOS_DE_EQUIPO = ['curso', 'especialidad', 'reemplazo'] as const
+
+export const NOMBRE_TIPO_MAESTRO: Record<(typeof TIPOS_DE_EQUIPO)[number] | 'guia', string> = {
+  guia: 'Maestra o maestro guía',
+  curso: 'Otra maestra o maestro del curso',
+  especialidad: 'Especialidad',
+  reemplazo: 'Reemplazo',
+}
+
+export const DESCRIPCION_TIPO_MAESTRO: Record<(typeof TIPOS_DE_EQUIPO)[number], string> = {
+  curso:
+    'Acompaña al grupo junto a la guía. Ve a los niños, edita el ritmo y escribe informes, igual que ella.',
+  especialidad:
+    'Enseña una materia en este grupo. Ve a los niños, el ritmo y escribe informes de su materia.',
+  reemplazo:
+    'Cubre al grupo por un tiempo. Ve a los niños y el ritmo; no lee ni escribe informes de desarrollo.',
+}
+
+export const equipoSchema = z
+  .object({
+    perfilId: z.uuid('Elige a una persona'),
+    tipo: z.enum(TIPOS_DE_EQUIPO, { error: 'Elige cómo acompaña al grupo' }),
+    materia: z.string().trim().max(60, 'El nombre de la materia es demasiado largo'),
+    hasta: z.union([z.iso.date('Revisa la fecha'), z.literal('')]),
+  })
+  .refine((d) => d.tipo !== 'especialidad' || d.materia.length > 0, {
+    path: ['materia'],
+    error: 'Escribe la materia',
+  })
+  .refine((d) => d.tipo !== 'reemplazo' || d.hasta !== '', {
+    path: ['hasta'],
+    error: 'Un reemplazo necesita fecha de término',
+  })
 
 const correoOpcional = z
   .string()

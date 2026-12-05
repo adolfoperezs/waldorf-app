@@ -8,10 +8,10 @@ import { leerPlantilla, PLANTILLA_POR_DEFECTO } from '@/features/tenencia/lib/pl
 import { mensajeDeError } from '@/shared/lib/errores-postgres'
 import { estadoInicial, type EstadoFormulario } from '@/shared/lib/formulario'
 import { crearClienteServidor } from '@/shared/supabase/cliente-servidor'
-import { cicloSchema, grupoSchema, guiaSchema } from '../schemas/comunidad'
+import { cicloSchema, equipoSchema, grupoSchema, guiaSchema } from '../schemas/comunidad'
 
 /**
- * Ciclos, grupos y maestra guia.
+ * Ciclos, grupos y el equipo de cada grupo.
  *
  * Escriben gestores (ciclos_write, grupos_write y grupo_maestros_write piden
  * es_gestor). Cada UPDATE lleva `.select()`: sin el, una fila que la RLS
@@ -123,6 +123,7 @@ function datosDeGrupo(formData: FormData) {
     nombre: formData.get('nombre'),
     cicloId: formData.get('cicloId') ?? '',
     anioCohorte: formData.get('anioCohorte'),
+    niveles: formData.get('niveles') ?? '',
   })
 }
 
@@ -142,6 +143,7 @@ export async function crearGrupo(
     nombre: analisis.data.nombre,
     anio_cohorte: analisis.data.anioCohorte,
     ciclo_id: analisis.data.cicloId || null,
+    niveles: analisis.data.niveles,
   })
 
   if (error) {
@@ -174,6 +176,7 @@ export async function actualizarGrupo(
       nombre: analisis.data.nombre,
       anio_cohorte: analisis.data.anioCohorte,
       ciclo_id: analisis.data.cicloId || null,
+      niveles: analisis.data.niveles,
     })
     .eq('id', grupoId)
     .select('id')
@@ -246,6 +249,105 @@ export async function asignarGuia(
   })
 
   if (error) return { ...estadoInicial, error: mensajeDeError(error.code) }
+
+  refrescar(ctx)
+  return { ok: true }
+}
+
+/**
+ * Sumar a alguien al equipo del grupo: otra maestra del curso, un
+ * especialista o un reemplazo. La guia va por `asignarGuia`, porque es una
+ * sola y cambiarla cierra la anterior.
+ *
+ * El reemplazo exige fecha de termino: lo pide tambien la base
+ * (grupo_maestros_reemplazo_con_termino, 0016).
+ */
+export async function sumarAlEquipo(
+  ctx: ContextoEscuela,
+  grupoId: string,
+  _previo: EstadoFormulario,
+  formData: FormData,
+): Promise<EstadoFormulario> {
+  const analisis = equipoSchema.safeParse({
+    perfilId: formData.get('perfilId'),
+    tipo: formData.get('tipo'),
+    materia: formData.get('materia') ?? '',
+    hasta: formData.get('hasta') ?? '',
+  })
+  if (!analisis.success) {
+    return { ...estadoInicial, errores: z.flattenError(analisis.error).fieldErrors }
+  }
+  const { perfilId, tipo, materia, hasta } = analisis.data
+
+  const hoy = hoyEnEscuela(ctx.zonaHoraria)
+  if (tipo === 'reemplazo' && hasta < hoy) {
+    return { ...estadoInicial, errores: { hasta: ['La fecha ya pasó'] } }
+  }
+
+  const supabase = await crearClienteServidor()
+
+  // Sin duplicados: la misma persona, de la misma forma, una vez por grupo.
+  let repetida = supabase
+    .from('grupo_maestros')
+    .select('id', { count: 'exact', head: true })
+    .eq('grupo_id', grupoId)
+    .eq('perfil_id', perfilId)
+    .eq('tipo', tipo)
+    .or(`hasta.is.null,hasta.gte.${hoy}`)
+  if (tipo === 'especialidad') repetida = repetida.eq('materia', materia)
+  const { count } = await repetida
+  if (count) {
+    return { ...estadoInicial, errores: { perfilId: ['Ya está en el equipo de este grupo'] } }
+  }
+
+  const { error } = await supabase.from('grupo_maestros').insert({
+    escuela_id: ctx.escuelaId,
+    grupo_id: grupoId,
+    perfil_id: perfilId,
+    tipo,
+    materia: tipo === 'especialidad' ? materia : null,
+    desde: hoy,
+    hasta: tipo === 'reemplazo' ? hasta : null,
+  })
+  if (error) return { ...estadoInicial, error: mensajeDeError(error.code) }
+
+  refrescar(ctx)
+  return { ok: true }
+}
+
+/**
+ * Sacar a alguien del equipo. No se borra: termina ayer y queda en la
+ * historia del grupo. Si se habia sumado hoy mismo, fue un error y se borra.
+ * A la guia no se la saca desde aqui: se la cambia.
+ */
+export async function quitarDelEquipo(
+  ctx: ContextoEscuela,
+  integranteId: string,
+  _previo: EstadoFormulario,
+  _formData: FormData,
+): Promise<EstadoFormulario> {
+  const hoy = hoyEnEscuela(ctx.zonaHoraria)
+  const supabase = await crearClienteServidor()
+
+  const { data: fila } = await supabase
+    .from('grupo_maestros')
+    .select('id, desde')
+    .eq('id', integranteId)
+    .neq('tipo', 'guia')
+    .maybeSingle()
+  if (!fila) return { ...estadoInicial, error: mensajeDeError('P0002') }
+
+  const { data, error } =
+    fila.desde >= hoy
+      ? await supabase.from('grupo_maestros').delete().eq('id', fila.id).select('id')
+      : await supabase
+          .from('grupo_maestros')
+          .update({ hasta: sumarDias(hoy, -1) })
+          .eq('id', fila.id)
+          .select('id')
+
+  if (error) return { ...estadoInicial, error: mensajeDeError(error.code) }
+  if (!data?.length) return { ...estadoInicial, error: mensajeDeError('42501') }
 
   refrescar(ctx)
   return { ok: true }

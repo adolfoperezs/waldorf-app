@@ -19,7 +19,7 @@
 -- a la demo: quien la administra ve los correos de sus miembros, y la demo
 -- es publica.
 --
--- Cuatro de esas personas quedan anotadas en app.cuentas_demo (0014): son
+-- Seis de esas personas quedan anotadas en app.cuentas_demo (0014): son
 -- las vistas con las que cualquiera entra desde /demostracion, sin usuario
 -- ni contrasena. Volver a correr este archivo deshace lo que los visitantes
 -- hayan cambiado.
@@ -68,7 +68,9 @@ declare
   v_personas text[][] := array[
     ['00', 'Elena Sanhueza'],
     ['01', 'Paula Rojas'],      ['02', 'Andrés Molina'],   ['03', 'Carolina Díaz'],
-    ['04', 'Javiera Campos'],   ['10', 'Francisca Vidal'],
+    ['04', 'Javiera Campos'],   ['05', 'Verónica Alarcón'], ['06', 'Tomás Riquelme'],
+    ['07', 'Rosa Espinoza'],    ['08', 'Isabel Navarro'],  ['09', 'Matías Leiva'],
+    ['10', 'Francisca Vidal'],
     ['11', 'Camila Soto'],      ['12', 'Rodrigo Rojas'],   ['13', 'Daniela Fuentes'],
     ['14', 'Ignacio Muñoz'],    ['15', 'Paz Vera'],        ['16', 'Marcela Contreras'],
     ['17', 'Felipe Herrera'],   ['18', 'Josefa Pino'],     ['19', 'Valentina Castillo'],
@@ -125,7 +127,13 @@ begin
   returning id into v_esc;
 
   insert into public.membresias (escuela_id, perfil_id, rol) values
-    (v_esc, v_admin, 'administracion'),
+    -- Dos administradoras master, como pide la regla de la escuela (0016).
+    (v_esc, v_admin, 'admin_master'),
+    (v_esc, (v_u || '05')::uuid, 'admin_master'),
+    (v_esc, (v_u || '06')::uuid, 'gestion'),
+    (v_esc, (v_u || '07')::uuid, 'secretaria'),
+    (v_esc, (v_u || '08')::uuid, 'maestro_guia'),
+    (v_esc, (v_u || '09')::uuid, 'maestro_guia'),
     (v_esc, (v_u || '04')::uuid, 'maestro_especialidad'),
     (v_esc, (v_u || '01')::uuid, 'maestro_guia'),
     (v_esc, (v_u || '02')::uuid, 'maestro_guia'),
@@ -176,8 +184,10 @@ begin
   values (v_esc, '1° básico', v_anio_n, v_ciclo_basica) returning id into v_g_primero;
   insert into public.grupos (escuela_id, nombre, anio_cohorte, ciclo_id)
   values (v_esc, '3° básico', v_anio_n - 2, v_ciclo_basica) returning id into v_g_tercero;
-  insert into public.grupos (escuela_id, nombre, anio_cohorte, ciclo_id)
-  values (v_esc, '5° básico', v_anio_n - 4, v_ciclo_basica) returning id into v_g_quinto;
+  -- Un grupo multigrado: reune dos niveles con una sola maestra principal.
+  insert into public.grupos (escuela_id, nombre, anio_cohorte, ciclo_id, niveles)
+  values (v_esc, '5° y 6° básico', v_anio_n - 4, v_ciclo_basica, array['5°', '6°'])
+  returning id into v_g_quinto;
 
   insert into public.grupo_maestros (escuela_id, grupo_id, perfil_id, tipo, desde) values
     (v_esc, v_g_semilla, (v_u || '01')::uuid, 'guia', v_inicio),
@@ -185,6 +195,10 @@ begin
     (v_esc, v_g_quinto,  (v_u || '03')::uuid, 'guia', v_inicio);
   insert into public.grupo_maestros (escuela_id, grupo_id, perfil_id, tipo, materia, desde)
   values (v_esc, v_g_tercero, (v_u || '04')::uuid, 'especialidad', 'Música', v_inicio);
+  -- El equipo del grupo (0016): otra maestra del curso y un reemplazo con termino.
+  insert into public.grupo_maestros (escuela_id, grupo_id, perfil_id, tipo, desde, hasta) values
+    (v_esc, v_g_tercero, (v_u || '08')::uuid, 'curso', v_inicio, null),
+    (v_esc, v_g_semilla, (v_u || '09')::uuid, 'reemplazo', v_hoy - 3, v_hoy + 18);
 
   -- Una epoca propia de 3° basico, la que esta en curso.
   insert into public.epocas (escuela_id, anio_id, grupo_id, nombre, tema, orden, inicio, fin)
@@ -497,14 +511,18 @@ begin
   -- Lo que lee quien llega a /demostracion. Cada una es una cuenta sintetica
   -- que solo pertenece a esta escuela.
   insert into app.cuentas_demo (perfil_id, escuela_id, papel, etiqueta, descripcion, orden) values
-    (v_admin, v_esc, 'administracion', 'Administración',
-     'Familias, cursos, acuerdos y aportes, comisiones y el año escolar. No ve los informes de desarrollo.', 1),
+    (v_admin, v_esc, 'administracion', 'Administrador máster',
+     'Todo lo de gestión: familias, cursos y su equipo, acuerdos y aportes, miembros y roles, respaldo. No ve los informes de desarrollo.', 1),
+    ((v_u || '06')::uuid, v_esc, 'gestion', 'Gestión',
+     'Configura el año, los grupos, las comisiones y las campañas, y consulta familias y contactos. No ve la economía.', 2),
+    ((v_u || '07')::uuid, v_esc, 'secretaria', 'Secretaría',
+     'Consulta familias, niños, contactos y miembros. No modifica nada ni ve la economía.', 3),
     ((v_u || '02')::uuid, v_esc, 'maestro', 'Maestro de 3° básico',
-     'Publica el ritmo de la semana de su curso y escribe, emite y comparte los informes de sus niños.', 2),
+     'Publica el ritmo de la semana de su curso y escribe, emite y comparte los informes de sus niños.', 4),
     ((v_u || '10')::uuid, v_esc, 'familia', 'Familia',
-     'La semana de sus dos hijos, la lista del curso, los informes que les compartieron y su aporte.', 3),
+     'La semana de sus dos hijos, la lista del curso, los informes que les compartieron y su aporte.', 5),
     ((v_u || '11')::uuid, v_esc, 'comision-economia', 'Comisión de Economía',
-     'Una apoderada que integra la comisión: además de lo de su familia, ve el panel económico, sin nombres de familias.', 4);
+     'Una apoderada que integra la comisión: además de lo de su familia, ve el panel económico, sin nombres de familias.', 6);
 
   raise notice 'Demo creada: escuela %', v_esc;
 end $$;

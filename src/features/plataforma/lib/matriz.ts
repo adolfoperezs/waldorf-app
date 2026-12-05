@@ -11,7 +11,10 @@ import type { Rol } from '@/features/tenencia/queries/escuela'
 export type Alcance = 'gestiona' | 've' | 'propio' | 'no'
 
 export const ORDEN_DE_ROLES: Rol[] = [
+  'admin_master',
   'administracion',
+  'gestion',
+  'secretaria',
   'colegio_maestros',
   'maestro_guia',
   'maestro_especialidad',
@@ -28,58 +31,65 @@ export const NOMBRE_ALCANCE: Record<Alcance, string> = {
 
 type Fila = { que: string; nota?: string; alcance: Record<Rol, Alcance> }
 
-const fila = (
-  que: string,
-  [administracion, colegio_maestros, maestro_guia, maestro_especialidad, comision, familia]: Alcance[],
-  nota?: string,
-): Fila => ({
-  que,
-  nota,
-  alcance: { administracion, colegio_maestros, maestro_guia, maestro_especialidad, comision, familia },
-})
+/** Una letra por rol, en el orden de ORDEN_DE_ROLES: G gestiona, V ve, P lo suyo, - no. */
+const LETRA: Record<string, Alcance> = { G: 'gestiona', V: 've', P: 'propio', '-': 'no' }
 
+function fila(que: string, letras: string, nota?: string): Fila {
+  const partes = letras.split(' ')
+  if (partes.length !== ORDEN_DE_ROLES.length || partes.some((l) => !(l in LETRA))) {
+    throw new Error(`Fila mal escrita en la matriz de permisos: ${que}`)
+  }
+  const alcance = Object.fromEntries(
+    ORDEN_DE_ROLES.map((rol, i) => [rol, LETRA[partes[i]]]),
+  ) as Record<Rol, Alcance>
+  return { que, nota, alcance }
+}
+
+//                                      máster · administración · gestión · secretaría ·
+//                                      colegio · guía · especialidad · comisión · familia
 export const MATRIZ: { grupo: string; filas: Fila[] }[] = [
   {
     grupo: 'Año escolar',
     filas: [
-      fila('Años, épocas, festividades y minuta', ['gestiona', 'gestiona', 've', 've', 've', 've']),
-      fila('Encuentros públicos', ['gestiona', 'gestiona', 've', 've', 've', 've'], 'Cada persona gestiona su propia inscripción.'),
-      fila('Encuentros internos del equipo', ['gestiona', 'gestiona', 'no', 'no', 'no', 'no']),
+      fila('Años, épocas, festividades y minuta', 'G G G V G V V V V'),
+      fila('Encuentros públicos', 'G G G V G V V V V', 'Cada persona gestiona su propia inscripción.'),
+      fila('Encuentros internos del equipo', 'G G G - G - - - -'),
     ],
   },
   {
     grupo: 'Cursos',
     filas: [
-      fila('Ciclos, grupos y maestra guía', ['gestiona', 'gestiona', 've', 've', 've', 've']),
-      fila('Ritmo semanal', ['gestiona', 'gestiona', 'propio', 'propio', 've', 've'], 'Las maestras editan el de su grupo. El resto ve solo lo publicado.'),
-      fila('Informes de desarrollo', ['no', 've', 'propio', 'propio', 'no', 'propio'], 'Los escriben las maestras del grupo. La familia ve solo los que se le comparten. La administración no los ve.'),
-      fila('Lista del curso (nombres)', ['no', 'no', 'no', 'no', 'no', 'propio'], 'Solo las familias con un hijo en ese curso. La administración ve a todos en Familias.'),
+      fila('Ciclos, grupos y equipo de cada grupo', 'G G G V G V V V V', 'Un grupo tiene una maestra principal y puede sumar otras maestras, especialistas y reemplazos.'),
+      fila('Ritmo semanal', 'G G G V G P P V V', 'Las maestras editan el de su grupo. El resto ve solo lo publicado.'),
+      fila('Informes de desarrollo', '- - - - V P P - P', 'Los escriben la maestra principal, las otras maestras del curso y los especialistas; un reemplazo no. La familia ve solo los que se le comparten. Ni el administrador máster ni la administración los ven.'),
+      fila('Lista del curso (nombres)', '- - - - - - - - P', 'Solo las familias con un hijo en ese curso. Quien gestiona ve a todos en Familias.'),
     ],
   },
   {
     grupo: 'Personas',
     filas: [
-      fila('Familias y niños', ['gestiona', 'no', 'propio', 'propio', 'no', 'propio'], 'La maestra ve los nombres de los niños de su grupo, nada más. La familia ve a sus hijos.'),
-      fila('Miembros de la escuela', ['gestiona', 've', 'propio', 'propio', 'propio', 'propio']),
-      fila('Correo y teléfono de otras personas', ['ve', 'no', 'no', 'no', 'no', 'no']),
-      fila('Invitaciones', ['gestiona', 'no', 'no', 'no', 'no', 'no']),
-      fila('Comisiones y sus integrantes', ['gestiona', 'gestiona', 've', 've', 've', 've']),
+      fila('Familias y niños', 'G G V V - P P - P', 'La maestra ve los nombres de los niños de su grupo, nada más. La familia ve a sus hijos.'),
+      fila('Miembros de la escuela', 'G V V V V P P P P', 'Solo el administrador máster da y quita roles del equipo.'),
+      fila('Correo y teléfono de otras personas', 'V V V V - - - - -'),
+      fila('Invitaciones', 'G P - - - - - - -', 'La administración invita solo a familias. Al equipo lo invita el administrador máster.'),
+      fila('Comisiones y sus integrantes', 'G G G V G V V V V'),
     ],
   },
   {
     grupo: 'Economía',
     filas: [
-      fila('Tramos del aporte', ['gestiona', 've', 've', 've', 've', 've']),
-      fila('Acuerdos y aportes', ['gestiona', 'no', 'no', 'no', 'no', 'propio'], 'La familia ve lo suyo y registra sus horas; la administración las confirma.'),
-      fila('Panel económico (totales, sin familias)', ['ve', 'no', 'no', 'no', 'propio', 'no'], 'Lo ven los integrantes de la comisión marcada para ver la economía, sea cual sea su rol.'),
-      fila('Campañas', ['gestiona', 'gestiona', 've', 've', 'propio', 've'], 'Quien integra una comisión gestiona las campañas de esa comisión.'),
+      fila('Tramos del aporte', 'G G V V V V V V V'),
+      fila('Acuerdos y aportes', 'G G - - - - - - P', 'La familia ve lo suyo y registra sus horas; la administración las confirma.'),
+      fila('Panel económico (totales, sin familias)', 'V V - - - - - P -', 'Lo ven los integrantes de la comisión marcada para ver la economía, sea cual sea su rol.'),
+      fila('Campañas', 'G G G V G V V P V', 'Quien integra una comisión gestiona las campañas de esa comisión.'),
     ],
   },
   {
     grupo: 'Escuela',
     filas: [
-      fila('Respaldo de la escuela', ['gestiona', 'no', 'no', 'no', 'no', 'no']),
-      fila('Auditoría de la escuela', ['ve', 'no', 'no', 'no', 'no', 'no']),
+      fila('Respaldo de la escuela', 'G - - - - - - - -'),
+      fila('Auditoría de la escuela', 'V - - - - - - - -'),
+      fila('Al menos dos administradores máster', 'G - - - - - - - -', 'Una escuela nunca queda sin máster, y una vez que tiene dos no puede bajar de dos.'),
     ],
   },
 ]

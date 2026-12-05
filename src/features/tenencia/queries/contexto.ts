@@ -10,16 +10,33 @@ import { escuelaPorSlug, misRoles, type Escuela, type Rol } from './escuela'
  * la escuela no existe como si existe y no eres miembro, y desde fuera esas
  * dos cosas deben ser indistinguibles.
  *
- * `esGestor` es solo para decidir QUE MOSTRAR. Quien autoriza de verdad es la
- * politica de Postgres: esconder un boton no protege nada.
+ * Las capacidades son solo para decidir QUE MOSTRAR. Quien autoriza de verdad
+ * es la politica de Postgres: esconder un boton no protege nada. Cada una
+ * replica una funcion de la base (0016), y si esa cambia, cambia esta:
+ *
+ *   esMaster          app.es_master
+ *   esAdministracion  app.tiene_rol(escuela, '{administracion}')
+ *   esGestor          app.es_gestor
+ *   veFamilias        app.ve_familias
+ *
+ * El administrador master vale donde se pide administracion, gestion o
+ * secretaria, y nunca donde se pide un rol pedagogico: gestiona todo y no lee
+ * los informes de desarrollo.
  */
 export type ContextoDeEscuela = {
   escuela: Escuela
   roles: Rol[]
-  esGestor: boolean
-  /** Solo administracion invita y gestiona miembros (membresias_admin). */
+  /** Roles del equipo, invitaciones de cualquier rol, auditoria y respaldo. */
+  esMaster: boolean
+  /** Familias y ninos (escribe), acuerdos y aportes, invitar familias. */
   esAdministracion: boolean
+  /** Configura el anio, los grupos, las comisiones y las campanas. */
+  esGestor: boolean
+  /** Lee familias, ninos, contactos y miembros. */
+  veFamilias: boolean
 }
+
+const tiene = (roles: Rol[], ...buscados: Rol[]) => roles.some((rol) => buscados.includes(rol))
 
 export async function cargarEscuela(slug: string): Promise<ContextoDeEscuela> {
   const escuela = await escuelaPorSlug(slug)
@@ -32,11 +49,14 @@ export async function cargarEscuela(slug: string): Promise<ContextoDeEscuela> {
   }
 
   const roles = await misRoles(escuela.id)
-  const esGestor = roles.some(
-    (rol) => rol === 'administracion' || rol === 'colegio_maestros',
-  )
+  const esMaster = tiene(roles, 'admin_master')
 
-  const esAdministracion = roles.includes('administracion')
-
-  return { escuela, roles, esGestor, esAdministracion }
+  return {
+    escuela,
+    roles,
+    esMaster,
+    esAdministracion: esMaster || tiene(roles, 'administracion'),
+    esGestor: esMaster || tiene(roles, 'administracion', 'gestion', 'colegio_maestros'),
+    veFamilias: esMaster || tiene(roles, 'administracion', 'gestion', 'secretaria'),
+  }
 }

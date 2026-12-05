@@ -18,9 +18,10 @@ import { PanelLateral } from '@/shared/ui/panel-lateral'
 import { Tarjeta } from '@/shared/ui/tarjeta'
 
 /**
- * Las familias de la escuela y sus ninos. Solo administracion: familias y
- * ninos son su ambito (docs/DOMAIN.md, H13), y la lectura de ninos pasa por
- * ninos_de_escuela, que queda en la auditoria.
+ * Las familias de la escuela y sus ninos. Las escribe administracion
+ * (docs/DOMAIN.md, H13); gestion y secretaria las consultan (app.ve_familias,
+ * 0016). La lectura de ninos pasa por ninos_de_escuela, que queda en la
+ * auditoria.
  */
 export default async function PaginaFamilias({
   params,
@@ -28,10 +29,10 @@ export default async function PaginaFamilias({
   params: Promise<{ slug: string }>
 }) {
   const { slug } = await params
-  const { escuela, esAdministracion } = await cargarEscuela(slug)
+  const { escuela, esAdministracion, veFamilias } = await cargarEscuela(slug)
 
   // Esconder la pagina es cortesia, no seguridad: lo decide la RLS.
-  if (!esAdministracion) notFound()
+  if (!veFamilias) notFound()
 
   const ctx = { escuelaId: escuela.id, slug: escuela.slug, escuelaNombre: escuela.nombre }
 
@@ -39,7 +40,7 @@ export default async function PaginaFamilias({
     familiasDeEscuela(escuela.id),
     ninosDeEscuela(escuela.id),
     gruposConCiclo(escuela.id),
-    invitacionesDeFamilias(escuela.id),
+    esAdministracion ? invitacionesDeFamilias(escuela.id) : [],
   ])
 
   const grupoPorId = new Map(grupos.map((g) => [g.id, g]))
@@ -53,6 +54,7 @@ export default async function PaginaFamilias({
             La familia es la unidad: sus integrantes ven a los mismos niños.
           </p>
         </div>
+        {esAdministracion && (
         <PanelLateral
           titulo="Sumar familia"
           descripcion="La familia, sus niños y un enlace de bienvenida para mandar por WhatsApp."
@@ -68,17 +70,22 @@ export default async function PaginaFamilias({
             grupos={grupos.map((g) => ({ id: g.id, nombre: g.nombre }))}
           />
         </PanelLateral>
+        )}
       </header>
 
       {familias.length === 0 ? (
         <Tarjeta className="space-y-2">
           <p>Todavía no hay familias.</p>
+          {esAdministracion ? (
           <p className="text-sm text-texto-suave">
             Suma la primera: la escuela recibe un enlace para mandarle por WhatsApp,
             y la familia entra viendo ya el ritmo de sus hijos.
             {grupos.length === 0 &&
               ' Conviene crear antes los grupos, para asignar a cada niño el suyo.'}
           </p>
+          ) : (
+            <p className="text-sm text-texto-suave">Las suma la administración.</p>
+          )}
         </Tarjeta>
       ) : (
         <ul className="space-y-4">
@@ -93,6 +100,7 @@ export default async function PaginaFamilias({
                 <Tarjeta className="space-y-4">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <h2 className="font-titulo text-xl">{familia.nombre}</h2>
+                    {esAdministracion && (
                     <PanelLateral
                       titulo="Invitar a otro integrante"
                       descripcion={familia.nombre}
@@ -103,6 +111,7 @@ export default async function PaginaFamilias({
                         accion={invitarIntegrante.bind(null, ctx, familia.id, nombresHijos)}
                       />
                     </PanelLateral>
+                    )}
                   </div>
 
                   <ul className="space-y-2">
