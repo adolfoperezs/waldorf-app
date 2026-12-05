@@ -18,7 +18,17 @@ import type { Database } from '@/shared/supabase/tipos'
  */
 
 /** Rutas accesibles sin sesion iniciada. */
-const PUBLICAS = ['/', '/login', '/signup', '/recuperar', '/auth', '/invitacion', '/demostracion']
+const PUBLICAS = [
+  '/',
+  '/login',
+  '/signup',
+  '/recuperar',
+  '/auth',
+  '/invitacion',
+  '/demostracion',
+  // La consulta un monitor, sin sesion. Solo dice si el sitio y la base responden.
+  '/salud',
+]
 
 function esPublica(ruta: string) {
   return PUBLICAS.some((p) => ruta === p || ruta.startsWith(`${p}/`))

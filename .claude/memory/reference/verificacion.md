@@ -50,15 +50,23 @@ Sin test de aislamiento que cubra las tablas nuevas, la feature **no esta termin
 
 ## Ensayar una migracion contra produccion sin tocarla
 
-Sin Docker a mano (el usuario prefiere no probar local), se ensaya asi: la migracion +
-TODOS los archivos de `supabase/verificacion/` con formato begin/rollback
-(`ritmo-por-nino.sql`, `privacidad.sql`, `economia.sql`, `companeros.sql`, `plataforma.sql`, `informes.sql`, `demo.sql`, `roles.sql`, `mi-cuenta.sql`, `familias-y-ninos.sql`: se
-concatenan sus cuerpos, sin sus begin/rollback) en UNA consulta a la API de administracion
-(`POST /v1/projects/{ref}/database/query`), envuelta en `begin ... rollback`. El archivo
-de verificacion no usa metacomandos de psql: cada prueba es un `do $$` que lanza
-`FALLO: ...`, asi que un 201 es "todo paso" y un 400 trae la prueba que fallo. Despues
-se confirma que no quedo nada (`to_regclass` de la tabla nueva es null) y recien ahi
-`npx supabase db push --dry-run` y `db push`.
+Sin Docker a mano (el usuario prefiere no probar local), se ensaya con el script del
+repositorio (desde 2026-12-05; antes vivia en una carpeta temporal):
+
+    npm run db:ensayo -- 0021_algo.sql      # esa migracion + todas las pruebas
+    npm run db:ensayo                       # solo las pruebas, sobre el esquema actual
+
+`scripts/ensayar-migracion.mjs` concatena la migracion + los cuerpos de TODOS los archivos
+de `supabase/verificacion/` con formato begin/rollback (los descubre solo; los que usan
+metacomandos de psql quedan fuera y lo dice) + las tres consultas de tenancy-guard, en UNA
+consulta a la API de administracion envuelta en `begin ... rollback`. Cada prueba es un
+`do $$` que lanza `FALLO: ...`. Al final confirma que no quedaron escuelas `prueba-%` ni
+cuentas `%-00__@ejemplo.cl`. Recien despues, `npx supabase db push --dry-run` y `db push`.
+El proyecto sale de `supabase/.temp/project-ref` (o `SUPABASE_PROJECT_REF`); el token,
+solo del entorno.
+
+Un archivo de verificacion nuevo no hay que registrarlo en ninguna lista: basta que tenga
+`begin;` ... `rollback;` y su prefijo de ids propio.
 
 Escollo al armar la consulta en Node: `texto.replace(a, b)` con `b` como TEXTO
 interpreta `$$` como `$` y rompe todas las funciones. Usar `replace(a, () => b)`.

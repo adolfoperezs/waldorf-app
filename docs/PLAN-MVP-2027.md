@@ -148,7 +148,13 @@ Lo que hace falta para que haya datos reales, sea cual sea el módulo.
 
 - **Producción nueva a nombre de la escuela**; el proyecto actual queda como ambiente de
   prueba, con la demostración. Las 14 migraciones desde cero.
-- Respaldo diario cifrado y un ensayo de restauración. Latido para que la base no se pause.
+- Respaldo diario cifrado y un ensayo de restauración (espera la clave de la escuela).
+- [x] Latido para que la base no se pause: ruta `/salud` (0020) consultada todos los días
+  por `.github/workflows/latido.yml`, que además avisa si el sitio o la base se caen.
+- [x] Red de seguridad para cada cambio: CI en GitHub (tipos, linter, build) y
+  `npm run db:ensayo`, que ensaya una migración con todas las pruebas de
+  `supabase/verificacion/` y las consultas de tenancy-guard en una transacción que se
+  revierte. Faltan las tres pruebas de navegador, que necesitan un ambiente de prueba.
 - Correo de recuperación de contraseña desde una cuenta de la escuela.
 - [x] Cerrar la creación de escuelas (0017) y páginas de error, cargando y no encontrado.
   Cabeceras de seguridad. PRP-007.

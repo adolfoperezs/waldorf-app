@@ -1681,6 +1681,7 @@ export type Database = {
           vigente: boolean
         }[]
       }
+      latido: { Args: Record<PropertyKey, never>; Returns: boolean }
       leer_informe: {
         Args: { p_informe: string }
         Returns: {

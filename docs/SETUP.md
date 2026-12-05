@@ -71,6 +71,24 @@ Desde ahí, esa persona suma al segundo administrador desde Plataforma → Perso
 alta la escuela desde Plataforma → Escuelas. Nunca se hace desde la aplicación ni con la
 `service_role`.
 
+### Ensayar una migración antes de aplicarla
+
+```bash
+npm run db:ensayo -- 0021_algo.sql
+```
+
+Aplica la migración, corre todas las pruebas de `supabase/verificacion/` y las consultas
+de tenancy-guard, y lo revierte todo: no queda nada en la base. Necesita
+`SUPABASE_ACCESS_TOKEN` en el entorno (nunca en un archivo del repositorio) y el proyecto
+enlazado con `supabase link`. Sin argumentos, corre solo las pruebas sobre el esquema actual.
+
+### Salud y latido
+
+`/salud` responde 200 si el sitio y la base responden (función `latido()`, 0020). Un
+trabajo de GitHub la consulta todos los días (`.github/workflows/latido.yml`): mantiene
+despierto el proyecto gratuito de Supabase en vacaciones y avisa por correo si algo se cae.
+Al cambiar la dirección del sitio, definir la variable de repositorio `URL_DEL_SITIO`.
+
 ## 5. Primeros prompts para Claude Code
 
 En este orden, uno por sesión:

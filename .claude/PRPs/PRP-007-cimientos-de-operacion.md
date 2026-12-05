@@ -1,6 +1,6 @@
 # PRP-007: Cimientos de operación
 
-> **Estado**: APROBADO (Etapa 1 de `docs/PLAN-MVP-2027.md`, aprobado el 2026-12-05)
+> **Estado**: HECHO el 2026-12-05 (0017–0020), salvo las tres pruebas de navegador del punto 7, que esperan un ambiente de prueba
 > **Fecha**: 2026-12-05
 > **Requerimientos**: RF-A04, RNF-03, RNF-05 y los huecos de operación del plan
 

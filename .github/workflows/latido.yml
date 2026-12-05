@@ -1,0 +1,35 @@
+# Latido diario: consulta /salud, que hace una consulta minima a la base.
+#
+# Para que sirve:
+#   - El plan gratuito de Supabase pausa un proyecto tras una semana sin
+#     actividad. En enero y febrero no entra nadie: esto lo mantiene despierto.
+#   - Si el sitio o la base no responden, el trabajo falla y GitHub avisa por
+#     correo a quien administra el repositorio.
+#
+# La direccion del sitio es la variable de repositorio URL_DEL_SITIO
+# (Settings > Secrets and variables > Actions > Variables). Mientras no exista,
+# usa la direccion actual de Vercel.
+#
+# Ojo: GitHub desactiva los trabajos programados de un repositorio que pasa 60
+# dias sin cambios, y avisa antes por correo. Basta reactivarlo desde Actions.
+name: Latido
+
+on:
+  schedule:
+    - cron: '17 11 * * *' # todos los dias, 11:17 UTC
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  salud:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      URL_DEL_SITIO: ${{ vars.URL_DEL_SITIO || 'https://waldorf-app-three.vercel.app' }}
+    steps:
+      - name: Consultar /salud
+        run: |
+          curl --silent --show-error --fail --max-time 30 \
+               --retry 3 --retry-delay 20 --retry-all-errors \
+               "$URL_DEL_SITIO/salud"

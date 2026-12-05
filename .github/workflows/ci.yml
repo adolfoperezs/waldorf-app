@@ -1,0 +1,39 @@
+# Red de seguridad minima: lo mismo que se corre a mano antes de publicar.
+# Vercel despliega `main` por su cuenta; esto avisa si lo que se subio no
+# compila, no pasa el linter o no construye.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  comprobar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # El build solo necesita que existan: no se conecta a ninguna base.
+      NEXT_PUBLIC_SUPABASE_URL: https://ejemplo.supabase.co
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: clave-publica-de-ejemplo
+      NEXT_PUBLIC_SITE_URL: http://localhost:3000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Tipos
+        run: npx tsc --noEmit
+      - name: Linter
+        run: npx eslint src
+      - name: Build
+        run: npm run build
