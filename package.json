@@ -18,6 +18,7 @@
     "db:tipos:prod": "supabase gen types typescript --linked > src/shared/supabase/tipos.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.19.0",
     "@supabase/ssr": "^0.12.5",
     "@supabase/supabase-js": "^2.49.0",
     "class-variance-authority": "^0.7.1",

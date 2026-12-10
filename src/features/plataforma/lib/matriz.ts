@@ -95,6 +95,15 @@ export const MATRIZ: { grupo: string; filas: Fila[] }[] = [
     ],
   },
   {
+    grupo: 'Asistente',
+    filas: [
+      fila('Preguntarle al asistente', 'P P P P P P P - -', 'Cuando la escuela lo tiene encendido. Qué roles lo usan es un dato de la escuela que fija la plataforma: parte con el equipo. No lee datos de la escuela y la conversación no se guarda.'),
+      fila('Encender y apagar el asistente', 'G G V - V - - - -', 'Los máximos de preguntas los fija la plataforma.'),
+      fila('Documentos que consulta el asistente', 'G G G V G V V - -', 'Textos de la escuela, sin datos de personas. Quien usa el asistente los puede leer.'),
+      fila('Uso del asistente en el mes', 'V V V - V - - - -', 'Cuántas preguntas y de cuántas personas. Nunca qué se preguntó.'),
+    ],
+  },
+  {
     grupo: 'Escuela',
     filas: [
       fila('Respaldo de la escuela', 'G - - - - - - - -'),

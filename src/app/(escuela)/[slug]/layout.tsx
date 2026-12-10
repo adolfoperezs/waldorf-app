@@ -1,3 +1,4 @@
+import { asistenteDisponible } from '@/features/asistente/queries/asistente'
 import { AvisoDeDemo } from '@/features/demostracion/components/aviso-de-demo'
 import { miFamilia, misComisiones } from '@/features/economia/queries/economia'
 import { soyAdminPlataforma } from '@/features/plataforma/queries/plataforma'
@@ -44,13 +45,15 @@ export default async function LayoutEscuela({
   const esCuentaDeDemo = user?.app_metadata?.demo === true
 
   // Dos consultas livianas para saber que secciones de familia y economia mostrar.
-  const [familia, comisiones, adminPlataforma] = user
+  const [familia, comisiones, adminPlataforma, asistente] = user
     ? await Promise.all([
         miFamilia(escuela.id, user.id),
         misComisiones(escuela.id, user.id),
         soyAdminPlataforma(),
+        // La base dice si la escuela lo tiene encendido para alguno de sus roles (0028).
+        asistenteDisponible(escuela.id),
       ])
-    : [null, [], false]
+    : [null, [], false, false]
   const veEconomia = esAdministracion || comisiones.some((c) => c.veEconomia)
 
   const tieneCurso =
@@ -68,7 +71,15 @@ export default async function LayoutEscuela({
   const todos: GrupoDeBarra[] = [
     {
       titulo: null,
-      enlaces: [{ href: base, texto: 'Inicio', icono: 'inicio', exacto: true }],
+      enlaces: [
+        { href: base, texto: 'Inicio', icono: 'inicio', exacto: true },
+        // Quien configura la escuela llega aunque este apagado, para encenderlo.
+        ...si(asistente || esGestor, {
+          href: `${base}/asistente`,
+          texto: 'Asistente',
+          icono: 'asistente',
+        }),
+      ],
     },
     {
       titulo: 'Mi familia',

@@ -20,6 +20,7 @@ import {
   ListChecks,
   LogOut,
   Menu,
+  MessagesSquare,
   Milestone,
   Network,
   NotebookPen,
@@ -53,6 +54,7 @@ import { cn } from '@/shared/lib/utils'
  */
 const ICONOS = {
   inicio: House,
+  asistente: MessagesSquare,
   curso: NotebookPen,
   calendario: CalendarDays,
   encuentros: Handshake,

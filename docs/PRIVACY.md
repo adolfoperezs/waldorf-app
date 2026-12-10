@@ -165,6 +165,7 @@ atreve a entrar.
 | Datos económicos | Según obligación tributaria del país |
 | Auditoría | Cinco años |
 | Cola de correos del sistema | 180 días. No guarda la dirección ni el texto: a quién, por qué y si salió |
+| Registro de uso del asistente | 180 días. No guarda la pregunta ni la respuesta: quién, cuándo y cuántos tokens |
 | Antecedentes de cuidado (salud) | Mientras apliquen: la familia los borra, y un tratamiento con término deja de mostrarse solo. Borrado al egreso: pendiente |
 | Datos de familias que se retiraron | Anonimización tras el plazo legal, no borrado ciego |
 
@@ -187,13 +188,30 @@ los plazos cambian entre jurisdicciones.
 
 ## IA y datos de niños
 
-- Solo el caso de uso definido en `docs/DOMAIN.md`: asistencia a la redacción de informes.
+Solo los dos casos de uso definidos en `docs/DOMAIN.md` §5.
+
+**Redacción asistida de informes** (pendiente). Es el único que toca datos de niños:
+
 - Requiere consentimiento vigente de la familia, verificado en tiempo de ejecución.
 - Se envía el mínimo contexto necesario; nunca el expediente completo del niño.
 - Sin nombres completos en los prompts cuando el seudónimo baste.
 - Sin entrenamiento ni retención por parte del proveedor: verificar la configuración de
   retención cero antes de habilitarlo en producción.
 - Cada invocación queda registrada en auditoría: quién, cuándo, sobre qué registro.
+
+**Asistente de consulta** (PRP-015). Está diseñado para no tocarlos:
+
+- Al proveedor llegan las instrucciones del asistente, la guía de uso de la aplicación, el
+  nombre de la escuela, los documentos que la escuela cargó, los roles de quien pregunta
+  (sin su nombre) y lo que esa persona escribe. **Ningún dato sale de la base.**
+- Lo que la persona escribe sí sale. Por eso la pantalla pide no escribir nombres de niños
+  ni datos de salud, y por eso parte solo con el equipo.
+- Los documentos del asistente son textos institucionales: no llevan datos de personas.
+- Las conversaciones no se guardan en el sistema. Se registra el uso (quién, cuándo,
+  cuántos tokens), nunca el texto.
+- Antes de encenderlo en una escuela real: confirmar en las condiciones del proveedor que
+  no entrena con los textos y cuánto los retiene, y nombrarlo en el aviso de privacidad
+  como encargado fuera del país. Ese texto es de la escuela.
 
 ---
 

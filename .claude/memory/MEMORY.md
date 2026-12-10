@@ -48,6 +48,9 @@
   cuentan sin borrar ninguna; "al dia" se calcula solo en avance_de_fichas.
 - [correo-del-sistema](project/correo-del-sistema.md) - Cola `correos` + tarea diaria con
   clave propia (huella en `app`), sin llave de servicio. Nace apagado. Sin datos de ninos.
+- [asistente-waldorf](project/asistente-waldorf.md) - Chat con IA para el equipo: no lee
+  datos de la escuela, no guarda conversaciones, topes y roles los fija la plataforma.
+  Nace apagado (falta la llave). La bitacora quedo en pausa y su borrador es el 0029.
 - [perfil-del-nino](project/perfil-del-nino.md) - Una pagina que compone secciones ya
   existentes; la base dice quien mira; enlaces a carpetas con el permiso de su seccion.
 - [ritmo-por-nino](project/ritmo-por-nino.md) - Ciclos jardin/escolar, ritmo semanal por

@@ -195,18 +195,39 @@ Reglas que el sistema debe hacer cumplir, en la base de datos donde sea posible:
 
 ## 5. La IA en el producto
 
-Un solo uso, y bien acotado: **asistencia a la redacción del informe narrativo**.
+Dos usos, y bien acotados. Cualquier otro exige enmendar esta sección primero.
+
+Una regla vale para los dos: **la IA nunca evalúa, diagnostica ni caracteriza a un niño.**
+
+### Asistencia a la redacción del informe narrativo (pendiente)
 
 Redactar informes de desarrollo consume semanas del tiempo de las maestras. El sistema
 compone un borrador a partir de las observaciones que la propia maestra registró.
 
 Reglas duras:
 
-- La IA nunca evalúa, diagnostica ni caracteriza a un niño.
 - La IA solo reordena y redacta a partir de observaciones ya escritas por un humano.
 - La maestra es siempre la autora: el borrador se edita y se aprueba antes de existir.
 - Ninguna observación sale de la escuela sin consentimiento explícito y registrado.
 - Todo uso queda en la auditoría.
+
+### Asistente de consulta (PRP-015)
+
+Un chat al que el equipo de la escuela le pregunta por pedagogía Waldorf y por cómo se usa
+la aplicación. Conoce los documentos que la escuela le cargó (`documentos_del_asistente`).
+
+Reglas duras:
+
+- **No recibe datos de la escuela**: ni niños, ni familias, ni salud, ni informes, ni
+  economía. Lo que sabe de la aplicación es cómo se usa, no lo que contiene.
+- Ante una pregunta sobre un niño concreto orienta en general y deriva a la maestra o al
+  colegio de maestros. No da consejo médico, terapéutico ni legal.
+- No inventa funciones de la aplicación, y distingue lo que dicen los documentos de la
+  escuela de la pedagogía Waldorf en general.
+- Las conversaciones no se guardan. Queda el registro de uso (`consultas_al_asistente`):
+  quién, cuándo y cuánto. Nunca el texto.
+- Quién lo usa es un dato de cada escuela (`asistente_de_escuela`). Parte con el equipo;
+  abrirlo a las familias es una decisión de la escuela, no un cambio de código.
 
 ---
 

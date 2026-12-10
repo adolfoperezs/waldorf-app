@@ -442,6 +442,41 @@ flowchart LR
 - Es el dato más delicado del sistema: no lo ve la administración, y cada lectura queda
   registrada.
 
+### El asistente
+
+Un chat para el equipo, sobre pedagogía Waldorf y sobre cómo se usa la aplicación
+(0028, PRP-015). Es la única pieza que habla con un servicio de IA.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor P as Persona del equipo
+    participant App as Aplicación
+    participant DB as Postgres
+    participant IA as Proveedor del modelo
+
+    P->>App: escribe una pregunta
+    App->>DB: asistente_abrir_consulta
+    Note over DB: ¿encendido? ¿su rol lo usa?<br/>¿quedan preguntas hoy y este mes?
+    DB-->>App: el id de la consulta, o el motivo del rechazo
+    App->>DB: documentos de la escuela y roles de quien pregunta
+    App->>IA: instrucciones + guía de la app + documentos + la conversación
+    IA-->>App: la respuesta, de a poco
+    App-->>P: el texto mientras llega
+    App->>DB: asistente_cerrar_consulta con los tokens usados
+```
+
+- **No sale ningún dato de la base** hacia el proveedor: ni niños, ni familias, ni salud,
+  ni informes, ni dinero. Sale lo que la persona escribe, los documentos que la escuela
+  cargó para esto y el nombre de la escuela.
+- **La conversación no se guarda.** Vive en la página; al cerrarla se pierde. La base
+  anota quién preguntó, cuándo y cuántos tokens, nunca el texto, y lo borra a los 180 días.
+- **Nunca evalúa a un niño**: ante una pregunta por un niño concreto orienta en general y
+  deriva a la maestra o al colegio de maestros (`docs/DOMAIN.md`, sección 5).
+- Qué roles lo usan y los máximos son datos de la escuela que fija la plataforma. La
+  administración de la escuela solo lo enciende y lo apaga.
+- Nace apagado: falta la llave del proveedor (`docs/SETUP.md`, punto 8).
+
 ### La administración de la plataforma
 
 Un nivel por encima de las escuelas: quien opera el sistema. Vive en `/plataforma`.
@@ -506,6 +541,7 @@ aunque siga en `familia_miembros`. Verificación: `supabase/verificacion/privaci
 | Comunidad: ficha de familia (quién retira, emergencia) | ✅ | ✅ |
 | Comunidad: avance de fichas por curso y rondas de revisión | ✅ | ✅ |
 | Comunidad: recordatorio de fichas por correo (cola y tarea diaria) | ✅ | ✅ apagado: falta la cuenta remitente |
+| Asistente: chat sobre pedagogía Waldorf y uso de la aplicación, con documentos de la escuela | ✅ | ✅ apagado: falta la llave del proveedor |
 | Comunidad: perfil del niño por secciones y carpetas enlazadas | ✅ | ✅ |
 | Comunidad: documentos en el perfil, terapias | — | — |
 | Cuidado: alergias, tratamientos, vista de emergencia del curso | ✅ | ✅ |

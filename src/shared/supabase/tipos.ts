@@ -316,6 +316,48 @@ export type Database = {
           },
         ]
       }
+      asistente_de_escuela: {
+        Row: {
+          activo: boolean
+          created_at: string
+          escuela_id: string
+          id: string
+          roles: Database["public"]["Enums"]["rol_escuela"][]
+          tope_diario_por_persona: number
+          tope_mensual: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          activo?: boolean
+          created_at?: string
+          escuela_id: string
+          id?: string
+          roles?: Database["public"]["Enums"]["rol_escuela"][]
+          tope_diario_por_persona?: number
+          tope_mensual?: number
+          updated_at?: string
+        }
+        Update: {
+          activo?: boolean
+          created_at?: string
+          escuela_id?: string
+          id?: string
+          roles?: Database["public"]["Enums"]["rol_escuela"][]
+          tope_diario_por_persona?: number
+          tope_mensual?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "asistente_de_escuela_escuela_id_fkey"
+            columns: ["escuela_id"]
+            isOneToOne: true
+            referencedRelation: "escuelas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       auditoria: {
         Row: {
           actor: string | null
@@ -747,6 +789,64 @@ export type Database = {
           },
         ]
       }
+      consultas_al_asistente: {
+        Row: {
+          cerrada_en: string | null
+          created_at: string
+          escuela_id: string
+          estado: string
+          id: string
+          modelo: string | null
+          perfil_id: string
+          tokens_cache_escritura: number
+          tokens_cache_lectura: number
+          tokens_entrada: number
+          tokens_salida: number
+        }
+        ComputedFields: never
+        Insert: {
+          cerrada_en?: string | null
+          created_at?: string
+          escuela_id: string
+          estado?: string
+          id?: string
+          modelo?: string | null
+          perfil_id: string
+          tokens_cache_escritura?: number
+          tokens_cache_lectura?: number
+          tokens_entrada?: number
+          tokens_salida?: number
+        }
+        Update: {
+          cerrada_en?: string | null
+          created_at?: string
+          escuela_id?: string
+          estado?: string
+          id?: string
+          modelo?: string | null
+          perfil_id?: string
+          tokens_cache_escritura?: number
+          tokens_cache_lectura?: number
+          tokens_entrada?: number
+          tokens_salida?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "consultas_al_asistente_escuela_id_fkey"
+            columns: ["escuela_id"]
+            isOneToOne: false
+            referencedRelation: "escuelas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "consultas_al_asistente_perfil_id_fkey"
+            columns: ["perfil_id"]
+            isOneToOne: false
+            referencedRelation: "perfiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       correos: {
         Row: {
           created_at: string
@@ -817,6 +917,55 @@ export type Database = {
             columns: ["perfil_id"]
             isOneToOne: false
             referencedRelation: "perfiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      documentos_del_asistente: {
+        Row: {
+          activo: boolean
+          contenido: string
+          creado_por: string | null
+          created_at: string
+          escuela_id: string
+          id: string
+          titulo: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          activo?: boolean
+          contenido: string
+          creado_por?: string | null
+          created_at?: string
+          escuela_id: string
+          id?: string
+          titulo: string
+          updated_at?: string
+        }
+        Update: {
+          activo?: boolean
+          contenido?: string
+          creado_por?: string | null
+          created_at?: string
+          escuela_id?: string
+          id?: string
+          titulo?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "documentos_del_asistente_creado_por_fkey"
+            columns: ["creado_por"]
+            isOneToOne: false
+            referencedRelation: "perfiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "documentos_del_asistente_escuela_id_fkey"
+            columns: ["escuela_id"]
+            isOneToOne: false
+            referencedRelation: "escuelas"
             referencedColumns: ["id"]
           },
         ]
@@ -2175,6 +2324,25 @@ export type Database = {
           tiene_telefono: boolean
         }[]
       }
+      asistente_abrir_consulta: {
+        Args: { p_escuela: string; p_modelo?: string }
+        Returns: {
+          consulta: string
+          motivo: string
+        }[]
+      }
+      asistente_cerrar_consulta: {
+        Args: {
+          p_cache_escritura?: number
+          p_cache_lectura?: number
+          p_consulta: string
+          p_entrada?: number
+          p_estado: string
+          p_salida?: number
+        }
+        Returns: boolean
+      }
+      asistente_disponible: { Args: { p_escuela: string }; Returns: boolean }
       avance_de_campanas: {
         Args: { p_escuela: string }
         Returns: {
@@ -2276,6 +2444,10 @@ export type Database = {
         }[]
       }
       emitir_informe: { Args: { p_informe: string }; Returns: undefined }
+      encender_asistente: {
+        Args: { p_activo: boolean; p_escuela: string }
+        Returns: undefined
+      }
       entrar_a_demo: {
         Args: { p_papel: string; p_slug: string }
         Returns: {
@@ -2577,6 +2749,17 @@ export type Database = {
         }[]
       }
       tarea_recordatorios: { Args: { p_clave: string }; Returns: number }
+      uso_del_asistente: {
+        Args: { p_escuela: string }
+        Returns: {
+          consultas: number
+          personas: number
+          tokens_cache_escritura: number
+          tokens_cache_lectura: number
+          tokens_entrada: number
+          tokens_salida: number
+        }[]
+      }
       ver_invitacion: {
         Args: { p_token: string }
         Returns: {

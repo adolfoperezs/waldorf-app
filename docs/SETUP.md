@@ -189,6 +189,68 @@ Límites a tener presentes: Gmail entrega unos 500 correos al día; la tarea env
 unos 40 segundos por pasada y lo que no alcanza sale en la siguiente. Un correo que no
 pudo salir en dos días vence, y a los tres intentos fallidos se deja.
 
+## 8. Asistente (chat con IA)
+
+Un chat para el equipo sobre pedagogía Waldorf y sobre cómo se usa la aplicación
+(migración 0028, PRP-015). **Nace apagado**: sin la llave del proveedor no llama a nadie,
+y la página lo dice. No lee datos de la escuela y no guarda las conversaciones; lo que
+sí sale de la escuela es lo que cada persona escribe y los documentos que la escuela
+cargó para él (`docs/PRIVACY.md`, "IA y datos de niños").
+
+Hay dos interruptores, y hacen falta los dos:
+
+- **La plataforma**: la llave de la API en el entorno del servidor.
+- **Cada escuela**: la administración lo enciende en Asistente → Configurar.
+
+Para encenderlo:
+
+1. **Antes, lo que no es técnico.** La escuela revisa las condiciones del proveedor
+   (cuánto conserva los textos y que no entrena con ellos) y lo nombra en su aviso de
+   privacidad. Sin eso no se enciende en una escuela real.
+2. **Cuenta en la consola de Anthropic** (console.anthropic.com), a nombre de la escuela,
+   con su medio de pago. Ahí mismo, **fijar un límite de gasto mensual**: es el techo de
+   verdad. Los máximos de la aplicación acotan el uso; el límite de la consola acota la
+   cuenta.
+3. **Crear una llave de la API** en la consola y guardarla en el gestor de contraseñas de
+   la escuela.
+4. **En Vercel → Settings → Environment Variables (Production)**, cargar:
+
+   | Variable | Qué es |
+   |---|---|
+   | `ANTHROPIC_API_KEY` | La llave. La escribe una persona en el panel. Nunca va al repositorio ni a un chat. |
+   | `ASISTENTE_MODELO` | Opcional. Por defecto `claude-haiku-5-5`. |
+
+5. Volver a desplegar y probar con una cuenta del equipo: una pregunta sobre la
+   aplicación, una sobre pedagogía, y una sobre un niño concreto (tiene que orientar en
+   general y derivar a la maestra).
+
+Para apagarlo en todas las escuelas: quitar `ANTHROPIC_API_KEY` de Vercel. En una sola:
+el botón "Apagar" de su configuración.
+
+**Los máximos y quién lo usa** los fija la plataforma, no la escuela, porque son los que
+acotan el gasto. Por defecto: 1.500 preguntas al mes por escuela, 30 al día por persona,
+y solo el equipo. Se cambian en el SQL Editor de Supabase:
+
+```sql
+-- Otro maximo para una escuela
+update public.asistente_de_escuela
+   set tope_mensual = 3000, tope_diario_por_persona = 40
+ where escuela_id = (select id from public.escuelas where slug = 'kimun');
+
+-- Abrirlo a las familias (antes: decision de la escuela y aviso de privacidad)
+update public.asistente_de_escuela
+   set roles = roles || 'familia'::public.rol_escuela
+ where escuela_id = (select id from public.escuelas where slug = 'kimun');
+```
+
+Cuánto cuesta: con el modelo por defecto, del orden de unos pocos dólares al mes para una
+escuela. Es una estimación: a la semana de encenderlo, comparar con el gasto real en la
+consola. Las instrucciones y los documentos se guardan en caché en el proveedor, así que
+la segunda pregunta seguida cuesta una fracción de la primera.
+
+El registro de uso (`consultas_al_asistente`) guarda quién, cuándo y cuántos tokens,
+nunca el texto, y se borra solo a los 180 días.
+
 ## Una advertencia
 
 No corras Claude Code con permisos amplios sobre este repositorio sin revisar qué hace.

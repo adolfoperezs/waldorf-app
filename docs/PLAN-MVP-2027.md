@@ -206,7 +206,22 @@ Lo que hace falta para que haya datos reales, sea cual sea el módulo.
   cuenta remitente (Etapa 0; pasos en `docs/SETUP.md`, punto 7). El envío real no se ha
   podido probar.
 
+### Aparte de las etapas — Asistente
+
+No está en los requerimientos del MVP: lo pidió la escuela el 2026-12-10.
+
+- [x] **Asistente Waldorf**: un chat para el equipo sobre pedagogía Waldorf y sobre cómo
+  se usa la aplicación, con los documentos que la escuela le cargue. No lee datos de la
+  escuela ni guarda conversaciones; registra el uso (quién, cuándo, tokens) y tiene
+  máximos por persona y por escuela. Obligó a enmendar `docs/DOMAIN.md` §5 y
+  `docs/PRIVACY.md`, que permitían un solo uso de IA. Hecho en 0028, PRP-015. **Está
+  apagado**: se enciende cuando la escuela cree su cuenta con el proveedor y cargue la
+  llave (`docs/SETUP.md`, punto 8). Una respuesta real no se ha podido probar.
+
 ### Etapa 3 — Bitácora
+
+En pausa desde el 2026-12-10. El borrador de la migración está en
+`.claude/PRPs/en-pausa/0029_bitacora_de_curso.sql`, sin aplicar.
 
 Es la "observación" que `docs/DOMAIN.md` define como el átomo del sistema y que estaba
 prevista para más adelante: se adelanta.

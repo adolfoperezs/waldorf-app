@@ -670,6 +670,18 @@ begin
      E'Vicente es el motor del grupo en el trabajo físico. En el huerto y en la construcción lidera con el ejemplo.\n\nEn la escritura necesita todavía más calma: las ideas le llegan más rápido que la mano.',
      'compartido', make_date(v_anio_n, 7, 3), make_date(v_anio_n, 7, 4));
 
+  -- --- Asistente (0028) ---
+  -- Encendido con un tope bajo: la demo es publica y no puede ser un chat
+  -- gratis. Los documentos son inventados, como todo en esta escuela.
+  insert into public.asistente_de_escuela (escuela_id, activo, tope_mensual)
+  values (v_esc, true, 150);
+
+  insert into public.documentos_del_asistente (escuela_id, titulo, contenido) values
+    (v_esc, 'Acuerdos de convivencia (ejemplo)',
+     E'Documento de ejemplo de la escuela de demostración. No es de ninguna escuela real.\n\nLlegada y salida. La puerta abre a las 8:00 y la ronda de la mañana empieza a las 8:30. A los niños los retira solo quien figura en la ficha de la familia; si un día viene otra persona, la familia avisa antes a la maestra del grupo.\n\nPantallas. La escuela pide a las familias que los niños del jardín y de los primeros años no usen pantallas en los días de clase. En la escuela no hay teléfonos a la vista de los niños: quien necesita atender una llamada sale al estacionamiento.\n\nColación. Cada grupo comparte una colación que preparan las familias por turno, según la minuta de la semana. No se traen golosinas ni envasados.\n\nRopa. Ropa cómoda, que se pueda ensuciar, y sin personajes ni marcas grandes. En invierno, botas de agua y una muda en el casillero.\n\nCumpleaños. Se celebran en la sala, con el relato del cumpleaños que prepara la maestra. La familia trae un queque sencillo; no se reparten sorpresas.\n\nConflictos. Lo que pasa entre niños se conversa primero con la maestra del grupo. Si hace falta, ella lo lleva al colegio de maestros. No se resuelve en el grupo de WhatsApp del curso.'),
+    (v_esc, 'Cómo celebramos las festividades (ejemplo)',
+     E'Documento de ejemplo de la escuela de demostración. No es de ninguna escuela real.\n\nSan Juan (junio). Es la fiesta del invierno en el sur. Se celebra al atardecer con una fogata en el patio, que encienden los maestros. Cada grupo trae un canto. Las familias traen sopa para compartir y su propio tazón. No se usan vasos desechables.\n\nFiesta de los faroles (julio). Cada niño hace su farol en la sala durante las dos semanas previas. La caminata sale a las 18:00 desde el portón, en silencio y cantando, y termina en el huerto. Se pide no usar linternas ni sacar fotos durante la caminata.\n\nMicael (septiembre). La fiesta del coraje. Los grupos de básica preparan pruebas de valentía en el bosque; el jardín hornea el pan del dragón. La comisión de festividades arma el recorrido el sábado anterior y necesita ocho familias.\n\nAdviento (diciembre). El primer lunes de diciembre se camina la espiral de Adviento, grupo por grupo, en la sala grande a oscuras. Las familias del jardín acompañan; las de básica no entran.\n\nQuién organiza. Cada festividad tiene un maestro a cargo, que nombra el colegio de maestros en marzo, y cuenta con la comisión de festividades para el montaje. Las horas de trabajo en una festividad cuentan como horas de aporte de la familia.');
+
   -- --- Las vistas publicas de la demostracion (0014) ---
   -- Lo que lee quien llega a /demostracion. Cada una es una cuenta sintetica
   -- que solo pertenece a esta escuela.
